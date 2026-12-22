@@ -18,7 +18,7 @@
 				{
 					"name": "body",
 					"parent": "root",
-					"pivot":,
+					"pivot": [0, 5.5, 0],
 					"rotation": [-12.5, 0, 0],
 					"cubes": [
 						{"origin": [-3, 3, -3.5], "size":, "uv":}
@@ -105,4 +105,3 @@
 		}
 	]
 }
-

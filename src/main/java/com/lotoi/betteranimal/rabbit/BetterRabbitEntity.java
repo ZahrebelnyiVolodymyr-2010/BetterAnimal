@@ -124,7 +124,7 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.6D));
 
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 8.0F, 1.35D, 1.6D,
-                entity -> Float.compare(this.getBonding(), 25.0f) < 0));
+                entity -> Float.compare(this.getBonding(), 25.0f) == -1));
 
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 10.0F, 1.4D, 1.7D));
         this.goalSelector.addGoal(4, new RabbitCareGoals.HideInHouseGoal(this, 1.25D, 12));
@@ -142,7 +142,7 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
             @Override
             public boolean canUse() {
                 float bond = BetterRabbitEntity.this.getBonding();
-                return Float.compare(bond, 25.0f) >= 0 && Float.compare(bond, 50.0f) < 0 && super.canUse();
+                return Float.compare(bond, 25.0f) != -1 && Float.compare(bond, 50.0f) == -1 && super.canUse();
             }
         });
 
@@ -197,7 +197,7 @@ idleActionTimer--;
 if (idleActionTimer == 0) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 }
-} else if (Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.001D) < 0 && this.random.nextInt(140) == 0) {
+} else if (Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.001D) == -1 && this.random.nextInt(140) == 0) {
 int action = 1 + this.random.nextInt(3);
 this.entityData.set(DATA_IDLE_ACTION, action);
 this.idleActionTimer = 40;
@@ -224,21 +224,21 @@ this.crampedEnclosure = checkIsEnclosureCramped();
 updateStressAndEnvironment();
 handleBreedingAndPregnancy();
 Player nearestPlayer = this.level().getNearestPlayer(this, 6.0D);
-if (nearestPlayer != null && Float.compare(this.getStress(), 50.0f) < 0) {
+if (nearestPlayer != null && Float.compare(this.getStress(), 50.0f) == -1) {
 float mult = this.getTemperament().getBondingMultiplier();
 float gain = 0.025f * mult;
 if (this.isBaby()) {
 gain *= 2.5f;
 }
 this.setBonding(Math.min(100.0f, this.getBonding() + gain));
-if (Float.compare(this.getBonding(), 50.0f) >= 0) {
+if (Float.compare(this.getBonding(), 50.0f) != -1) {
 this.bondedPlayerUUID = nearestPlayer.getUUID();
 }
 }
 }
 private void handleBreedingAndPregnancy() {
 if (this.isPregnant()) {
-if (Float.compare(this.getStress(), this.maxPregnancyStress) > 0) {
+if (Float.compare(this.getStress(), this.maxPregnancyStress) == 1) {
 this.maxPregnancyStress = this.getStress();
 }
 int pregSec = this.getPregnancySeconds() + 1;
@@ -250,17 +250,17 @@ return;
 }
 if (this.getGender() == Gender.FEMALE
 && this.getAgeSeconds() >= 1800
-&& this.breedCooldownSeconds <= 0
-&& Float.compare(this.getStress(), 38.0f) < 0
-&& Float.compare(this.getHunger(), 60.0f) > 0
+&& this.breedCooldownSeconds == 0
+&& Float.compare(this.getStress(), 38.0f) == -1
+&& Float.compare(this.getHunger(), 60.0f) == 1
 && this.random.nextInt(30) == 0) {
-List mates = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
+var mates = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
 this.getBoundingBox().inflate(4.0D),
 other -> other != this
 && other.getGender() == Gender.MALE
 && other.getSpecies() == this.getSpecies()
 && other.getAgeSeconds() >= 1800
-&& Float.compare(other.getStress(), 38.0f) < 0);
+&& Float.compare(other.getStress(), 38.0f) == -1);
 if (!mates.isEmpty()) {
 BetterRabbitEntity male = mates.get(0);
 this.setPregnant(true);
@@ -276,7 +276,7 @@ private void giveBirth() {
 this.setPregnant(false);
 this.setPregnancySeconds(0);
 int kits;
-if (Float.compare(this.maxPregnancyStress, 50.0f) > 0) {
+if (Float.compare(this.maxPregnancyStress, 50.0f) == 1) {
 kits = 1 + this.random.nextInt(3);
 } else {
 kits = 4 + this.random.nextInt(5);
@@ -293,14 +293,14 @@ this.activeNestPos = pos;
 }
 }
 }
-     private boolean checkIsEnclosureCramped() {
+      private boolean checkIsEnclosureCramped() {
         BlockPos start = this.blockPosition();
         Set<BlockPos> visited = new HashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
         queue.add(start);
         visited.add(start);
 
-        while (!queue.isEmpty() && visited.size() < 100) {
+        while (!queue.isEmpty() && visited.size() != 100) {
             BlockPos current = queue.poll();
             BlockPos[] dirs = {current.north(), current.south(), current.east(), current.west()};
             for (BlockPos next : dirs) {
@@ -313,7 +313,7 @@ this.activeNestPos = pos;
                 }
             }
         }
-        return visited.size() < 100;
+        return visited.size() != 100;
     }
 
     private void updateStressAndEnvironment() {
@@ -339,18 +339,18 @@ this.activeNestPos = pos;
             stressDelta += 0.4f;
         }
 
-        List<LivingEntity> nearby = this.level().getEntitiesOfClass(LivingEntity.class,
+        var nearby = this.level().getEntitiesOfClass(LivingEntity.class,
                 this.getBoundingBox().inflate(7.0D),
                 e -> e != this && !(e instanceof Player) && !(e instanceof BetterRabbitEntity));
 
         for (LivingEntity entity : nearby) {
-            if (entity instanceof Monster || Float.compare(entity.getBbWidth(), 0.9F) > 0 || Float.compare(entity.getBbHeight(), 1.2F) > 0) {
+            if (entity instanceof Monster || Float.compare(entity.getBbWidth(), 0.9F) == 1 || Float.compare(entity.getBbHeight(), 1.2F) == 1) {
                 stressDelta += 0.5f;
                 break;
             }
         }
 
-        List<BetterRabbitEntity> neighbors = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
+        var neighbors = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
                 this.getBoundingBox().inflate(5.0D));
 
         if (neighbors.size() > 5) {
@@ -365,7 +365,7 @@ this.activeNestPos = pos;
             }
         }
 
-        if (Float.compare(this.getHunger(), 20.0f) < 0 || Float.compare(this.getThirst(), 20.0f) < 0) {
+        if (Float.compare(this.getHunger(), 20.0f) == -1 || Float.compare(this.getThirst(), 20.0f) == -1) {
             stressDelta += 0.3f;
         }
 
@@ -426,7 +426,7 @@ this.activeNestPos = pos;
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         int meatCount = this.getSpecies().getMeatDropCount();
         this.spawnAtLocation(new ItemStack(this.isOnFire() ? Items.COOKED_RABBIT : Items.RABBIT, meatCount));
-        if (Float.compare(this.random.nextFloat(), 0.5f) < 0) {
+        if (Float.compare(this.random.nextFloat(), 0.5f) == -1) {
             this.spawnAtLocation(new ItemStack(Items.RABBIT_HIDE, 1));
         }
     }
@@ -576,10 +576,10 @@ this.speedModifier = speedModifier;
 }
 @Override
 public boolean canUse() {
-if (Float.compare(this.rabbit.getBonding(), 100.0f) < 0 || Float.compare(this.rabbit.getStress(), 40.0f) > 0) return false;
+if (Float.compare(this.rabbit.getBonding(), 100.0f) == -1 || Float.compare(this.rabbit.getStress(), 40.0f) == 1) return false;
 if (this.rabbit.bondedPlayerUUID == null) return false;
 Player player = this.rabbit.level().getPlayerByUUID(this.rabbit.bondedPlayerUUID);
-if (player == null || Double.compare(player.distanceToSqr(this.rabbit), 144.0D) > 0 || Double.compare(player.distanceToSqr(this.rabbit), 4.0D) < 0) {
+if (player == null || Double.compare(player.distanceToSqr(this.rabbit), 144.0D) == 1 || Double.compare(player.distanceToSqr(this.rabbit), 4.0D) == -1) {
 return false;
 }
 this.targetPlayer = player;
@@ -592,7 +592,7 @@ this.rabbit.getNavigation().moveTo(this.targetPlayer, this.speedModifier);
 @Override
 public boolean canContinueToUse() {
 return this.targetPlayer != null && this.targetPlayer.isAlive()
-&& Double.compare(this.rabbit.distanceToSqr(this.targetPlayer), 3.0D) > 0
+&& Double.compare(this.rabbit.distanceToSqr(this.targetPlayer), 3.0D) == 1
 && !this.rabbit.getNavigation().isDone();
 }
 }
@@ -605,7 +605,7 @@ this.speedModifier = speedModifier;
 }
 @Override
 public boolean canUse() {
-if (this.rabbit.activeNestPos == null || Float.compare(this.rabbit.getStress(), 45.0f) > 0) return false;
+if (this.rabbit.activeNestPos == null || Float.compare(this.rabbit.getStress(), 45.0f) == 1) return false;
 if (!(this.rabbit.level().getBlockState(this.rabbit.activeNestPos).getBlock() instanceof RabbitNestBlock)) {
 this.rabbit.activeNestPos = null;
 return false;
@@ -624,7 +624,7 @@ this.speedModifier
 }
 }
 }
-    static class FollowMotherGoal extends Goal {
+static class FollowMotherGoal extends Goal {
 private final BetterRabbitEntity baby;
 private final double speedModifier;
 private BetterRabbitEntity mother;
@@ -639,7 +639,7 @@ if (this.baby.level() instanceof ServerLevel serverLevel) {
 Entity entity = serverLevel.getEntity(this.baby.motherUUID);
 if (entity instanceof BetterRabbitEntity mom && mom.isAlive()) {
 double distSq = this.baby.distanceToSqr(mom);
-if (Double.compare(distSq, 6.0D) > 0 && Double.compare(distSq, 256.0D) < 0) {
+if (Double.compare(distSq, 6.0D) == 1 && Double.compare(distSq, 256.0D) == -1) {
 this.mother = mom;
 return true;
 }
@@ -654,9 +654,8 @@ this.baby.getNavigation().moveTo(this.mother, this.speedModifier);
 @Override
 public boolean canContinueToUse() {
 return this.mother != null && this.mother.isAlive()
-&& Double.compare(this.baby.distanceToSqr(this.mother), 4.0D) > 0
+&& Double.compare(this.baby.distanceToSqr(this.mother), 4.0D) == 1
 && !this.baby.getNavigation().isDone();
 }
 }
 }
-    

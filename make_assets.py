@@ -34,6 +34,13 @@ def write_json(filepath, data):
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
+def box_elem(x1, y1, z1, x2, y2, z2, tex_key):
+    return {
+        "from": [x1, y1, z1],
+        "to": [x2, y2, z2],
+        "faces": {f: {"texture": tex_key} for f in ["north", "south", "east", "west", "up", "down"]}
+    }
+
 def make_noise_tex(name, rgb, seed=1, size=16, alpha=255):
     rng = random.Random(seed)
     pixels = []
@@ -111,7 +118,6 @@ make_coat("hare_white.png", (242, 244, 248), ear_rgb=(215, 210, 215), nose_rgb=(
 
 make_magnifying_glass()
 
-# Текстуры материалов
 make_noise_tex("hay_0", (215, 185, 65), seed=101)
 make_noise_tex("hay_1", (190, 160, 58), seed=102)
 make_noise_tex("hay_2", (150, 120, 48), seed=103)
@@ -124,38 +130,30 @@ make_noise_tex("feed_fill", (195, 145, 50), seed=109)
 make_noise_tex("wire_mesh", (165, 175, 180), seed=110)
 make_noise_tex("dead_fur", (130, 120, 115), seed=111)
 
-# 1. Подстилка из сена (4 уровня загрязнения)
 bs_hay = {"variants": {}}
 for d in range(4):
     mname = f"hay_bedding_{d}"
     write_json(f"{BLOCK_MODELS}/{mname}.json", {
         "textures": {"all": f"betteranimal:block/hay_{d}", "particle": f"betteranimal:block/hay_{d}"},
-        "elements": [{
-            "from":, "to":,
-            "faces": {f: {"texture": "#all"} for f in ["north", "south", "east", "west", "up", "down"]}
-        }]
+        "elements": [box_elem(0, 0, 0, 16, 2, 16, "#all")]
     })
     bs_hay["variants"][f"dirtiness={d}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/hay_bedding.json", bs_hay)
 make_block_item("hay_bedding", "hay_bedding_0")
-# 2. Кормушка и Поилка
 for bname, fill_tex, base_tex in [("feeder", "feed_fill", "wood_light"), ("waterer", "water_fill", "stone_bowl")]:
     bs = {"variants": {}}
     for lvl in range(9):
         mname = f"{bname}_{lvl}"
         elems = [
-            {"from":, "to":, "faces": {f: {"texture": "#base"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to":, "faces": {f: {"texture": "#base"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to":, "faces": {f: {"texture": "#base"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to":, "faces": {f: {"texture": "#base"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to":, "faces": {f: {"texture": "#base"} for f in ["north", "south", "east", "west", "up", "down"]}}
+            box_elem(2, 0, 2, 14, 1, 14, "#base"),
+            box_elem(2, 1, 2, 14, 5, 3, "#base"),
+            box_elem(2, 1, 13, 14, 5, 14, "#base"),
+            box_elem(2, 1, 3, 3, 5, 13, "#base"),
+            box_elem(13, 1, 3, 14, 5, 13, "#base")
         ]
         if lvl > 0:
             h_fill = 1 + int((lvl / 8.0) * 3.5)
-            elems.append({
-                "from":, "to": [13, max(2, h_fill), 13],
-                "faces": {f: {"texture": "#fill"} for f in ["north", "south", "east", "west", "up", "down"]}
-            })
+            elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
         write_json(f"{BLOCK_MODELS}/{mname}.json", {
             "textures": {"base": f"betteranimal:block/{base_tex}", "fill": f"betteranimal:block/{fill_tex}", "particle": f"betteranimal:block/{base_tex}"},
             "elements": elems
@@ -164,18 +162,17 @@ for bname, fill_tex, base_tex in [("feeder", "feed_fill", "wood_light"), ("water
     write_json(f"{BLOCKSTATES}/{bname}.json", bs)
     make_block_item(bname, f"{bname}_4")
 
-# 3. 10 разных моделей домиков для кроликов
 house_styles = [
-    ((180, 140, 90), (130, 80, 50), 12),   # 1. Классический светлый с коричневой крышей
-    ((110, 75, 45), (75, 50, 30), 12),     # 2. Тёмный дубовый
-    ((195, 165, 120), (165, 75, 65), 13),  # 3. Берёзовый с терракотовой крышей
-    ((135, 105, 75), (85, 125, 65), 11),   # 4. Лесной с мшистой крышей
-    ((155, 115, 80), (155, 115, 80), 10),  # 5. Низкий тоннель
-    ((120, 90, 65), (95, 70, 50), 14),     # 6. Высокий теремок
-    ((185, 150, 105), (95, 115, 140), 12), # 7. С голубой крышей
-    ((140, 95, 60), (195, 170, 80), 12),   # 8. С соломенной крышей
-    ((100, 85, 75), (70, 60, 55), 11),     # 9. Домик-пенёк
-    ((170, 130, 95), (145, 95, 60), 12)    # 10. Уютная будка
+    ((180, 140, 90), (130, 80, 50), 12),
+    ((110, 75, 45), (75, 50, 30), 12),
+    ((195, 165, 120), (165, 75, 65), 13),
+    ((135, 105, 75), (85, 125, 65), 11),
+    ((155, 115, 80), (155, 115, 80), 10),
+    ((120, 90, 65), (95, 70, 50), 14),
+    ((185, 150, 105), (95, 115, 140), 12),
+    ((140, 95, 60), (195, 170, 80), 12),
+    ((100, 85, 75), (70, 60, 55), 11),
+    ((170, 130, 95), (145, 95, 60), 12)
 ]
 
 for idx, (wall_rgb, roof_rgb, h_top) in enumerate(house_styles, start=1):
@@ -189,11 +186,11 @@ for idx, (wall_rgb, roof_rgb, h_top) in enumerate(house_styles, start=1):
             "particle": f"betteranimal:block/house_wall_{idx}"
         },
         "elements": [
-            {"from":, "to":, "faces": {f: {"texture": "#wall"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to": [15, h_top - 2, 15], "faces": {f: {"texture": "#wall"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to": [3, h_top - 2, 13], "faces": {f: {"texture": "#wall"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from":, "to": [15, h_top - 2, 13], "faces": {f: {"texture": "#wall"} for f in ["north", "south", "east", "west", "up", "down"]}},
-            {"from": [0, h_top - 2, 0], "to": [16, h_top, 16], "faces": {f: {"texture": "#roof"} for f in ["north", "south", "east", "west", "up", "down"]}}
+            box_elem(1, 0, 1, 15, 1, 15, "#wall"),
+            box_elem(1, 1, 13, 15, h_top - 2, 15, "#wall"),
+            box_elem(1, 1, 1, 3, h_top - 2, 13, "#wall"),
+            box_elem(13, 1, 1, 15, h_top - 2, 13, "#wall"),
+            box_elem(0, h_top - 2, 0, 16, h_top, 16, "#roof")
         ]
     })
     write_json(f"{BLOCKSTATES}/{hname}.json", {
@@ -206,23 +203,20 @@ for idx, (wall_rgb, roof_rgb, h_top) in enumerate(house_styles, start=1):
     })
     make_block_item(hname)
 
-# 4. Гнездо / Кубло в 1 блок
 bs_nest = {"variants": {}}
 for k in range(5):
     mname = f"rabbit_nest_{k}"
     elems = [
-        {"from":, "to":, "faces": {f: {"texture": "#hay"} for f in ["north", "south", "east", "west", "up", "down"]}},
-        {"from":, "to":, "faces": {f: {"texture": "#hay"} for f in ["north", "south", "east", "west", "up", "down"]}},
-        {"from":, "to":, "faces": {f: {"texture": "#hay"} for f in ["north", "south", "east", "west", "up", "down"]}},
-        {"from":, "to":, "faces": {f: {"texture": "#hay"} for f in ["north", "south", "east", "west", "up", "down"]}},
-        {"from":, "to":, "faces": {f: {"texture": "#hay"} for f in ["north", "south", "east", "west", "up", "down"]}}
+        box_elem(1, 0, 1, 15, 2, 15, "#hay"),
+        box_elem(1, 2, 1, 15, 6, 3, "#hay"),
+        box_elem(1, 2, 13, 15, 6, 15, "#hay"),
+        box_elem(1, 2, 3, 3, 6, 13, "#hay"),
+        box_elem(13, 2, 3, 15, 6, 13, "#hay")
     ]
-    kit_coords = [([4, 3, 4], [7, 5, 7]), ([9, 3, 4], [12, 5, 7]), ([4, 3, 9], [7, 5, 12]), ([9, 3, 9], [12, 5, 12])]
+    kit_coords = [(4, 3, 4, 7, 5, 7), (9, 3, 4, 12, 5, 7), (4, 3, 9, 7, 5, 12), (9, 3, 9, 12, 5, 12)]
     for i in range(k):
-        elems.append({
-            "from": kit_coords[i][0], "to": kit_coords[i][1],
-            "faces": {f: {"texture": "#kit"} for f in ["north", "south", "east", "west", "up", "down"]}
-        })
+        c = kit_coords[i]
+        elems.append(box_elem(c[0], c[1], c[2], c[3], c[4], c[5], "#kit"))
     write_json(f"{BLOCK_MODELS}/{mname}.json", {
         "textures": {"hay": "betteranimal:block/hay_0", "kit": "betteranimal:block/dead_fur", "particle": "betteranimal:block/hay_0"},
         "elements": elems
@@ -231,24 +225,20 @@ for k in range(5):
 write_json(f"{BLOCKSTATES}/rabbit_nest.json", bs_nest)
 make_block_item("rabbit_nest", "rabbit_nest_2")
 
-# 5. Три вида клеток (с поддержкой вложенной подстилки из сена)
 for cname, x_min, x_max in [("small_cage", 2, 14), ("medium_cage", 0, 16), ("large_cage", 0, 16)]:
     bs_cage = {"variants": {}}
     for has_bed in ["false", "true"]:
         for dirt in range(4):
             mname = f"{cname}_{has_bed}_{dirt}"
             elems = [
-                {"from": [x_min, 0, 0], "to": [x_max, 1, 16], "faces": {f: {"texture": "#wood"} for f in ["north", "south", "east", "west", "up", "down"]}},
-                {"from": [x_min, 15, 0], "to": [x_max, 16, 16], "faces": {f: {"texture": "#wood"} for f in ["north", "south", "east", "west", "up", "down"]}},
-                {"from": [x_min, 1, 15], "to": [x_max, 15, 16], "faces": {f: {"texture": "#wood"} for f in ["north", "south", "east", "west", "up", "down"]}},
-                {"from": [x_min, 1, 0], "to": [x_min + 1, 15, 15], "faces": {f: {"texture": "#wire"} for f in ["north", "south", "east", "west", "up", "down"]}},
-                {"from": [x_max - 1, 1, 0], "to": [x_max, 15, 15], "faces": {f: {"texture": "#wire"} for f in ["north", "south", "east", "west", "up", "down"]}}
+                box_elem(x_min, 0, 0, x_max, 1, 16, "#wood"),
+                box_elem(x_min, 15, 0, x_max, 16, 16, "#wood"),
+                box_elem(x_min, 1, 15, x_max, 15, 16, "#wood"),
+                box_elem(x_min, 1, 0, x_min + 1, 15, 15, "#wire"),
+                box_elem(x_max - 1, 1, 0, x_max, 15, 15, "#wire")
             ]
             if has_bed == "true":
-                elems.append({
-                    "from": [x_min + 1, 1, 1], "to": [x_max - 1, 3, 15],
-                    "faces": {f: {"texture": "#hay"} for f in ["north", "south", "east", "west", "up", "down"]}
-                })
+                elems.append(box_elem(x_min + 1, 1, 1, x_max - 1, 3, 15, "#hay"))
             write_json(f"{BLOCK_MODELS}/{mname}.json", {
                 "textures": {
                     "wood": "betteranimal:block/wood_dark",
@@ -266,12 +256,11 @@ for cname, x_min, x_max in [("small_cage", 2, 14), ("medium_cage", 0, 16), ("lar
     write_json(f"{BLOCKSTATES}/{cname}.json", bs_cage)
     make_block_item(cname, f"{cname}_true_0")
 
-# 6. Мёртвая тушка
 write_json(f"{BLOCK_MODELS}/dead_rabbit.json", {
     "textures": {"fur": "betteranimal:block/dead_fur", "particle": "betteranimal:block/dead_fur"},
     "elements": [
-        {"from":, "to":, "faces": {f: {"texture": "#fur"} for f in ["north", "south", "east", "west", "up", "down"]}},
-        {"from":, "to":, "faces": {f: {"texture": "#fur"} for f in ["north", "south", "east", "west", "up", "down"]}}
+        box_elem(4, 0, 4, 12, 3, 12, "#fur"),
+        box_elem(5, 1, 2, 11, 4, 5, "#fur")
     ]
 })
 write_json(f"{BLOCKSTATES}/dead_rabbit.json", {

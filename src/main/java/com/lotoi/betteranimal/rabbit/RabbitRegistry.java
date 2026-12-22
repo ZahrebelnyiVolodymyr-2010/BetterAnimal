@@ -29,7 +29,6 @@ public class RabbitRegistry {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, BetterAnimalMod.MODID);
 
-    // 1. Кролик-великан (Фландр)
     public static final RegistryObject<EntityType<BetterRabbitEntity>> GIANT_RABBIT =
             ENTITIES.register("giant_rabbit", () -> EntityType.Builder.<BetterRabbitEntity>of(
                             (type, level) -> {
@@ -40,7 +39,6 @@ public class RabbitRegistry {
                     .sized(0.65F, 0.75F)
                     .build("giant_rabbit"));
 
-    // 2. Обычный европейский кролик
     public static final RegistryObject<EntityType<BetterRabbitEntity>> EUROPEAN_RABBIT =
             ENTITIES.register("european_rabbit", () -> EntityType.Builder.<BetterRabbitEntity>of(
                             (type, level) -> {
@@ -51,7 +49,6 @@ public class RabbitRegistry {
                     .sized(0.45F, 0.55F)
                     .build("european_rabbit"));
 
-    // 3. Дикий заяц
     public static final RegistryObject<EntityType<BetterRabbitEntity>> HARE =
             ENTITIES.register("hare", () -> EntityType.Builder.<BetterRabbitEntity>of(
                             (type, level) -> {
@@ -62,7 +59,6 @@ public class RabbitRegistry {
                     .sized(0.55F, 0.65F)
                     .build("hare"));
 
-    // Яйца призыва для креатива
     public static final RegistryObject<Item> GIANT_RABBIT_SPAWN_EGG =
             ITEMS.register("giant_rabbit_spawn_egg",
                     () -> new ForgeSpawnEggItem(GIANT_RABBIT, 0xF5F5F5, 0xD96B6B, new Item.Properties()));
@@ -109,34 +105,4 @@ public class RabbitRegistry {
         }
     }
 }
-package com.lotoi.betteranimal;
 
-import com.lotoi.betteranimal.rabbit.RabbitRegistry;
-import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import org.slf4j.Logger;
-import software.bernie.geckolib.GeckoLib;
-
-@Mod(BetterAnimalMod.MODID)
-public class BetterAnimalMod {
-    public static final String MODID = "betteranimal";
-    private static final Logger LOGGER = LogUtils.getLogger();
-
-    public BetterAnimalMod() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-
-        GeckoLib.initialize();
-        RabbitRegistry.register(modEventBus);
-
-        modEventBus.addListener(this::commonSetup);
-        MinecraftForge.EVENT_BUS.register(this);
-    }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        LOGGER.info("BetterAnimal mod initialized!");
-    }
-}

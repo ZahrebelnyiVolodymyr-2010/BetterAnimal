@@ -3,6 +3,7 @@ package com.lotoi.betteranimal;
 import com.lotoi.betteranimal.core.AnimalNetwork;
 import com.lotoi.betteranimal.core.MagnifyingGlassItem;
 import com.lotoi.betteranimal.rabbit.RabbitRegistry;
+import com.lotoi.betteranimal.rabbit.block.RabbitBlocks;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -36,6 +37,7 @@ public class BetterAnimalMod {
         GeckoLib.initialize();
         CORE_ITEMS.register(modEventBus);
         RabbitRegistry.register(modEventBus);
+        RabbitBlocks.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);

@@ -4,6 +4,8 @@ import com.lotoi.betteranimal.rabbit.RabbitDataTypes.*;
 import com.lotoi.betteranimal.rabbit.block.HayBeddingBlock;
 import com.lotoi.betteranimal.rabbit.block.RabbitBlocks;
 import com.lotoi.betteranimal.rabbit.block.RabbitHouseBlock;
+import com.lotoi.betteranimal.rabbit.block.RabbitNestBlock;
+import com.lotoi.betteranimal.rabbit.block.RabbitNestBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -63,8 +65,19 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     private static final EntityDataAccessor<Float> DATA_BONDING = SynchedEntityData.defineId(BetterRabbitEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_IDLE_ACTION = SynchedEntityData.defineId(BetterRabbitEntity.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Boolean> DATA_PREGNANT = SynchedEntityData.defineId(BetterRabbitEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_PREGNANCY_SECONDS = SynchedEntityData.defineId(BetterRabbitEntity.class, EntityDataSerializers.INT);
+
     @Nullable
     private UUID bondedPlayerUUID = null;
+    @Nullable
+    private UUID motherUUID = null;
+    @Nullable
+    private BlockPos activeNestPos = null;
+    private String fatherColorId = CoatColor.GRAY.getId();
+    private float maxPregnancyStress = 0.0f;
+    private int breedCooldownSeconds = 0;
+
     private int secondTicker = 0;
     private int idleActionTimer = 0;
     private int enclosureCheckTimer = 0;
@@ -101,6 +114,8 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
         this.entityData.define(DATA_THIRST, 100.0f);
         this.entityData.define(DATA_BONDING, 0.0f);
         this.entityData.define(DATA_IDLE_ACTION, 0);
+        this.entityData.define(DATA_PREGNANT, false);
+        this.entityData.define(DATA_PREGNANCY_SECONDS, 0);
     }
 
     @Override
@@ -113,15 +128,17 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
 
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 10.0F, 1.4D, 1.7D));
         this.goalSelector.addGoal(4, new RabbitCareGoals.HideInHouseGoal(this, 1.25D, 12));
-        this.goalSelector.addGoal(5, new RabbitCareGoals.EatFromFeederGoal(this, 1.1D, 12));
-        this.goalSelector.addGoal(6, new RabbitCareGoals.DrinkFromWatererGoal(this, 1.1D, 12));
+        this.goalSelector.addGoal(5, new GuardNestGoal(this, 1.1D));
+        this.goalSelector.addGoal(6, new FollowMotherGoal(this, 1.2D));
+        this.goalSelector.addGoal(7, new RabbitCareGoals.EatFromFeederGoal(this, 1.1D, 12));
+        this.goalSelector.addGoal(8, new RabbitCareGoals.DrinkFromWatererGoal(this, 1.1D, 12));
 
-        this.goalSelector.addGoal(7, new TemptGoal(this, 1.05D,
+        this.goalSelector.addGoal(9, new TemptGoal(this, 1.05D,
                 Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION, Items.WHEAT, Items.APPLE), false));
 
-        this.goalSelector.addGoal(8, new ApproachBondedPlayerGoal(this, 1.1D));
+        this.goalSelector.addGoal(10, new ApproachBondedPlayerGoal(this, 1.1D));
 
-        this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 10.0F) {
+        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 10.0F) {
             @Override
             public boolean canUse() {
                 float bond = BetterRabbitEntity.this.getBonding();
@@ -129,8 +146,8 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
             }
         });
 
-        this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 0.85D));
-        this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(12, new WaterAvoidingRandomStrollGoal(this, 0.85D));
+        this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
     }
 
     @Nullable
@@ -173,28 +190,39 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
             secondTicker++;
             if (secondTicker >= 20) {
                 secondTicker = 0;
-                onRealSecondPassed();
-            }
-
-            if (idleActionTimer > 0) {
-                idleActionTimer--;
-                if (idleActionTimer == 0) {
-                    this.entityData.set(DATA_IDLE_ACTION, 0);
-                }
-            } else if (Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.001D) = this.getMaxLifespanSeconds()) {
-            this.dieFromOldAge();
-            return;
-        }
-
-        this.setHunger(Math.max(0.0f, this.getHunger() - 0.04f));
-        this.setThirst(Math.max(0.0f, this.getThirst() - 0.05f));
-
+onRealSecondPassed();
+}
+if (idleActionTimer > 0) {
+idleActionTimer--;
+if (idleActionTimer == 0) {
+this.entityData.set(DATA_IDLE_ACTION, 0);
+}
+} else if (Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.001D) < 0 && this.random.nextInt(140) == 0) {
+int action = 1 + this.random.nextInt(3);
+this.entityData.set(DATA_IDLE_ACTION, action);
+this.idleActionTimer = 40;
+}
+}
+}
+private void onRealSecondPassed() {
+int newAge = this.getAgeSeconds() + 1;
+this.setAgeSeconds(newAge);
+if (newAge >= this.getMaxLifespanSeconds()) {
+this.dieFromOldAge();
+return;
+}
+if (this.breedCooldownSeconds > 0) {
+this.breedCooldownSeconds--;
+}
+this.setHunger(Math.max(0.0f, this.getHunger() - 0.04f));
+this.setThirst(Math.max(0.0f, this.getThirst() - 0.05f));
 enclosureCheckTimer++;
 if (enclosureCheckTimer >= 10) {
 enclosureCheckTimer = 0;
 this.crampedEnclosure = checkIsEnclosureCramped();
 }
 updateStressAndEnvironment();
+handleBreedingAndPregnancy();
 Player nearestPlayer = this.level().getNearestPlayer(this, 6.0D);
 if (nearestPlayer != null && Float.compare(this.getStress(), 50.0f) < 0) {
 float mult = this.getTemperament().getBondingMultiplier();
@@ -208,7 +236,64 @@ this.bondedPlayerUUID = nearestPlayer.getUUID();
 }
 }
 }
-        private boolean checkIsEnclosureCramped() {
+private void handleBreedingAndPregnancy() {
+if (this.isPregnant()) {
+if (Float.compare(this.getStress(), this.maxPregnancyStress) > 0) {
+this.maxPregnancyStress = this.getStress();
+}
+int pregSec = this.getPregnancySeconds() + 1;
+this.setPregnancySeconds(pregSec);
+if (pregSec >= 1200) {
+giveBirth();
+}
+return;
+}
+if (this.getGender() == Gender.FEMALE
+&& this.getAgeSeconds() >= 1800
+&& this.breedCooldownSeconds <= 0
+&& Float.compare(this.getStress(), 38.0f) < 0
+&& Float.compare(this.getHunger(), 60.0f) > 0
+&& this.random.nextInt(30) == 0) {
+List mates = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
+this.getBoundingBox().inflate(4.0D),
+other -> other != this
+&& other.getGender() == Gender.MALE
+&& other.getSpecies() == this.getSpecies()
+&& other.getAgeSeconds() >= 1800
+&& Float.compare(other.getStress(), 38.0f) < 0);
+if (!mates.isEmpty()) {
+BetterRabbitEntity male = mates.get(0);
+this.setPregnant(true);
+this.setPregnancySeconds(0);
+this.maxPregnancyStress = this.getStress();
+this.fatherColorId = male.getCoatColor().getId();
+this.breedCooldownSeconds = 3600;
+this.playSound(SoundEvents.RABBIT_AMBIENT, 1.0F, 1.2F);
+}
+}
+}
+private void giveBirth() {
+this.setPregnant(false);
+this.setPregnancySeconds(0);
+int kits;
+if (Float.compare(this.maxPregnancyStress, 50.0f) > 0) {
+kits = 1 + this.random.nextInt(3);
+} else {
+kits = 4 + this.random.nextInt(5);
+}
+BlockPos pos = this.blockPosition();
+if (!this.level().getBlockState(pos).isAir() && !(this.level().getBlockState(pos).getBlock() instanceof HayBeddingBlock)) {
+pos = pos.above();
+}
+if (this.level().getBlockState(pos).isAir() || this.level().getBlockState(pos).getBlock() instanceof HayBeddingBlock) {
+this.level().setBlock(pos, RabbitBlocks.RABBIT_NEST.get().defaultBlockState(), 3);
+if (this.level().getBlockEntity(pos) instanceof RabbitNestBlockEntity nestBE) {
+nestBE.setupLitter(this, kits, this.getSpecies(), CoatColor.byId(this.fatherColorId));
+this.activeNestPos = pos;
+}
+}
+}
+     private boolean checkIsEnclosureCramped() {
         BlockPos start = this.blockPosition();
         Set<BlockPos> visited = new HashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
@@ -396,6 +481,14 @@ this.bondedPlayerUUID = nearestPlayer.getUUID();
     public float getBonding() { return this.entityData.get(DATA_BONDING); }
     public void setBonding(float bonding) { this.entityData.set(DATA_BONDING, bonding); }
 
+    public boolean isPregnant() { return this.entityData.get(DATA_PREGNANT); }
+    public void setPregnant(boolean pregnant) { this.entityData.set(DATA_PREGNANT, pregnant); }
+
+    public int getPregnancySeconds() { return this.entityData.get(DATA_PREGNANCY_SECONDS); }
+    public void setPregnancySeconds(int seconds) { this.entityData.set(DATA_PREGNANCY_SECONDS, seconds); }
+
+    public void setMotherUUID(@Nullable UUID uuid) { this.motherUUID = uuid; }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -409,33 +502,50 @@ this.bondedPlayerUUID = nearestPlayer.getUUID();
         tag.putFloat("Hunger", this.getHunger());
         tag.putFloat("Thirst", this.getThirst());
         tag.putFloat("Bonding", this.getBonding());
+        tag.putBoolean("Pregnant", this.isPregnant());
+        tag.putInt("PregnancySeconds", this.getPregnancySeconds());
+        tag.putFloat("MaxPregnancyStress", this.maxPregnancyStress);
+        tag.putInt("BreedCooldown", this.breedCooldownSeconds);
+        tag.putString("FatherColor", this.fatherColorId);
         if (this.bondedPlayerUUID != null) {
             tag.putUUID("BondedPlayer", this.bondedPlayerUUID);
         }
+        if (this.motherUUID != null) {
+            tag.putUUID("MotherUUID", this.motherUUID);
+        }
+        if (this.activeNestPos != null) {
+            tag.putLong("ActiveNestPos", this.activeNestPos.asLong());
+        }
     }
- @Override
+
+    @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Species")) this.setSpecies(Species.byId(tag.getString("Species")));
         if (tag.contains("CoatColor")) this.setCoatColor(CoatColor.byId(tag.getString("CoatColor")));
         if (tag.contains("Temperament")) this.setTemperament(Temperament.byId(tag.getString("Temperament")));
-        if (tag.contains("Gender")) this.setGender(Gender.byId(tag.getString("Gender")));
-        if (tag.contains("AgeSeconds")) this.setAgeSeconds(tag.getInt("AgeSeconds"));
-        if (tag.contains("MaxLifespanSeconds")) this.setMaxLifespanSeconds(tag.getInt("MaxLifespanSeconds"));
-        if (tag.contains("Stress")) this.setStress(tag.getFloat("Stress"));
-        if (tag.contains("Hunger")) this.setHunger(tag.getFloat("Hunger"));
-        if (tag.contains("Thirst")) this.setThirst(tag.getFloat("Thirst"));
-        if (tag.contains("Bonding")) this.setBonding(tag.getFloat("Bonding"));
-        if (tag.hasUUID("BondedPlayer")) this.bondedPlayerUUID = tag.getUUID("BondedPlayer");
-    }
-
-    @Nullable
-    @Override
-    protected SoundEvent getAmbientSound() { return SoundEvents.RABBIT_AMBIENT; }
-
-    @Nullable
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.RABBIT_HURT; }
+if (tag.contains("Gender")) this.setGender(Gender.byId(tag.getString("Gender")));
+if (tag.contains("AgeSeconds")) this.setAgeSeconds(tag.getInt("AgeSeconds"));
+if (tag.contains("MaxLifespanSeconds")) this.setMaxLifespanSeconds(tag.getInt("MaxLifespanSeconds"));
+if (tag.contains("Stress")) this.setStress(tag.getFloat("Stress"));
+if (tag.contains("Hunger")) this.setHunger(tag.getFloat("Hunger"));
+if (tag.contains("Thirst")) this.setThirst(tag.getFloat("Thirst"));
+if (tag.contains("Bonding")) this.setBonding(tag.getFloat("Bonding"));
+if (tag.contains("Pregnant")) this.setPregnant(tag.getBoolean("Pregnant"));
+if (tag.contains("PregnancySeconds")) this.setPregnancySeconds(tag.getInt("PregnancySeconds"));
+if (tag.contains("MaxPregnancyStress")) this.maxPregnancyStress = tag.getFloat("MaxPregnancyStress");
+if (tag.contains("BreedCooldown")) this.breedCooldownSeconds = tag.getInt("BreedCooldown");
+if (tag.contains("FatherColor")) this.fatherColorId = tag.getString("FatherColor");
+if (tag.hasUUID("BondedPlayer")) this.bondedPlayerUUID = tag.getUUID("BondedPlayer");
+if (tag.hasUUID("MotherUUID")) this.motherUUID = tag.getUUID("MotherUUID");
+if (tag.contains("ActiveNestPos")) this.activeNestPos = BlockPos.of(tag.getLong("ActiveNestPos"));
+}
+@Nullable
+@Override
+protected SoundEvent getAmbientSound() { return SoundEvents.RABBIT_AMBIENT; }
+@Nullable
+@Override
+protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.RABBIT_HURT; }
 @Nullable
 @Override
 protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
@@ -486,5 +596,67 @@ return this.targetPlayer != null && this.targetPlayer.isAlive()
 && !this.rabbit.getNavigation().isDone();
 }
 }
+static class GuardNestGoal extends Goal {
+private final BetterRabbitEntity rabbit;
+private final double speedModifier;
+public GuardNestGoal(BetterRabbitEntity rabbit, double speedModifier) {
+this.rabbit = rabbit;
+this.speedModifier = speedModifier;
 }
-
+@Override
+public boolean canUse() {
+if (this.rabbit.activeNestPos == null || Float.compare(this.rabbit.getStress(), 45.0f) > 0) return false;
+if (!(this.rabbit.level().getBlockState(this.rabbit.activeNestPos).getBlock() instanceof RabbitNestBlock)) {
+this.rabbit.activeNestPos = null;
+return false;
+}
+return this.rabbit.blockPosition().distSqr(this.rabbit.activeNestPos) > 4.0D;
+}
+@Override
+public void start() {
+if (this.rabbit.activeNestPos != null) {
+this.rabbit.getNavigation().moveTo(
+this.rabbit.activeNestPos.getX() + 0.5D,
+this.rabbit.activeNestPos.getY(),
+this.rabbit.activeNestPos.getZ() + 0.5D,
+this.speedModifier
+);
+}
+}
+}
+    static class FollowMotherGoal extends Goal {
+private final BetterRabbitEntity baby;
+private final double speedModifier;
+private BetterRabbitEntity mother;
+public FollowMotherGoal(BetterRabbitEntity baby, double speedModifier) {
+this.baby = baby;
+this.speedModifier = speedModifier;
+}
+@Override
+public boolean canUse() {
+if (!this.baby.isBaby() || this.baby.motherUUID == null) return false;
+if (this.baby.level() instanceof ServerLevel serverLevel) {
+Entity entity = serverLevel.getEntity(this.baby.motherUUID);
+if (entity instanceof BetterRabbitEntity mom && mom.isAlive()) {
+double distSq = this.baby.distanceToSqr(mom);
+if (Double.compare(distSq, 6.0D) > 0 && Double.compare(distSq, 256.0D) < 0) {
+this.mother = mom;
+return true;
+}
+}
+}
+return false;
+}
+@Override
+public void start() {
+this.baby.getNavigation().moveTo(this.mother, this.speedModifier);
+}
+@Override
+public boolean canContinueToUse() {
+return this.mother != null && this.mother.isAlive()
+&& Double.compare(this.baby.distanceToSqr(this.mother), 4.0D) > 0
+&& !this.baby.getNavigation().isDone();
+}
+}
+}
+    

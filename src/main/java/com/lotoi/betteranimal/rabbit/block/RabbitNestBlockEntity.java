@@ -56,7 +56,7 @@ public class RabbitNestBlockEntity extends BlockEntity {
             }
         }
 
-        if (be.ageTicks >= 132000) {
+        if (be.ageTicks > 132000) {
             be.emergeKits(serverLevel, pos);
         }
     }

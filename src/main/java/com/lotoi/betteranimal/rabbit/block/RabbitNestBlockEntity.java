@@ -44,19 +44,39 @@ public class RabbitNestBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RabbitNestBlockEntity be) {
-        if (!(level instanceof ServerLevel serverLevel) || be.kitCount = 12000) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        if (be.kitCount == 0) return;
+
+        be.ageTicks++;
+
+        boolean motherFeeds = false;
+        if (be.motherUUID != null) {
+            Entity entity = serverLevel.getEntity(be.motherUUID);
+            if (entity instanceof BetterRabbitEntity mother && mother.isAlive()) {
+                double dist = mother.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                if (Double.compare(dist, 16.0D) != 1 && Float.compare(mother.getStress(), 65.0f) == -1) {
+                    motherFeeds = true;
+                }
+            }
+        }
+
+        if (motherFeeds) {
+            be.starveTicks = Math.max(0, be.starveTicks - 2);
+        } else {
+            be.starveTicks++;
+            if (be.starveTicks >= 12000) {
                 be.kitCount--;
                 be.starveTicks = 6000;
                 be.setChanged();
                 be.updateBlockState();
-                if (be.kitCount <= 0) {
+                if (be.kitCount == 0) {
                     level.removeBlock(pos, false);
                     return;
                 }
             }
         }
 
-        if (be.ageTicks > 132000) {
+        if (be.ageTicks >= 132000) {
             be.emergeKits(serverLevel, pos);
         }
     }
@@ -66,7 +86,7 @@ public class RabbitNestBlockEntity extends BlockEntity {
         CoatColor mColor = CoatColor.byId(this.motherColorId);
         CoatColor fColor = CoatColor.byId(this.fatherColorId);
 
-        for (int i = 0; i < this.kitCount; i++) {
+        for (int i = 0; i != this.kitCount; i++) {
             BetterRabbitEntity baby = RabbitRegistry.EUROPEAN_RABBIT.get().create(level);
             if (species == Species.GIANT) {
                 baby = RabbitRegistry.GIANT_RABBIT.get().create(level);

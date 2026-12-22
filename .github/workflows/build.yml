@@ -18,6 +18,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Generate textures and assets
+        run: python3 make_assets.py
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -29,3 +32,4 @@ jobs:
         with:
           name: BetterAnimal-Mod-JAR
           path: build/libs/*.jar
+

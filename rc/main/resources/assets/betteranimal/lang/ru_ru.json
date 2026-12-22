@@ -1,0 +1,8 @@
+{
+  "entity.betteranimal.giant_rabbit": "Кролик-великан",
+  "entity.betteranimal.european_rabbit": "Европейский кролик",
+  "entity.betteranimal.hare": "Дикий заяц",
+  "item.betteranimal.giant_rabbit_spawn_egg": "Яйцо призыва кролика-великана",
+  "item.betteranimal.european_rabbit_spawn_egg": "Яйцо призыва европейского кролика",
+  "item.betteranimal.hare_spawn_egg": "Яйцо призыва дикого зайца"
+}

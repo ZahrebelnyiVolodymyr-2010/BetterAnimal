@@ -5,6 +5,7 @@ import com.lotoi.betteranimal.rabbit.block.RabbitHouseBlock;
 import com.lotoi.betteranimal.rabbit.block.WatererBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,7 +32,7 @@ public class RabbitCareGoals {
         }
 
         @Override
-        protected int nextStartTick(net.minecraft.world.entity.PathfinderMob mob) {
+        protected int nextStartTick(PathfinderMob mob) {
             return 40 + mob.getRandom().nextInt(40);
         }
 
@@ -78,7 +79,7 @@ public class RabbitCareGoals {
         }
 
         @Override
-        protected int nextStartTick(net.minecraft.world.entity.PathfinderMob mob) {
+        protected int nextStartTick(PathfinderMob mob) {
             return 40 + mob.getRandom().nextInt(40);
         }
 
@@ -126,7 +127,7 @@ public class RabbitCareGoals {
         }
 
         @Override
-        protected int nextStartTick(net.minecraft.world.entity.PathfinderMob mob) {
+        protected int nextStartTick(PathfinderMob mob) {
             return 50 + mob.getRandom().nextInt(50);
         }
 

@@ -230,6 +230,40 @@ if (this.binkyCooldown > 0) this.binkyCooldown--;
 if (this.groomCooldown > 0) this.groomCooldown--;
 if (this.chinCooldown > 0) this.chinCooldown--;
 if (this.thumpCooldown > 0) this.thumpCooldown--;
+                if (this.loveModeTicks > 0) {
+                this.loveModeTicks--;
+                if (this.loveModeTicks % 12 == 0 && this.level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 1, 0.25, 0.2, 0.25, 0.02);
+                }
+                if (this.getGender() == Gender.FEMALE && !this.isPregnant() && this.loveModeTicks % 10 == 0) {
+                    var mates = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
+                            this.getBoundingBox().inflate(6.0D),
+                            other -> other != this
+                                    && other.loveModeTicks > 0
+                                    && other.getGender() == Gender.MALE
+                                    && other.getSpecies() == this.getSpecies());
+                    if (!mates.isEmpty()) {
+                        BetterRabbitEntity male = mates.get(0);
+                        if (this.distanceToSqr(male) > 2.2D) {
+                            this.getNavigation().moveTo(male, 1.15D);
+                            male.getNavigation().moveTo(this, 1.15D);
+                        } else {
+                            this.loveModeTicks = 0;
+                            male.loveModeTicks = 0;
+                            this.setPregnant(true);
+                            this.setPregnancySeconds(1080);
+                            this.maxPregnancyStress = this.getStress();
+                            this.fatherColorId = male.getCoatColor().getId();
+                            this.breedCooldownSeconds = 1200;
+                            this.playSound(SoundEvents.RABBIT_AMBIENT, 1.0F, 1.25F);
+                            if (this.level() instanceof ServerLevel serverLevel) {
+                                serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 7, 0.35, 0.25, 0.35, 0.05);
+                            }
+                        }
+                    }
+                }
+            }
+
 if (this.freezeTicks > 0) {
 this.freezeTicks--;
 this.getNavigation().stop();
@@ -526,6 +560,25 @@ this.triggerAction(action, 55);
                 } else if (player.getPassengers().isEmpty()) {
                     this.startRiding(player, true);
                     this.playSound(SoundEvents.RABBIT_AMBIENT, 0.8F, 1.2F);
+                }
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        if (stack.is(RabbitRegistry.HEART_CARROT.get())) {
+            if (!this.level().isClientSide) {
+                if (this.isBaby()) {
+                    this.setAgeSeconds(1800);
+                }
+                if (!this.isPregnant() && this.loveModeTicks == 0) {
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    this.loveModeTicks = 600;
+                    this.setHunger(Math.min(100.0f, this.getHunger() + 20.0f));
+                    this.playSound(SoundEvents.GENERIC_EAT, 0.85F, 1.15F);
+                    if (this.level() instanceof ServerLevel serverLevel) {
+                        serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 5, 0.3, 0.2, 0.3, 0.03);
+                    }
                 }
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);

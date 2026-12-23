@@ -200,6 +200,7 @@ make_mc_block_tex("water_fill", ((52, 128, 224), (68, 144, 238), (44, 115, 208))
 make_mc_block_tex("feed_fill", ((204, 156, 52), (186, 138, 42), (218, 172, 64)), seed=109)
 make_mc_block_tex("wire_mesh", ((155, 165, 172), (175, 185, 192), (125, 135, 142)), seed=110)
 make_mc_block_tex("dead_fur", ((132, 122, 116), (116, 106, 100), (146, 136, 130)), seed=111)
+
 bs_hay = {"variants": {}}
 for d in range(4):
     mname = f"hay_bedding_{d}"
@@ -230,13 +231,12 @@ for bname, fill_tex, base_tex in (("feeder", "feed_fill", "wood_light"), ("water
             h_fill = 1 + int((lvl / 8.0) * 3.5)
             elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
         write_json(f"{BLOCK_MODELS}/{mname}.json", {
-            "textures": {"base": f"betteranimal:block/{base_tex}", "fill": f"betteranimal:block/{fill_tex}", "particle": f"betteranimal:block/{base_tex}"},
-            "elements": elems
-        })
-        bs["variants"][f"level={lvl}"] = {"model": f"betteranimal:block/{mname}"}
-    write_json(f"{BLOCKSTATES}/{bname}.json", bs)
-    make_block_item(bname, f"{bname}_5")
-
+"textures": {"base": f"betteranimal:block/{base_tex}", "fill": f"betteranimal:block/{fill_tex}", "particle": f"betteranimal:block/{base_tex}"},
+"elements": elems
+})
+bs["variants"][f"level={lvl}"] = {"model": f"betteranimal:block/{mname}"}
+write_json(f"{BLOCKSTATES}/{bname}.json", bs)
+make_block_item(bname, f"{bname}_5")
 house_configs = (
     ((184, 148, 94), (132, 82, 52), "gable"),
     ((108, 74, 44), (72, 48, 28), "gable"),
@@ -434,30 +434,30 @@ rabbit_geo = {
         "bones": [
             {"name": "root", "pivot": v(0, 0, 0)},
             {"name": "body", "parent": "root", "pivot": v(0, 4.5, 0.5), "rotation": v(-8, 0, 0), "cubes": [
-{"origin": v(-3.5, 2.2, -3.5), "size": v(7, 5.5, 8.5), "uv": v(0, 0)},
-{"origin": v(-3.0, 2.0, -4.5), "size": v(6, 4.2, 2.5), "uv": v(32, 0)}
-]},
-{"name": "tail", "parent": "body", "pivot": v(0, 5.2, 5.0), "cubes": [
-{"origin": v(-1.6, 4.2, 4.8), "size": v(3.2, 3.0, 2.6), "uv": v(34, 8)}
-]},
-{"name": "head", "parent": "body", "pivot": v(0, 6.5, -3.8), "rotation": v(8, 0, 0), "cubes": [
-{"origin": v(-2.6, 5.2, -8.2), "size": v(5.2, 4.6, 4.8), "uv": v(0, 18)},
-{"origin": v(-1.8, 5.2, -9.2), "size": v(3.6, 3.0, 1.5), "uv": v(18, 28)}
-]},
-{"name": "nose", "parent": "head", "pivot": v(0, 6.8, -9.3), "cubes": [
-{"origin": v(-0.6, 6.3, -9.5), "size": v(1.2, 1.0, 0.5), "uv": v(24, 18)}
-]},
-{"name": "left_ear", "parent": "head", "pivot": v(1.6, 9.5, -5.2), "rotation": v(-48, -14, 12), "cubes": [
-{"origin": v(0.5, 9.5, -5.8), "size": v(2.2, 6.2, 1.0), "uv": v(33, 19)}
-]},
-{"name": "right_ear", "parent": "head", "pivot": v(-1.6, 9.5, -5.2), "rotation": v(-48, 14, -12), "cubes": [
-{"origin": v(-2.7, 9.5, -5.8), "size": v(2.2, 6.2, 1.0), "uv": v(43, 19)}
-]},
-{"name": "front_left_leg", "parent": "root", "pivot": v(2.2, 3.0, -3.2), "cubes": [
-{"origin": v(1.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(0, 34)}
-]},
-{"name": "front_right_leg", "parent": "root", "pivot": v(-2.2, 3.0, -3.2), "cubes": [
-{"origin": v(-3.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(10, 34)}
+                {"origin": v(-3.5, 2.2, -3.5), "size": v(7, 5.5, 8.5), "uv": v(0, 0)},
+                {"origin": v(-3.0, 2.0, -4.5), "size": v(6, 4.2, 2.5), "uv": v(32, 0)}
+            ]},
+            {"name": "tail", "parent": "body", "pivot": v(0, 5.2, 5.0), "cubes": [
+                {"origin": v(-1.6, 4.2, 4.8), "size": v(3.2, 3.0, 2.6), "uv": v(34, 8)}
+            ]},
+            {"name": "head", "parent": "body", "pivot": v(0, 6.5, -3.8), "rotation": v(8, 0, 0), "cubes": [
+                {"origin": v(-2.6, 5.2, -8.2), "size": v(5.2, 4.6, 4.8), "uv": v(0, 18)},
+                {"origin": v(-1.8, 5.2, -9.2), "size": v(3.6, 3.0, 1.5), "uv": v(18, 28)}
+            ]},
+            {"name": "nose", "parent": "head", "pivot": v(0, 6.8, -9.3), "cubes": [
+                {"origin": v(-0.6, 6.3, -9.5), "size": v(1.2, 1.0, 0.5), "uv": v(24, 18)}
+            ]},
+            {"name": "left_ear", "parent": "head", "pivot": v(1.6, 9.5, -5.2), "rotation": v(-48, -14, 12), "cubes": [
+                {"origin": v(0.5, 9.5, -5.8), "size": v(2.2, 6.2, 1.0), "uv": v(33, 19)}
+            ]},
+            {"name": "right_ear", "parent": "head", "pivot": v(-1.6, 9.5, -5.2), "rotation": v(-48, 14, -12), "cubes": [
+                {"origin": v(-2.7, 9.5, -5.8), "size": v(2.2, 6.2, 1.0), "uv": v(43, 19)}
+            ]},
+            {"name": "front_left_leg", "parent": "root", "pivot": v(2.2, 3.0, -3.2), "cubes": [
+                {"origin": v(1.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(0, 34)}
+            ]},
+            {"name": "front_right_leg", "parent": "root", "pivot": v(-2.2, 3.0, -3.2), "cubes": [
+                {"origin": v(-3.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(10, 34)}
 ]},
 {"name": "back_left_leg", "parent": "root", "pivot": v(2.8, 3.8, 2.8), "cubes": [
 {"origin": v(1.8, 1.5, 1.0), "size": v(2.2, 3.6, 3.8), "uv": v(20, 34)},
@@ -783,6 +783,65 @@ anims = {
 "back_left_leg": {
 "rotation": {"0.0": v(0, 0, 0), "1.2": v(25, 0, 45)}
 }
+}
+},
+"animation.better_rabbit.stand_up": {
+"animation_length": 3.2,
+"bones": {
+"body": {
+"position": {"0.0": v(0, 0, 0), "0.5": v(0, 2.2, 1.5), "2.7": v(0, 2.2, 1.5), "3.2": v(0, 0, 0)},
+"rotation": {"0.0": v(0, 0, 0), "0.5": v(-48, 0, 0), "2.7": v(-48, 0, 0), "3.2": v(0, 0, 0)}
+},
+"head": {
+"rotation": {"0.0": v(0, 0, 0), "0.5": v(42, -18, 0), "1.6": v(42, 18, 0), "2.7": v(42, 0, 0), "3.2": v(0, 0, 0)}
+},
+"front_left_leg": {
+"position": {"0.0": v(0, 0, 0), "0.5": v(0, 3.8, -1.0), "2.7": v(0, 3.8, -1.0), "3.2": v(0, 0, 0)},
+"rotation": {"0.0": v(0, 0, 0), "0.5": v(-35, 0, 0), "2.7": v(-35, 0, 0), "3.2": v(0, 0, 0)}
+},
+"front_right_leg": {
+"position": {"0.0": v(0, 0, 0), "0.5": v(0, 3.8, -1.0), "2.7": v(0, 3.8, -1.0), "3.2": v(0, 0, 0)},
+"rotation": {"0.0": v(0, 0, 0), "0.5": v(-35, 0, 0), "2.7": v(-35, 0, 0), "3.2": v(0, 0, 0)}
+}
+}
+},
+"animation.better_rabbit.graze": {
+"loop": True,
+"animation_length": 0.9,
+"bones": {
+"body": {"rotation": {"0.0": v(10, 0, 0), "0.45": v(12, 0, 0), "0.9": v(10, 0, 0)}},
+"head": {"rotation": {"0.0": v(28, 0, 0), "0.3": v(34, -4, 0), "0.6": v(34, 4, 0), "0.9": v(28, 0, 0)}},
+"nose": {"position": {"0.0": v(0, 0, 0), "0.2": v(0, 0.25, 0), "0.4": v(0, 0, 0), "0.6": v(0, 0.25, 0), "0.9": v(0, 0, 0)}}
+}
+},
+"animation.better_rabbit.binky": {
+"animation_length": 1.1,
+"bones": {
+"body": {
+"position": {"0.0": v(0, 0, 0), "0.45": v(0, 4.5, 0), "1.1": v(0, 0, 0)},
+"rotation": {"0.0": v(0, 0, 0), "0.35": v(-25, 35, 18), "0.7": v(15, -35, -18), "1.1": v(0, 0, 0)}
+},
+"head": {"rotation": {"0.0": v(0, 0, 0), "0.45": v(-20, -30, 0), "1.1": v(0, 0, 0)}}
+}
+},
+"animation.better_rabbit.thump": {
+"animation_length": 0.9,
+"bones": {
+"body": {"rotation": {"0.0": v(0, 0, 0), "0.25": v(-18, 0, 0), "0.55": v(5, 0, 0), "0.9": v(0, 0, 0)}},
+"back_left_leg": {
+"position": {"0.0": v(0, 0, 0), "0.25": v(0, 3.0, 0), "0.45": v(0, 0, 0), "0.9": v(0, 0, 0)},
+"rotation": {"0.0
+": v(0, 0, 0), "0.25": v(-45, 0, 0), "0.45": v(15, 0, 0), "0.9": v(0, 0, 0)}
+}
+}
+},
+"animation.better_rabbit.freeze": {
+"loop": "hold_on_last_frame",
+"animation_length": 0.3,
+"bones": {
+"body": {"position": {"0.0": v(0, 0, 0), "0.3": v(0, -0.6, 0)}},
+"left_ear": {"rotation": {"0.0": v(0, 0, 0), "0.3": v(-35, 0, 0)}},
+"right_ear": {"rotation": {"0.0": v(0, 0, 0), "0.3": v(-35, 0, 0)}}
 }
 }
 }

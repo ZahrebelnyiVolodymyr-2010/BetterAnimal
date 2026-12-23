@@ -5,9 +5,9 @@ import net.minecraft.util.RandomSource;
 public class RabbitDataTypes {
 
     public enum Species {
-        GIANT("giant", 1.35f, 4),
-        EUROPEAN("european", 1.0f, 2),
-        HARE("hare", 1.15f, 2);
+        GIANT("giant", 1.05f, 4),
+        EUROPEAN("european", 0.78f, 2),
+        HARE("hare", 0.82f, 3);
 
         private final String id;
         private final float scale;
@@ -19,17 +19,9 @@ public class RabbitDataTypes {
             this.meatDropCount = meatDropCount;
         }
 
-        public String getId() {
-            return id;
-        }
-
-        public float getScale() {
-            return scale;
-        }
-
-        public int getMeatDropCount() {
-            return meatDropCount;
-        }
+        public String getId() { return id; }
+        public float getScale() { return scale; }
+        public int getMeatDropCount() { return meatDropCount; }
 
         public static Species byId(String id) {
             for (Species s : values()) {
@@ -38,6 +30,7 @@ public class RabbitDataTypes {
             return EUROPEAN;
         }
     }
+
 
     public enum CoatColor {
         WHITE("white"),   // Белый (с красными ушами у кроликов, зимний у зайцев)

@@ -263,7 +263,7 @@ this.triggerAction(7, 22);
 Vec3 jumpVec = new Vec3((this.random.nextDouble() - 0.5) * 0.35, 0.36, (this.random.nextDouble() - 0.5) * 0.35);
 this.setDeltaMovement(this.getDeltaMovement().add(jumpVec));
 this.hurtMarked = true;
-} else if (Float.compare(this.getStress(), 25.0f) == -1 && this.random.nextInt(55) == 0) {
+                } else if (Float.compare(this.getStress(), 25.0f) == -1 && Float.compare(this.getHunger(), 80.0f) != -1 && Float.compare(this.getThirst(), 80.0f) != -1 && this.random.nextInt(55) == 0) {
 if (this.random.nextInt(4) != 0) {
 this.triggerAction(4, 1800 + this.random.nextInt(1800));
 } else {

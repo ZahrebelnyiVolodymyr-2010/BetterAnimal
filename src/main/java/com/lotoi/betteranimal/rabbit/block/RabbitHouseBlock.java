@@ -13,8 +13,18 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RabbitHouseBlock extends HorizontalDirectionalBlock {
-       private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
+    private static final VoxelShape FLOOR = Block.box(-4, 0, -4, 20, 1, 20);
+    private static final VoxelShape ROOF = Block.box(-5, 13, -5, 21, 16, 21);
 
+    private static final VoxelShape WALL_NORTH = Block.box(-4, 1, -4, 20, 13, -2);
+    private static final VoxelShape WALL_SOUTH = Block.box(-4, 1, 18, 20, 13, 20);
+    private static final VoxelShape WALL_WEST = Block.box(-4, 1, -4, -2, 13, 20);
+    private static final VoxelShape WALL_EAST = Block.box(18, 1, -4, 20, 13, 20);
+
+    private static final VoxelShape SHAPE_NORTH = Shapes.or(FLOOR, ROOF, WALL_SOUTH, WALL_WEST, WALL_EAST);
+    private static final VoxelShape SHAPE_SOUTH = Shapes.or(FLOOR, ROOF, WALL_NORTH, WALL_WEST, WALL_EAST);
+    private static final VoxelShape SHAPE_WEST = Shapes.or(FLOOR, ROOF, WALL_NORTH, WALL_SOUTH, WALL_EAST);
+    private static final VoxelShape SHAPE_EAST = Shapes.or(FLOOR, ROOF, WALL_NORTH, WALL_SOUTH, WALL_WEST);
 
     public RabbitHouseBlock(Properties properties) {
         super(properties);
@@ -38,6 +48,11 @@ public class RabbitHouseBlock extends HorizontalDirectionalBlock {
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SHAPE_SOUTH;
+            case WEST -> SHAPE_WEST;
+            case EAST -> SHAPE_EAST;
+            default -> SHAPE_NORTH;
+        };
     }
 }

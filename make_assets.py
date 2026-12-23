@@ -225,6 +225,7 @@ make_mc_block_tex("hay_0", ((218, 188, 62), (198, 168, 48), (232, 204, 78)), see
 make_mc_block_tex("hay_1", ((192, 162, 55), (172, 144, 44), (205, 175, 65)), seed=102)
 make_mc_block_tex("hay_2", ((148, 118, 46), (128, 98, 36), (162, 130, 52)), seed=103)
 make_mc_block_tex("hay_3", ((98, 72, 32), (82, 58, 24), (112, 84, 38)), seed=104)
+make_mc_block_tex("hay_4", ((68, 48, 22), (56, 38, 16), (80, 58, 28)), seed=113)
 make_plank_tex("wood_light", (184, 148, 94), seed=105)
 make_plank_tex("wood_dark", (102, 70, 42), seed=106)
 make_log_tex("bark_dark", (76, 54, 34), seed=112)

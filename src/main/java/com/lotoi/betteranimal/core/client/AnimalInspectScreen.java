@@ -15,7 +15,7 @@ public class AnimalInspectScreen extends Screen {
     private EditBox nameBox;
 
     private final int panelWidth = 196;
-    private final int panelHeight = 132;
+    private final int panelHeight = 144;
 
     public AnimalInspectScreen(BetterRabbitEntity rabbit) {
         super(Component.literal("Карточка"));
@@ -52,7 +52,6 @@ public class AnimalInspectScreen extends Screen {
         int left = (this.width - this.panelWidth) / 2;
         int top = (this.height - this.panelHeight) / 2;
 
-        // Ванильный серый фон инвентаря Minecraft со светлой и тёмной кромкой
         graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFFC6C6C6);
         graphics.fill(left, top, left + panelWidth - 1, top + 2, 0xFFFFFFFF);
         graphics.fill(left, top, left + 2, top + panelHeight - 1, 0xFFFFFFFF);
@@ -60,7 +59,6 @@ public class AnimalInspectScreen extends Screen {
         graphics.fill(left + panelWidth - 2, top + 1, left + panelWidth, top + panelHeight, 0xFF555555);
         graphics.renderOutline(left - 1, top - 1, panelWidth + 2, panelHeight + 2, 0xFF000000);
 
-        // Тёмный слот слева под 3D-модельку кролика (как в инвентаре игрока)
         int boxLeft = left + 10;
         int boxTop = top + 10;
         int boxRight = left + 68;
@@ -71,7 +69,6 @@ public class AnimalInspectScreen extends Screen {
         graphics.fill(boxLeft, boxBottom, boxRight + 1, boxBottom + 1, 0xFFFFFFFF);
         graphics.fill(boxRight, boxTop, boxRight + 1, boxBottom + 1, 0xFFFFFFFF);
 
-        // Живая 3D-модель кролика внутри чёрного окна
         InventoryScreen.renderEntityInInventoryFollowsMouse(
                 graphics,
                 boxLeft + 29,
@@ -82,37 +79,35 @@ public class AnimalInspectScreen extends Screen {
                 this.rabbit
         );
 
-        // Под моделью слева — HP
         String hpText = String.format("HP: %.0f/%.0f", this.rabbit.getHealth(), this.rabbit.getMaxHealth());
         graphics.drawCenteredString(this.font, hpText, boxLeft + 29, boxBottom + 6, 0xFFD93838);
 
-        // Справа — две полоски (Еда и Вода)
         int barX = left + 76;
         int barW = 109;
         int barH = 11;
 
-        // Полоска Еды
         int foodY = top + 40;
         graphics.drawString(this.font, "Еда", barX, foodY - 10, 0xFF404040, false);
         graphics.fill(barX, foodY, barX + barW, foodY + barH, 0xFF373737);
         int foodFill = (int) ((this.rabbit.getHunger() / 100.0f) * (barW - 2));
         graphics.fill(barX + 1, foodY + 1, barX + 1 + foodFill, foodY + barH - 1, 0xFFE08A2B);
 
-        // Полоска Воды
         int waterY = top + 68;
         graphics.drawString(this.font, "Вода", barX, waterY - 10, 0xFF404040, false);
         graphics.fill(barX, waterY, barX + barW, waterY + barH, 0xFF373737);
         int waterFill = (int) ((this.rabbit.getThirst() / 100.0f) * (barW - 2));
         graphics.fill(barX + 1, waterY + 1, barX + 1 + waterFill, waterY + barH - 1, 0xFF348CE8);
 
-        // Разделительная линия и Возраст в самом низу
-        graphics.fill(left + 10, top + 104, left + panelWidth - 10, top + 105, 0xFF8B8B8B);
+        graphics.fill(left + 10, top + 102, left + panelWidth - 10, top + 103, 0xFF8B8B8B);
 
         int totalSeconds = this.rabbit.getAgeSeconds();
         int hours = totalSeconds / 3600;
         int minutes = (totalSeconds % 3600) / 60;
         String ageText = String.format("Возраст: %d ч. %d мин.", hours, minutes);
-        graphics.drawString(this.font, ageText, left + 12, top + 112, 0xFF3F3F3F, false);
+        graphics.drawString(this.font, ageText, left + 12, top + 109, 0xFF3F3F3F, false);
+
+        String genderText = "Пол: " + this.rabbit.getGender().getDisplayName();
+        graphics.drawString(this.font, genderText, left + 12, top + 123, 0xFF3F3F3F, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }

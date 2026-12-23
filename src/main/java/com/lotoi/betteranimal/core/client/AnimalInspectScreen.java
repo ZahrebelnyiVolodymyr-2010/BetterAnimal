@@ -106,7 +106,7 @@ public class AnimalInspectScreen extends Screen {
         String ageText = String.format("Возраст: %d ч. %d мин.", hours, minutes);
         graphics.drawString(this.font, ageText, left + 12, top + 109, 0xFF3F3F3F, false);
 
-        String genderText = "Пол: " + this.rabbit.getGender().getDisplayName();
+             String genderText = "Пол: " + (this.rabbit.getGender().getId().equals("male") ? "Самец" : "Самка");
         graphics.drawString(this.font, genderText, left + 12, top + 123, 0xFF3F3F3F, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);

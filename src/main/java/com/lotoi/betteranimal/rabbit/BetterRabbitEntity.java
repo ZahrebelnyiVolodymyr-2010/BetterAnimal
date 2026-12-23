@@ -82,7 +82,7 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     private static final RawAnimation ANIM_SCRATCH_EAR = RawAnimation.begin().thenPlay("animation.better_rabbit.scratch_ear");
     private static final RawAnimation ANIM_WASH_FACE = RawAnimation.begin().thenPlay("animation.better_rabbit.wash_face");
     private static final RawAnimation ANIM_WAG_TAIL = RawAnimation.begin().thenPlay("animation.better_rabbit.wag_tail");
-    private static final RawAnimation ANIM_REST_SIDE = RawAnimation.begin().thenLoop("animation.better_rabbit.rest_side");
+    private static final RawAnimation ANIM_REST_SIDE = RawAnimation.begin().thenPlayAndHold("animation.better_rabbit.rest_side");
 
     public BetterRabbitEntity(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -140,14 +140,10 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
                 Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION, Items.WHEAT, Items.APPLE), false));
 
         this.goalSelector.addGoal(10, new ApproachBondedPlayerGoal(this, 1.05D));
-        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.9D) {
+        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.95D) {
             @Override
             public boolean canUse() {
                 if (BetterRabbitEntity.this.entityData.get(DATA_IDLE_ACTION) == 4 && Float.compare(BetterRabbitEntity.this.getStress(), 25.0f) == -1) {
-                    return false;
-                }
-                int chance = Float.compare(BetterRabbitEntity.this.getStress(), 25.0f) == -1 ? 320 : 120;
-                if (this.mob.getRandom().nextInt(chance) != 0) {
                     return false;
                 }
                 return super.canUse();
@@ -176,10 +172,11 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
         if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) {
             this.setAgeSeconds(3600 + this.random.nextInt(3600));
         } else {
-this.setAgeSeconds(1800);
-}
-if (species == Species.GIANT && this.getAttribute(Attributes.MAX_HEALTH) != null) {
-this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(12.0D);
+            this.setAgeSeconds(1800);
+        }
+
+        if (species == Species.GIANT && this.getAttribute(Attributes.MAX_HEALTH) != null) {
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(12.0D);
 this.setHealth(12.0F);
 } else if (species == Species.HARE && this.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
 this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.32D);
@@ -190,13 +187,16 @@ return data;
 public void tick() {
 super.tick();
 if (!this.level().isClientSide) {
+if (this.isPassenger() && this.getVehicle() instanceof Player player && player.isShiftKeyDown() && this.tickCount % 10 == 0) {
+this.stopRiding();
+}
 secondTicker++;
 if (secondTicker >= 20) {
 secondTicker = 0;
 onRealSecondPassed();
 }
 boolean isMovingNow = !this.getNavigation().isDone() || Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.002D) == 1;
-if (isMovingNow || Float.compare(this.getStress(), 25.0f) != -1) {
+if (isMovingNow || Float.compare(this.getStress(), 25.0f) != -1 || this.isPassenger()) {
 if (this.entityData.get(DATA_IDLE_ACTION) == 4) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 this.idleActionTimer = 0;
@@ -207,7 +207,7 @@ idleActionTimer--;
 if (idleActionTimer == 0) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 }
-} else if (!isMovingNow) {
+} else if (!isMovingNow && !this.isPassenger()) {
 if (Float.compare(this.getStress(), 25.0f) == -1 && this.random.nextInt(45) == 0) {
 if (this.random.nextInt(4) != 0) {
 this.entityData.set(DATA_IDLE_ACTION, 4);
@@ -309,7 +309,7 @@ this.activeNestPos = pos;
 }
 }
 }
-    private boolean isCrampedFast() {
+       private boolean isCrampedFast() {
         BlockPos pos = this.blockPosition();
         int blocked = 0;
         if (!this.level().getBlockState(pos.north(2)).getCollisionShape(this.level(), pos.north(2)).isEmpty()) blocked++;
@@ -401,6 +401,18 @@ this.activeNestPos = pos;
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        if (stack.isEmpty() && player.isShiftKeyDown()) {
+            if (!this.level().isClientSide) {
+                if (this.isPassenger()) {
+                    this.stopRiding();
+                } else if (player.getPassengers().isEmpty()) {
+                    this.startRiding(player, true);
+                    this.playSound(SoundEvents.RABBIT_AMBIENT, 0.8F, 1.2F);
+                }
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
 
         if (isFood(stack)) {
             if (!this.level().isClientSide) {
@@ -525,11 +537,11 @@ this.activeNestPos = pos;
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Species")) this.setSpecies(Species.byId(tag.getString("Species")));
-        if (tag.contains("CoatColor")) this.setCoatColor(CoatColor.byId(tag.getString("CoatColor")));
-        if (tag.contains("Temperament")) this.setTemperament(Temperament.byId(tag.getString("Temperament")));
-        if (tag.contains("Gender")) this.setGender(Gender.byId(tag.getString("Gender")));
-        if (tag.contains("AgeSeconds")) this.setAgeSeconds(tag.getInt("AgeSeconds"));
-        if (tag.contains("MaxLifespanSeconds")) this.setMaxLifespanSeconds(tag.getInt("MaxLifespanSeconds"));
+if (tag.contains("CoatColor")) this.setCoatColor(CoatColor.byId(tag.getString("CoatColor")));
+if (tag.contains("Temperament")) this.setTemperament(Temperament.byId(tag.getString("Temperament")));
+if (tag.contains("Gender")) this.setGender(Gender.byId(tag.getString("Gender")));
+if (tag.contains("AgeSeconds")) this.setAgeSeconds(tag.getInt("AgeSeconds"));
+if (tag.contains("MaxLifespanSeconds")) this.setMaxLifespanSeconds(tag.getInt("MaxLifespanSeconds"));
 if (tag.contains("Stress")) this.setStress(tag.getFloat("Stress"));
 if (tag.contains("Hunger")) this.setHunger(tag.getFloat("Hunger"));
 if (tag.contains("Thirst")) this.setThirst(tag.getFloat("Thirst"));

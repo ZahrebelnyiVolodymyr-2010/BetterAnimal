@@ -61,26 +61,25 @@ def make_coat(filename, base_rgb, belly_rgb, ear_inner_rgb, nose_rgb, eye_rgb, e
     w, h = 64, 64
     pixels = [[(base_rgb[0], base_rgb[1], base_rgb[2], 255) for _ in range(w)] for _ in range(h)]
 
-    # Основной фон шерсти с живой фактурой
     fill_rect(pixels, 0, 0, 64, 64, base_rgb, rng, variance=9)
-
-    # Зона брюшка и грудки (uv 32, 0 -> 64, 18)
     fill_rect(pixels, 32, 0, 32, 18, belly_rgb, rng, variance=6)
 
-    # Зона ушей (uv 32, 18 -> 56, 36)
     fill_rect(pixels, 32, 18, 24, 18, base_rgb, rng, variance=6)
     fill_rect(pixels, 35, 21, 6, 13, ear_inner_rgb, rng, variance=4)
     fill_rect(pixels, 45, 21, 6, 13, ear_inner_rgb, rng, variance=4)
     if ear_tip_rgb:
         fill_rect(pixels, 32, 18, 24, 4, ear_tip_rgb, rng, variance=3)
 
-    # Лицевая сторона головы (uv 5, 23 -> 10, 28) — глаза
-    pixels[25][5] = (eye_rgb[0], eye_rgb[1], eye_rgb[2], 255)
-    pixels[25][9] = (eye_rgb[0], eye_rgb[1], eye_rgb[2], 255)
-    pixels[24][5] = (240, 240, 240, 255)
-    pixels[24][9] = (240, 240, 240, 255)
+    # Глаза строго по бокам головы (левая и правая боковые грани куба головы)
+    pixels[24][2] = (eye_rgb[0], eye_rgb[1], eye_rgb[2], 255)
+    pixels[25][2] = (eye_rgb[0], eye_rgb[1], eye_rgb[2], 255)
+    pixels[24][3] = (240, 240, 240, 255)
 
-    # Зона носика (uv 24, 18 -> 30, 24)
+    pixels[24][11] = (eye_rgb[0], eye_rgb[1], eye_rgb[2], 255)
+    pixels[25][11] = (eye_rgb[0], eye_rgb[1], eye_rgb[2], 255)
+    pixels[24][10] = (240, 240, 240, 255)
+
+    # Носик
     fill_rect(pixels, 24, 18, 6, 6, nose_rgb, rng, variance=2)
 
     write_png(f"{ENTITY_TEX}/{filename}", w, h, pixels)
@@ -180,13 +179,11 @@ def make_block_item(name, model_name=None):
 for egg in ("giant_rabbit_spawn_egg", "european_rabbit_spawn_egg", "hare_spawn_egg"):
     write_json(f"{ITEM_MODELS}/{egg}.json", {"parent": "item/template_spawn_egg"})
 
-# Раскраски кроликов (белый с красными ушами и глазами, чёрный, серый, коричневый)
 make_coat("rabbit_white.png", (245, 245, 248), (252, 252, 255), (225, 85, 95), (235, 130, 140), (205, 30, 40), seed=10)
 make_coat("rabbit_black.png", (30, 30, 34), (46, 46, 52), (75, 55, 58), (65, 55, 58), (15, 15, 18), seed=20)
 make_coat("rabbit_gray.png", (136, 136, 142), (178, 178, 184), (185, 135, 138), (195, 135, 135), (20, 20, 24), seed=30)
 make_coat("rabbit_brown.png", (148, 102, 62), (192, 152, 112), (188, 135, 118), (195, 135, 135), (20, 20, 24), seed=40)
 
-# Раскраски зайцев (серый, коричневый, белый зимний; у серых/коричневых чёрные кончики ушей как на 2 фото)
 make_coat("hare_gray.png", (130, 124, 114), (218, 214, 205), (165, 142, 128), (155, 112, 105), (22, 20, 18), ear_tip_rgb=(28, 26, 24), seed=50)
 make_coat("hare_brown.png", (152, 108, 64), (226, 218, 202), (175, 142, 115), (160, 115, 108), (22, 20, 18), ear_tip_rgb=(28, 26, 24), seed=60)
 make_coat("hare_white.png", (244, 246, 250), (252, 253, 255), (220, 205, 210), (215, 145, 150), (25, 25, 28), ear_tip_rgb=(35, 35, 40), seed=70)
@@ -425,7 +422,6 @@ write_json(f"{BLOCKSTATES}/dead_rabbit.json", {
     "variants": {"": {"model": "betteranimal:block/dead_rabbit"}}
 })
 
-# 3D-модель домашнего кролика (по 1-му фото: массивное тело, воротничок-грудка, отведённые назад широкие уши)
 rabbit_geo = {
     "format_version": "1.12.0",
     "minecraft:geometry": [{
@@ -439,7 +435,7 @@ rabbit_geo = {
         },
         "bones": [
             {"name": "root", "pivot": v(0, 0, 0)},
-{"name": "body", "parent": "root", "pivot": v(0, 4.5, 0.5), "rotation": v(-8, 0, 0), "cubes": [
+            {"name": "body", "parent": "root", "pivot": v(0, 4.5, 0.5), "rotation": v(-8, 0, 0), "cubes": [
 {"origin": v(-3.5, 2.2, -3.5), "size": v(7, 5.5, 8.5), "uv": v(0, 0)},
 {"origin": v(-3.0, 2.0, -4.5), "size": v(6, 4.2, 2.5), "uv": v(32, 0)}
 ]},
@@ -477,6 +473,57 @@ rabbit_geo = {
 }]
 }
 write_json(f"{GEO_DIR}/better_rabbit.geo.json", rabbit_geo)
+giant_geo = {
+"format_version": "1.12.0",
+"minecraft:geometry": [{
+"description": {
+"identifier": "geometry.giant_rabbit",
+"texture_width": 64,
+"texture_height": 64,
+"visible_bounds_width": 2,
+"visible_bounds_height": 2,
+"visible_bounds_offset": v(0, 0.5, 0)
+},
+"bones": [
+{"name": "root", "pivot": v(0, 0, 0)},
+{"name": "body", "parent": "root", "pivot": v(0, 4.5, 0.5), "rotation": v(-7, 0, 0), "cubes": [
+{"origin": v(-3.5, 2.2, -4.4), "size": v(7, 5.5, 10.2), "uv": v(0, 0)},
+{"origin": v(-3.0, 2.0, -5.4), "size": v(6, 4.2, 2.6), "uv": v(32, 0)}
+]},
+{"name": "tail", "parent": "body", "pivot": v(0, 5.2, 5.8), "cubes": [
+{"origin": v(-1.6, 4.2, 5.6), "size": v(3.2, 3.0, 2.6), "uv": v(34, 8)}
+]},
+{"name": "head", "parent": "body", "pivot": v(0, 6.5, -4.6), "rotation": v(7, 0, 0), "cubes": [
+{"origin": v(-2.6, 5.2, -9.0), "size": v(5.2, 4.6, 4.8), "uv": v(0, 18)},
+{"origin": v(-1.8, 5.2, -10.0), "size": v(3.6, 3.0, 1.5), "uv": v(18, 28)}
+]},
+{"name": "nose", "parent": "head", "pivot": v(0, 6.8, -10.1), "cubes": [
+{"origin": v(-0.6, 6.3, -10.3), "size": v(1.2, 1.0, 0.5), "uv": v(24, 18)}
+]},
+{"name": "left_ear", "parent": "head", "pivot": v(1.6, 9.5, -6.0), "rotation": v(-45, -14, 12), "cubes": [
+{"origin": v(0.5, 9.5, -6.6), "size": v(2.2, 6.8, 1.0), "uv": v(33, 19)}
+]},
+{"name": "right_ear", "parent": "head", "pivot": v(-1.6, 9.5, -6.0), "rotation": v(-45, 14, -12), "cubes": [
+{"origin": v(-2.7, 9.5, -6.6), "size": v(2.2, 6.8, 1.0), "uv": v(43, 19)}
+]},
+{"name": "front_left_leg", "parent": "root", "pivot": v(2.2, 3.0, -4.0), "cubes": [
+{"origin": v(1.2, 0, -5.6), "size": v(2.0, 3.0, 2.8), "uv": v(0, 34)}
+]},
+{"name": "front_right_leg", "parent": "root", "pivot": v(-2.2, 3.0, -4.0), "cubes": [
+{"origin": v(-3.2, 0, -5.6), "size": v(2.0, 3.0, 2.8), "uv": v(10, 34)}
+]},
+{"name": "back_left_leg", "parent": "root", "pivot": v(2.8, 3.8, 3.6), "cubes": [
+{"origin": v(1.8, 1.5, 1.8), "size": v(2.2, 3.6, 3.8), "uv": v(20, 34)},
+{"origin": v(1.8, 0, -0.4), "size": v(2.2, 1.5, 4.8), "uv": v(20, 42)}
+]},
+{"name": "back_right_leg", "parent": "root", "pivot": v(-2.8, 3.8, 3.6), "cubes": [
+{"origin": v(-4.0, 1.5, 1.8), "size": v(2.2, 3.6, 3.8), "uv": v(34, 34)},
+{"origin": v(-4.0, 0, -0.4), "size": v(2.2, 1.5, 4.8), "uv": v(34, 42)}
+]}
+]
+}]
+}
+write_json(f"{GEO_DIR}/giant_rabbit.geo.json", giant_geo)
 hare_geo = {
 "format_version": "1.12.0",
 "minecraft:geometry": [{
@@ -725,6 +772,50 @@ anims = {
 "0.9": v(0, -35, 0),
 "1.05": v(0, 35, 0),
 "1.2": v(0, 0, 0)
+}
+}
+}
+},
+"animation.better_rabbit.rest_side": {
+"loop": True,
+"animation_length": 4.0,
+"bones": {
+"body": {
+"position": {
+"0.0": v(0, 0, 0),
+"0.6": v(0, -1.2, 0),
+"3.4": v(0, -1.2, 0),
+"4.0": v(0, 0, 0)
+},
+"rotation": {
+"0.0": v(0, 0, 0),
+"0.6": v(0, 0, 42),
+"3.4": v(0, 0, 42),
+"4.0": v(0, 0, 0)
+}
+},
+"head": {
+"rotation": {
+"0.0": v(0, 0, 0),
+"0.6": v(6, 0, -18),
+"3.4": v(6, 0, -18),
+"4.0": v(0, 0, 0)
+}
+},
+"front_left_leg": {
+"rotation": {
+"0.0": v(0, 0, 0),
+"0.6": v(-25, 0, 35),
+"3.4": v(-25, 0, 35),
+"4.0": v(0, 0, 0)
+}
+},
+"back_left_leg": {
+"rotation": {
+"0.0": v(0, 0, 0),
+"0.6": v(20, 0, 45),
+"3.4": v(20, 0, 45),
+"4.0": v(0, 0, 0)
 }
 }
 }

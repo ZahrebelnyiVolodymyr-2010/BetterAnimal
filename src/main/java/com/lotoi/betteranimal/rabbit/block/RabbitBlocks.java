@@ -34,36 +34,36 @@ public class RabbitBlocks {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BetterAnimalMod.MODID);
 
-    public static final RegistryObject<Block> HAY_BEDDING = registerBlock("hay_bedding",
-            () -> new HayBeddingBlock(BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.GRASS)));
+        public static final RegistryObject<Block> HAY_BEDDING = registerBlock("hay_bedding",
+            () -> new HayBeddingBlock(BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.GRASS).noOcclusion()));
 
     public static final RegistryObject<Block> FEEDER = registerBlock("feeder",
-            () -> new FeederBlock(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD)));
+            () -> new FeederBlock(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
 
     public static final RegistryObject<Block> WATERER = registerBlock("waterer",
-            () -> new WatererBlock(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.STONE)));
+            () -> new WatererBlock(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.STONE).noOcclusion()));
 
     public static final RegistryObject<Block> DEAD_RABBIT = BLOCKS.register("dead_rabbit",
-            () -> new DeadRabbitBlock(BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.WOOL)));
+            () -> new DeadRabbitBlock(BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.WOOL).noOcclusion()));
 
     public static final RegistryObject<Block> RABBIT_NEST = registerBlock("rabbit_nest",
-            () -> new RabbitNestBlock(BlockBehaviour.Properties.of().strength(0.4F).sound(SoundType.GRASS)));
+            () -> new RabbitNestBlock(BlockBehaviour.Properties.of().strength(0.4F).sound(SoundType.GRASS).noOcclusion()));
 
     public static final RegistryObject<Block> SMALL_CAGE = registerBlock("small_cage",
-            () -> new RabbitCageBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD), 1));
+            () -> new RabbitCageBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), 1));
 
     public static final RegistryObject<Block> MEDIUM_CAGE = registerBlock("medium_cage",
-            () -> new RabbitCageBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD), 2));
+            () -> new RabbitCageBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), 2));
 
     public static final RegistryObject<Block> LARGE_CAGE = registerBlock("large_cage",
-            () -> new RabbitCageBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD), 3));
+            () -> new RabbitCageBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion(), 3));
 
     public static final List<RegistryObject<Block>> RABBIT_HOUSES = new ArrayList<>();
 
     static {
         for (int i = 1; i <= 10; i++) {
             RABBIT_HOUSES.add(registerBlock("rabbit_house_" + i,
-                    () -> new RabbitHouseBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD))));
+                    () -> new RabbitHouseBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion())));
         }
     }
 

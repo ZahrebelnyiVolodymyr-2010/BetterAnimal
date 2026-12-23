@@ -249,35 +249,31 @@ bs_hay["variants"][f"dirtiness={d}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/hay_bedding.json", bs_hay)
 make_block_item("hay_bedding", "hay_bedding_0")
 for bname, fill_tex, base_tex in (("feeder", "feed_fill", "wood_light"), ("waterer", "water_fill", "stone_bowl")):
-bs = {"variants": {}}
-for lvl in range(11):
-mname = f"{bname}_{lvl}"
-elems = [
-box_elem(2, 0, 2, 14, 1, 14, "#base"),
-box_elem(2, 1, 2, 14, 5, 3, "#base"),
-box_elem(2, 1, 13, 14, 5, 14, "#base"),
-box_elem(2, 1, 3, 3, 5, 13, "#base"),
-box_elem(13, 1, 3, 14, 5, 13, "#base")
-]
-if lvl > 0:
-h_fill = 1 + int((min(lvl, 10) / 10.0) * 3.5)
-elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
-write_json(f"{BLOCK_MODELS}/{mname}.json", {
-"textures": {
-"base": f"betteranimal:block/{base_tex}",
-"fill": f"betteranimal:block/{fill_tex}",
-"particle": f"betteranimal:block/{base_tex}"
-},
-"elements": elems
-})
-bs["variants"][f"level={lvl}"] = {"model": f"betteranimal:block/{mname}"}
-write_json(f"{BLOCKSTATES}/{bname}.json", bs)
-make_block_item(bname, f"{bname}_5")
+    bs = {"variants": {}}
+    for lvl in range(11):
+        mname = f"{bname}_{lvl}"
+        elems = [
+            box_elem(2, 0, 2, 14, 1, 14, "#base"),
+            box_elem(2, 1, 2, 14, 5, 3, "#base"),
+            box_elem(2, 1, 13, 14, 5, 14, "#base"),
+            box_elem(2, 1, 3, 3, 5, 13, "#base"),
+            box_elem(13, 1, 3, 14, 5, 13, "#base")
+        ]
+        if lvl > 0:
+            h_fill = 1 + int((min(lvl, 10) / 10.0) * 3.5)
+            elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
+        write_json(f"{BLOCK_MODELS}/{mname}.json", {
+            "textures": {
+                "base": f"betteranimal:block/{base_tex}",
+                "fill": f"betteranimal:block/{fill_tex}",
+                "particle": f"betteranimal:block/{base_tex}"
+            },
+            "elements": elems
+        })
+        bs["variants"][f"level={lvl}"] = {"model": f"betteranimal:block/{mname}"}
+    write_json(f"{BLOCKSTATES}/{bname}.json", bs)
+    make_block_item(bname, f"{bname}_5")
 
----
-
-### Часть 2 из 2:
-```python
 house_configs = (
     ((184, 148, 94), (132, 82, 52), "gable"),
     ((108, 74, 44), (72, 48, 28), "gable"),

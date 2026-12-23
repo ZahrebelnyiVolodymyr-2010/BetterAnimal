@@ -236,17 +236,17 @@ make_mc_block_tex("wire_mesh", ((155, 165, 172), (175, 185, 192), (125, 135, 142
 make_mc_block_tex("dead_fur", ((132, 122, 116), (116, 106, 100), (146, 136, 130)), seed=111)
 
 bs_hay = {"variants": {}}
-for d in range(5):
+for d in range(4):
     mname = f"hay_bedding_{d}"
     write_json(f"{BLOCK_MODELS}/{mname}.json", {
         "textures": {"all": f"betteranimal:block/hay_{d}", "particle": f"betteranimal:block/hay_{d}"},
         "elements": [
             box_elem(0, 0, 0, 16, 1.5, 16, "#all"),
             box_elem(1, 1.5, 1, 6, 2.2, 7, "#all"),
-box_elem(8, 1.5, 5, 15, 2.3, 14, "#all")
-]
-})
-bs_hay["variants"][f"dirtiness={d}"] = {"model": f"betteranimal:block/{mname}"}
+            box_elem(8, 1.5, 5, 15, 2.3, 14, "#all")
+        ]
+    })
+    bs_hay["variants"][f"dirtiness={d}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/hay_bedding.json", bs_hay)
 make_block_item("hay_bedding", "hay_bedding_0")
 for bname, fill_tex, base_tex in (("feeder", "feed_fill", "wood_light"), ("waterer", "water_fill", "stone_bowl")):

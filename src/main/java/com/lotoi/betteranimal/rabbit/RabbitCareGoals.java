@@ -27,6 +27,11 @@ public class RabbitCareGoals {
         }
 
         @Override
+        public double acceptedDistance() {
+            return 1.65D;
+        }
+
+        @Override
         public boolean canUse() {
             if (Float.compare(this.rabbit.getHunger(), 80.0f) != -1) return false;
             return super.canUse();
@@ -45,7 +50,7 @@ public class RabbitCareGoals {
 
         @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return 25 + mob.getRandom().nextInt(25);
+            return 10;
         }
 
         @Override
@@ -58,6 +63,7 @@ public class RabbitCareGoals {
         public void tick() {
             super.tick();
             if (this.isReachedTarget() && !this.rabbit.level().isClientSide) {
+                this.rabbit.getNavigation().stop();
                 this.rabbit.getLookControl().setLookAt(this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.25, this.blockPos.getZ() + 0.5);
                 this.rabbit.triggerAction(6, 10);
                 this.eatTicks++;
@@ -96,6 +102,11 @@ public class RabbitCareGoals {
         }
 
         @Override
+        public double acceptedDistance() {
+            return 1.65D;
+        }
+
+        @Override
         public boolean canUse() {
             if (Float.compare(this.rabbit.getThirst(), 80.0f) != -1) return false;
             return super.canUse();
@@ -114,7 +125,7 @@ public class RabbitCareGoals {
 
         @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return 25 + mob.getRandom().nextInt(25);
+            return 10;
         }
 
         @Override
@@ -127,6 +138,7 @@ public class RabbitCareGoals {
         public void tick() {
             super.tick();
             if (this.isReachedTarget() && !this.rabbit.level().isClientSide) {
+                this.rabbit.getNavigation().stop();
                 this.rabbit.getLookControl().setLookAt(this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.25, this.blockPos.getZ() + 0.5);
                 this.rabbit.triggerAction(6, 10);
                 this.drinkTicks++;
@@ -161,6 +173,11 @@ public class RabbitCareGoals {
         public HideInHouseGoal(BetterRabbitEntity rabbit, double speedModifier, int searchRange) {
             super(rabbit, speedModifier, searchRange, 3);
             this.rabbit = rabbit;
+        }
+
+        @Override
+        public double acceptedDistance() {
+            return 1.2D;
         }
 
         @Override

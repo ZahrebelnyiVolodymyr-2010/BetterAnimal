@@ -161,6 +161,38 @@ def make_magnifying_glass():
         "textures": {"layer0": "betteranimal:item/magnifying_glass"}
     })
 
+def make_heart_carrot():
+    grid = (
+        "................",
+        "...........GG...",
+        "..........GGGG..",
+        ".........GGGG...",
+        "........OOOG....",
+        ".......OOOO.....",
+        "......OOOO......",
+        "..RR.RR.O.......",
+        ".RRRRRRR........",
+        ".RRRRRRR........",
+        "..RRRRR.........",
+        "...RRR..........",
+        "....R...........",
+        "................",
+        "................",
+        "................"
+    )
+    cmap = {
+        ".": (0, 0, 0, 0),
+        "G": (62, 168, 52, 255),
+        "O": (236, 128, 34, 255),
+        "R": (232, 36, 56, 255)
+    }
+    pixels = [[cmap[ch] for ch in row] for row in grid]
+    write_png(f"{ITEM_TEX}/heart_carrot.png", 16, 16, pixels)
+    write_json(f"{ITEM_MODELS}/heart_carrot.json", {
+        "parent": "item/generated",
+        "textures": {"layer0": "betteranimal:item/heart_carrot"}
+    })
+
 def make_block_item(name, model_name=None):
     target = model_name if model_name else name
     write_json(f"{ITEM_MODELS}/{name}.json", {
@@ -187,6 +219,7 @@ make_coat("hare_brown.png", (152, 108, 64), (226, 218, 202), (175, 142, 115), (1
 make_coat("hare_white.png", (244, 246, 250), (252, 253, 255), (220, 205, 210), (215, 145, 150), (25, 25, 28), ear_tip_rgb=(35, 35, 40), seed=70)
 
 make_magnifying_glass()
+make_heart_carrot()
 
 make_mc_block_tex("hay_0", ((218, 188, 62), (198, 168, 48), (232, 204, 78)), seed=101)
 make_mc_block_tex("hay_1", ((192, 162, 55), (172, 144, 44), (205, 175, 65)), seed=102)
@@ -209,38 +242,42 @@ for d in range(4):
         "elements": [
             box_elem(0, 0, 0, 16, 1.5, 16, "#all"),
             box_elem(1, 1.5, 1, 6, 2.2, 7, "#all"),
-            box_elem(8, 1.5, 5, 15, 2.3, 14, "#all")
-        ]
-    })
-    bs_hay["variants"][f"dirtiness={d}"] = {"model": f"betteranimal:block/{mname}"}
+box_elem(8, 1.5, 5, 15, 2.3, 14, "#all")
+]
+})
+bs_hay["variants"][f"dirtiness={d}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/hay_bedding.json", bs_hay)
 make_block_item("hay_bedding", "hay_bedding_0")
-
 for bname, fill_tex, base_tex in (("feeder", "feed_fill", "wood_light"), ("waterer", "water_fill", "stone_bowl")):
-    bs = {"variants": {}}
-    for lvl in range(11):
-        mname = f"{bname}_{lvl}"
-        elems = [
-            box_elem(2, 0, 2, 14, 1, 14, "#base"),
-            box_elem(2, 1, 2, 14, 5, 3, "#base"),
-            box_elem(2, 1, 13, 14, 5, 14, "#base"),
-            box_elem(2, 1, 3, 3, 5, 13, "#base"),
-            box_elem(13, 1, 3, 14, 5, 13, "#base")
-        ]
-        if lvl > 0:
-            h_fill = 1 + int((min(lvl, 10) / 10.0) * 3.5)
-            elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
-        write_json(f"{BLOCK_MODELS}/{mname}.json", {
-            "textures": {
-                "base": f"betteranimal:block/{base_tex}",
-                "fill": f"betteranimal:block/{fill_tex}",
-                "particle": f"betteranimal:block/{base_tex}"
-            },
-            "elements": elems
-        })
-        bs["variants"][f"level={lvl}"] = {"model": f"betteranimal:block/{mname}"}
-    write_json(f"{BLOCKSTATES}/{bname}.json", bs)
-    make_block_item(bname, f"{bname}_5")
+bs = {"variants": {}}
+for lvl in range(11):
+mname = f"{bname}_{lvl}"
+elems = [
+box_elem(2, 0, 2, 14, 1, 14, "#base"),
+box_elem(2, 1, 2, 14, 5, 3, "#base"),
+box_elem(2, 1, 13, 14, 5, 14, "#base"),
+box_elem(2, 1, 3, 3, 5, 13, "#base"),
+box_elem(13, 1, 3, 14, 5, 13, "#base")
+]
+if lvl > 0:
+h_fill = 1 + int((min(lvl, 10) / 10.0) * 3.5)
+elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
+write_json(f"{BLOCK_MODELS}/{mname}.json", {
+"textures": {
+"base": f"betteranimal:block/{base_tex}",
+"fill": f"betteranimal:block/{fill_tex}",
+"particle": f"betteranimal:block/{base_tex}"
+},
+"elements": elems
+})
+bs["variants"][f"level={lvl}"] = {"model": f"betteranimal:block/{mname}"}
+write_json(f"{BLOCKSTATES}/{bname}.json", bs)
+make_block_item(bname, f"{bname}_5")
+
+---
+
+### Часть 2 из 2:
+```python
 house_configs = (
     ((184, 148, 94), (132, 82, 52), "gable"),
     ((108, 74, 44), (72, 48, 28), "gable"),
@@ -858,6 +895,7 @@ lang_ru = {
 "item.betteranimal.european_rabbit_spawn_egg": "Яйцо призыва европейского кролика",
 "item.betteranimal.hare_spawn_egg": "Яйцо призыва дикого зайца",
 "item.betteranimal.magnifying_glass": "Лупа заводчика",
+"item.betteranimal.heart_carrot": "Любовная морковка",
 "block.betteranimal.hay_bedding": "Подстилка из сена",
 "block.betteranimal.feeder": "Кормушка для кроликов",
 "block.betteranimal.waterer": "Поилка для кроликов",
@@ -885,6 +923,7 @@ lang_en = {
 "item.betteranimal.european_rabbit_spawn_egg": "European Rabbit Spawn Egg",
 "item.betteranimal.hare_spawn_egg": "Wild Hare Spawn Egg",
 "item.betteranimal.magnifying_glass": "Breeder's Magnifying Glass",
+"item.betteranimal.heart_carrot": "Love Carrot",
 "block.betteranimal.hay_bedding": "Hay Bedding",
 "block.betteranimal.feeder": "Rabbit Feeder",
 "block.betteranimal.waterer": "Rabbit Waterer",

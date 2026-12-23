@@ -42,8 +42,8 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayDeque;
+import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
@@ -88,9 +88,11 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     private static final RawAnimation ANIM_SCRATCH_EAR = RawAnimation.begin().thenLoop("animation.better_rabbit.scratch_ear");
     private static final RawAnimation ANIM_WASH_FACE = RawAnimation.begin().thenLoop("animation.better_rabbit.wash_face");
     private static final RawAnimation ANIM_WAG_TAIL = RawAnimation.begin().thenLoop("animation.better_rabbit.wag_tail");
+    private static final RawAnimation ANIM_REST_SIDE = RawAnimation.begin().thenLoop("animation.better_rabbit.rest_side");
 
     public BetterRabbitEntity(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
+        this.setMaxUpStep(1.0F);
         if (entityType == RabbitRegistry.GIANT_RABBIT.get()) {
             this.setSpecies(Species.GIANT);
         } else if (entityType == RabbitRegistry.HARE.get()) {
@@ -103,7 +105,7 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 8.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.28D)
+                .add(Attributes.MOVEMENT_SPEED, 0.26D)
                 .add(Attributes.ATTACK_DAMAGE, 1.0D);
     }
 
@@ -128,22 +130,22 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.5D));
+        this.goalSelector.addGoal(1, new PanicGoal(this, 1.45D));
 
-        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.25D, 1.45D,
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.25D, 1.4D,
                 entity -> Float.compare(this.getBonding(), 25.0f) == -1 && !entity.isShiftKeyDown()));
 
-        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 10.0F, 1.4D, 1.6D));
-        this.goalSelector.addGoal(4, new RabbitCareGoals.HideInHouseGoal(this, 1.2D, 12));
-        this.goalSelector.addGoal(5, new GuardNestGoal(this, 1.1D));
-        this.goalSelector.addGoal(6, new FollowMotherGoal(this, 1.2D));
-        this.goalSelector.addGoal(7, new RabbitCareGoals.EatFromFeederGoal(this, 1.1D, 12));
-        this.goalSelector.addGoal(8, new RabbitCareGoals.DrinkFromWatererGoal(this, 1.1D, 12));
+        this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 10.0F, 1.35D, 1.5D));
+        this.goalSelector.addGoal(4, new RabbitCareGoals.HideInHouseGoal(this, 1.15D, 8));
+        this.goalSelector.addGoal(5, new GuardNestGoal(this, 1.05D));
+        this.goalSelector.addGoal(6, new FollowMotherGoal(this, 1.15D));
+        this.goalSelector.addGoal(7, new RabbitCareGoals.EatFromFeederGoal(this, 1.05D, 8));
+        this.goalSelector.addGoal(8, new RabbitCareGoals.DrinkFromWatererGoal(this, 1.05D, 8));
 
         this.goalSelector.addGoal(9, new TemptGoal(this, 1.05D,
                 Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION, Items.WHEAT, Items.APPLE), false));
 
-        this.goalSelector.addGoal(10, new ApproachBondedPlayerGoal(this, 1.1D));
+        this.goalSelector.addGoal(10, new ApproachBondedPlayerGoal(this, 1.05D));
         this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
@@ -171,35 +173,41 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
             this.setAgeSeconds(1800);
         }
 
-        if (species == Species.GIANT) {
+        if (species == Species.GIANT && this.getAttribute(Attributes.MAX_HEALTH) != null) {
             this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(12.0D);
             this.setHealth(12.0F);
-        } else if (species == Species.HARE) {
-            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.35D);
-        }
-
-        return data;
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-
-        if (!this.level().isClientSide) {
-            secondTicker++;
-            if (secondTicker >= 20) {
+        } else if (species == Species.HARE && this.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
+this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.32D);
+}
+return data;
+}
+@Override
+public void tick() {
+super.tick();
+if (!this.level().isClientSide) {
+secondTicker++;
+if (secondTicker >= 20) {
 secondTicker = 0;
 onRealSecondPassed();
+}
+if (this.entityData.get(DATA_IDLE_ACTION) == 4 && !this.getNavigation().isDone()) {
+this.entityData.set(DATA_IDLE_ACTION, 0);
+this.idleActionTimer = 0;
 }
 if (idleActionTimer > 0) {
 idleActionTimer--;
 if (idleActionTimer == 0) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 }
-} else if (this.getNavigation().isDone() && this.random.nextInt(80) == 0) {
+} else if (this.getNavigation().isDone() && this.random.nextInt(70) == 0) {
+if (Float.compare(this.getStress(), 20.0f) == -1 && this.random.nextInt(3) == 0) {
+this.entityData.set(DATA_IDLE_ACTION, 4);
+this.idleActionTimer = 140;
+} else {
 int action = 1 + this.random.nextInt(3);
 this.entityData.set(DATA_IDLE_ACTION, action);
 this.idleActionTimer = 36;
+}
 }
 }
 }
@@ -216,7 +224,7 @@ this.breedCooldownSeconds--;
 this.setHunger(Math.max(0.0f, this.getHunger() - 0.04f));
 this.setThirst(Math.max(0.0f, this.getThirst() - 0.05f));
 enclosureCheckTimer++;
-if (enclosureCheckTimer >= 10) {
+if (enclosureCheckTimer >= 25) {
 enclosureCheckTimer = 0;
 this.crampedEnclosure = checkIsEnclosureCramped();
 }
@@ -292,7 +300,7 @@ this.activeNestPos = pos;
 }
 }
 }
-       private boolean checkIsEnclosureCramped() {
+      private boolean checkIsEnclosureCramped() {
         BlockPos start = this.blockPosition();
         Set<BlockPos> visited = new HashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
@@ -551,13 +559,14 @@ protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
 @Override
 public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 controllers.add(new AnimationController<>(this, "controller", 2, state -> {
-if (state.isMoving() || Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.0005D) == 1) {
+if (state.isMoving()) {
 return state.setAndContinue(ANIM_WALK);
 }
 int action = this.entityData.get(DATA_IDLE_ACTION);
 if (action == 1) return state.setAndContinue(ANIM_SCRATCH_EAR);
 if (action == 2) return state.setAndContinue(ANIM_WASH_FACE);
 if (action == 3) return state.setAndContinue(ANIM_WAG_TAIL);
+if (action == 4) return state.setAndContinue(ANIM_REST_SIDE);
 return state.setAndContinue(ANIM_IDLE);
 }));
 }
@@ -572,6 +581,7 @@ private Player targetPlayer;
 public ApproachBondedPlayerGoal(BetterRabbitEntity rabbit, double speedModifier) {
 this.rabbit = rabbit;
 this.speedModifier = speedModifier;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 }
 @Override
 public boolean canUse() {
@@ -601,6 +611,7 @@ private final double speedModifier;
 public GuardNestGoal(BetterRabbitEntity rabbit, double speedModifier) {
 this.rabbit = rabbit;
 this.speedModifier = speedModifier;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 }
 @Override
 public boolean canUse() {
@@ -630,6 +641,7 @@ private BetterRabbitEntity mother;
 public FollowMotherGoal(BetterRabbitEntity baby, double speedModifier) {
 this.baby = baby;
 this.speedModifier = speedModifier;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 }
 @Override
 public boolean canUse() {

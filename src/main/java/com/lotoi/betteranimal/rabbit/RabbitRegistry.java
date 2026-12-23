@@ -1,11 +1,11 @@
 package com.lotoi.betteranimal.rabbit;
 
 import com.lotoi.betteranimal.BetterAnimalMod;
-import com.lotoi.betteranimal.rabbit.RabbitDataTypes.Species;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -59,6 +59,10 @@ public class RabbitRegistry {
             ITEMS.register("hare_spawn_egg",
                     () -> new ForgeSpawnEggItem(HARE, 0x7A7267, 0x26231F, new Item.Properties()));
 
+    public static final RegistryObject<Item> HEART_CARROT =
+            ITEMS.register("heart_carrot",
+                    () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationMod(0.6F).build())));
+
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
         ITEMS.register(modEventBus);
@@ -91,7 +95,9 @@ public class RabbitRegistry {
             event.accept(EUROPEAN_RABBIT_SPAWN_EGG);
             event.accept(HARE_SPAWN_EGG);
         }
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS || event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(HEART_CARROT);
+        }
     }
 }
-
 

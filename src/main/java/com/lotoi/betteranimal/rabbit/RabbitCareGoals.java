@@ -4,9 +4,14 @@ import com.lotoi.betteranimal.rabbit.block.FeederBlock;
 import com.lotoi.betteranimal.rabbit.block.RabbitHouseBlock;
 import com.lotoi.betteranimal.rabbit.block.WatererBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -14,6 +19,7 @@ public class RabbitCareGoals {
 
     public static class EatFromFeederGoal extends MoveToBlockGoal {
         private final BetterRabbitEntity rabbit;
+        private int eatTicks = 0;
 
         public EatFromFeederGoal(BetterRabbitEntity rabbit, double speedModifier, int searchRange) {
             super(rabbit, speedModifier, searchRange, 3);
@@ -22,7 +28,7 @@ public class RabbitCareGoals {
 
         @Override
         public boolean canUse() {
-            if (Float.compare(this.rabbit.getHunger(), 70.0f) != -1) return false;
+            if (Float.compare(this.rabbit.getHunger(), 80.0f) != -1) return false;
             return super.canUse();
         }
 
@@ -32,8 +38,14 @@ public class RabbitCareGoals {
         }
 
         @Override
+        public void start() {
+            super.start();
+            this.eatTicks = 0;
+        }
+
+        @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return 40 + mob.getRandom().nextInt(40);
+            return 25 + mob.getRandom().nextInt(25);
         }
 
         @Override
@@ -46,13 +58,28 @@ public class RabbitCareGoals {
         public void tick() {
             super.tick();
             if (this.isReachedTarget() && !this.rabbit.level().isClientSide) {
-                BlockState state = this.rabbit.level().getBlockState(this.blockPos);
-                if (state.getBlock() instanceof FeederBlock) {
-                    int food = state.getValue(FeederBlock.LEVEL);
-                    if (food > 0) {
-                        this.rabbit.level().setBlock(this.blockPos, state.setValue(FeederBlock.LEVEL, food - 1), 3);
-                        this.rabbit.setHunger(Math.min(100.0f, this.rabbit.getHunger() + 25.0f));
-                        this.rabbit.playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.1F);
+                this.rabbit.getLookControl().setLookAt(this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.25, this.blockPos.getZ() + 0.5);
+                this.rabbit.triggerAction(6, 10);
+                this.eatTicks++;
+
+                if (this.eatTicks % 5 == 0 && this.rabbit.level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(
+                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.CARROT)),
+                            this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.35, this.blockPos.getZ() + 0.5,
+                            4, 0.12, 0.08, 0.12, 0.03
+                    );
+                }
+
+                if (this.eatTicks >= 30) {
+                    this.eatTicks = 0;
+                    BlockState state = this.rabbit.level().getBlockState(this.blockPos);
+                    if (state.getBlock() instanceof FeederBlock) {
+                        int food = state.getValue(FeederBlock.LEVEL);
+                        if (food > 0) {
+                            this.rabbit.level().setBlock(this.blockPos, state.setValue(FeederBlock.LEVEL, food - 1), 3);
+                            this.rabbit.setHunger(Math.min(100.0f, this.rabbit.getHunger() + 25.0f));
+                            this.rabbit.playSound(SoundEvents.GENERIC_EAT, 0.85F, 1.15F);
+                        }
                     }
                 }
             }
@@ -61,6 +88,7 @@ public class RabbitCareGoals {
 
     public static class DrinkFromWatererGoal extends MoveToBlockGoal {
         private final BetterRabbitEntity rabbit;
+        private int drinkTicks = 0;
 
         public DrinkFromWatererGoal(BetterRabbitEntity rabbit, double speedModifier, int searchRange) {
             super(rabbit, speedModifier, searchRange, 3);
@@ -69,7 +97,7 @@ public class RabbitCareGoals {
 
         @Override
         public boolean canUse() {
-            if (Float.compare(this.rabbit.getThirst(), 70.0f) != -1) return false;
+            if (Float.compare(this.rabbit.getThirst(), 80.0f) != -1) return false;
             return super.canUse();
         }
 
@@ -79,8 +107,14 @@ public class RabbitCareGoals {
         }
 
         @Override
+        public void start() {
+            super.start();
+            this.drinkTicks = 0;
+        }
+
+        @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return 40 + mob.getRandom().nextInt(40);
+            return 25 + mob.getRandom().nextInt(25);
         }
 
         @Override
@@ -93,13 +127,28 @@ public class RabbitCareGoals {
         public void tick() {
             super.tick();
             if (this.isReachedTarget() && !this.rabbit.level().isClientSide) {
-                BlockState state = this.rabbit.level().getBlockState(this.blockPos);
-                if (state.getBlock() instanceof WatererBlock) {
-                    int water = state.getValue(WatererBlock.LEVEL);
-                    if (water > 0) {
-                        this.rabbit.level().setBlock(this.blockPos, state.setValue(WatererBlock.LEVEL, water - 1), 3);
-                        this.rabbit.setThirst(Math.min(100.0f, this.rabbit.getThirst() + 30.0f));
-                        this.rabbit.playSound(SoundEvents.GENERIC_DRINK, 0.8F, 1.1F);
+                this.rabbit.getLookControl().setLookAt(this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.25, this.blockPos.getZ() + 0.5);
+                this.rabbit.triggerAction(6, 10);
+                this.drinkTicks++;
+
+                if (this.drinkTicks % 5 == 0 && this.rabbit.level() instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(
+                            ParticleTypes.SPLASH,
+                            this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.35, this.blockPos.getZ() + 0.5,
+                            5, 0.12, 0.08, 0.12, 0.04
+                    );
+                }
+
+                if (this.drinkTicks >= 30) {
+                    this.drinkTicks = 0;
+                    BlockState state = this.rabbit.level().getBlockState(this.blockPos);
+                    if (state.getBlock() instanceof WatererBlock) {
+                        int water = state.getValue(WatererBlock.LEVEL);
+                        if (water > 0) {
+                            this.rabbit.level().setBlock(this.blockPos, state.setValue(WatererBlock.LEVEL, water - 1), 3);
+                            this.rabbit.setThirst(Math.min(100.0f, this.rabbit.getThirst() + 30.0f));
+                            this.rabbit.playSound(SoundEvents.GENERIC_DRINK, 0.85F, 1.15F);
+                        }
                     }
                 }
             }
@@ -128,7 +177,7 @@ public class RabbitCareGoals {
 
         @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return 50 + mob.getRandom().nextInt(50);
+            return 45 + mob.getRandom().nextInt(45);
         }
 
         @Override

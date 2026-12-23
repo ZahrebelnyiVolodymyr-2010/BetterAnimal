@@ -525,7 +525,6 @@ make_geo("hare.geo.json", "geometry.hare", is_hare=True)
 }
 }
 }
-}
 write_json(f"{ANIM_DIR}/better_rabbit.animation.json", anims)
 lang_ru = {
     "entity.betteranimal.giant_rabbit": "Кролик-великан",

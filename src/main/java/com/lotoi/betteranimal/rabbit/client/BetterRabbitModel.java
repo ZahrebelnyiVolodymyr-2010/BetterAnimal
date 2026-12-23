@@ -13,6 +13,9 @@ public class BetterRabbitModel extends GeoModel<BetterRabbitEntity> {
         if (entity.getSpecies() == Species.HARE) {
             return new ResourceLocation(BetterAnimalMod.MODID, "geo/hare.geo.json");
         }
+        if (entity.getSpecies() == Species.GIANT) {
+            return new ResourceLocation(BetterAnimalMod.MODID, "geo/giant_rabbit.geo.json");
+        }
         return new ResourceLocation(BetterAnimalMod.MODID, "geo/better_rabbit.geo.json");
     }
 

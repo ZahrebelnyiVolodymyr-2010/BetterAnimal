@@ -15,18 +15,24 @@ public class RabbitCareGoals {
         private final BetterRabbitEntity rabbit;
 
         public EatFromFeederGoal(BetterRabbitEntity rabbit, double speedModifier, int searchRange) {
-            super(rabbit, speedModifier, searchRange);
+            super(rabbit, speedModifier, searchRange, 3);
             this.rabbit = rabbit;
         }
 
         @Override
         public boolean canUse() {
-            return Float.compare(this.rabbit.getHunger(), 70.0f) < 0 && super.canUse();
+            if (Float.compare(this.rabbit.getHunger(), 70.0f) != -1) return false;
+            return super.canUse();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return Float.compare(this.rabbit.getHunger(), 95.0f) < 0 && super.canContinueToUse();
+            return Float.compare(this.rabbit.getHunger(), 95.0f) == -1 && super.canContinueToUse();
+        }
+
+        @Override
+        protected int nextStartTick(net.minecraft.world.entity.PathfinderMob mob) {
+            return 40 + mob.getRandom().nextInt(40);
         }
 
         @Override
@@ -56,18 +62,24 @@ public class RabbitCareGoals {
         private final BetterRabbitEntity rabbit;
 
         public DrinkFromWatererGoal(BetterRabbitEntity rabbit, double speedModifier, int searchRange) {
-            super(rabbit, speedModifier, searchRange);
+            super(rabbit, speedModifier, searchRange, 3);
             this.rabbit = rabbit;
         }
 
         @Override
         public boolean canUse() {
-            return Float.compare(this.rabbit.getThirst(), 70.0f) < 0 && super.canUse();
+            if (Float.compare(this.rabbit.getThirst(), 70.0f) != -1) return false;
+            return super.canUse();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return Float.compare(this.rabbit.getThirst(), 95.0f) < 0 && super.canContinueToUse();
+            return Float.compare(this.rabbit.getThirst(), 95.0f) == -1 && super.canContinueToUse();
+        }
+
+        @Override
+        protected int nextStartTick(net.minecraft.world.entity.PathfinderMob mob) {
+            return 40 + mob.getRandom().nextInt(40);
         }
 
         @Override
@@ -97,20 +109,25 @@ public class RabbitCareGoals {
         private final BetterRabbitEntity rabbit;
 
         public HideInHouseGoal(BetterRabbitEntity rabbit, double speedModifier, int searchRange) {
-            super(rabbit, speedModifier, searchRange);
+            super(rabbit, speedModifier, searchRange, 3);
             this.rabbit = rabbit;
         }
 
         @Override
         public boolean canUse() {
-            boolean needsShelter = Float.compare(this.rabbit.getStress(), 25.0f) > 0 || this.rabbit.level().isNight();
+            boolean needsShelter = Float.compare(this.rabbit.getStress(), 25.0f) == 1 || this.rabbit.level().isNight();
             return needsShelter && super.canUse();
         }
 
         @Override
         public boolean canContinueToUse() {
-            boolean needsShelter = Float.compare(this.rabbit.getStress(), 5.0f) > 0 || this.rabbit.level().isNight();
+            boolean needsShelter = Float.compare(this.rabbit.getStress(), 5.0f) == 1 || this.rabbit.level().isNight();
             return needsShelter && super.canContinueToUse();
+        }
+
+        @Override
+        protected int nextStartTick(net.minecraft.world.entity.PathfinderMob mob) {
+            return 50 + mob.getRandom().nextInt(50);
         }
 
         @Override

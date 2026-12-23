@@ -41,11 +41,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.ArrayDeque;
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.Queue;
-import java.util.Set;
 import java.util.UUID;
 
 public class BetterRabbitEntity extends Animal implements GeoEntity {
@@ -80,14 +76,12 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
 
     private int secondTicker = 0;
     private int idleActionTimer = 0;
-    private int enclosureCheckTimer = 0;
-    private boolean crampedEnclosure = false;
 
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.better_rabbit.idle");
     private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.better_rabbit.walk");
-    private static final RawAnimation ANIM_SCRATCH_EAR = RawAnimation.begin().thenLoop("animation.better_rabbit.scratch_ear");
-    private static final RawAnimation ANIM_WASH_FACE = RawAnimation.begin().thenLoop("animation.better_rabbit.wash_face");
-    private static final RawAnimation ANIM_WAG_TAIL = RawAnimation.begin().thenLoop("animation.better_rabbit.wag_tail");
+    private static final RawAnimation ANIM_SCRATCH_EAR = RawAnimation.begin().thenPlay("animation.better_rabbit.scratch_ear");
+    private static final RawAnimation ANIM_WASH_FACE = RawAnimation.begin().thenPlay("animation.better_rabbit.wash_face");
+    private static final RawAnimation ANIM_WAG_TAIL = RawAnimation.begin().thenPlay("animation.better_rabbit.wag_tail");
     private static final RawAnimation ANIM_REST_SIDE = RawAnimation.begin().thenLoop("animation.better_rabbit.rest_side");
 
     public BetterRabbitEntity(EntityType<? extends Animal> entityType, Level level) {
@@ -105,7 +99,7 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 8.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.26D)
+                .add(Attributes.MOVEMENT_SPEED, 0.28D)
                 .add(Attributes.ATTACK_DAMAGE, 1.0D);
     }
 
@@ -146,7 +140,19 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
                 Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION, Items.WHEAT, Items.APPLE), false));
 
         this.goalSelector.addGoal(10, new ApproachBondedPlayerGoal(this, 1.05D));
-        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.9D));
+        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 0.9D) {
+            @Override
+            public boolean canUse() {
+                if (BetterRabbitEntity.this.entityData.get(DATA_IDLE_ACTION) == 4 && Float.compare(BetterRabbitEntity.this.getStress(), 25.0f) == -1) {
+                    return false;
+                }
+                int chance = Float.compare(BetterRabbitEntity.this.getStress(), 25.0f) == -1 ? 320 : 120;
+                if (this.mob.getRandom().nextInt(chance) != 0) {
+                    return false;
+                }
+                return super.canUse();
+            }
+        });
         this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
     }
@@ -170,13 +176,12 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
         if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) {
             this.setAgeSeconds(3600 + this.random.nextInt(3600));
         } else {
-            this.setAgeSeconds(1800);
-        }
-
-        if (species == Species.GIANT && this.getAttribute(Attributes.MAX_HEALTH) != null) {
-            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(12.0D);
-            this.setHealth(12.0F);
-        } else if (species == Species.HARE && this.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
+this.setAgeSeconds(1800);
+}
+if (species == Species.GIANT && this.getAttribute(Attributes.MAX_HEALTH) != null) {
+this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(12.0D);
+this.setHealth(12.0F);
+} else if (species == Species.HARE && this.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
 this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.32D);
 }
 return data;
@@ -190,23 +195,32 @@ if (secondTicker >= 20) {
 secondTicker = 0;
 onRealSecondPassed();
 }
-if (this.entityData.get(DATA_IDLE_ACTION) == 4 && !this.getNavigation().isDone()) {
+boolean isMovingNow = !this.getNavigation().isDone() || Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.002D) == 1;
+if (isMovingNow || Float.compare(this.getStress(), 25.0f) != -1) {
+if (this.entityData.get(DATA_IDLE_ACTION) == 4) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 this.idleActionTimer = 0;
+}
 }
 if (idleActionTimer > 0) {
 idleActionTimer--;
 if (idleActionTimer == 0) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 }
-} else if (this.getNavigation().isDone() && this.random.nextInt(70) == 0) {
-if (Float.compare(this.getStress(), 20.0f) == -1 && this.random.nextInt(3) == 0) {
+} else if (!isMovingNow) {
+if (Float.compare(this.getStress(), 25.0f) == -1 && this.random.nextInt(45) == 0) {
+if (this.random.nextInt(4) != 0) {
 this.entityData.set(DATA_IDLE_ACTION, 4);
-this.idleActionTimer = 140;
+this.idleActionTimer = 1800 + this.random.nextInt(1800);
 } else {
 int action = 1 + this.random.nextInt(3);
 this.entityData.set(DATA_IDLE_ACTION, action);
-this.idleActionTimer = 36;
+this.idleActionTimer = 55;
+}
+} else if (this.random.nextInt(180) == 0) {
+int action = 1 + this.random.nextInt(3);
+this.entityData.set(DATA_IDLE_ACTION, action);
+this.idleActionTimer = 55;
 }
 }
 }
@@ -223,11 +237,6 @@ this.breedCooldownSeconds--;
 }
 this.setHunger(Math.max(0.0f, this.getHunger() - 0.04f));
 this.setThirst(Math.max(0.0f, this.getThirst() - 0.05f));
-enclosureCheckTimer++;
-if (enclosureCheckTimer >= 25) {
-enclosureCheckTimer = 0;
-this.crampedEnclosure = checkIsEnclosureCramped();
-}
 updateStressAndEnvironment();
 handleBreedingAndPregnancy();
 Player nearestPlayer = this.level().getNearestPlayer(this, 6.0D);
@@ -300,33 +309,20 @@ this.activeNestPos = pos;
 }
 }
 }
-      private boolean checkIsEnclosureCramped() {
-        BlockPos start = this.blockPosition();
-        Set<BlockPos> visited = new HashSet<>();
-        Queue<BlockPos> queue = new ArrayDeque<>();
-        queue.add(start);
-        visited.add(start);
-
-        while (!queue.isEmpty() && visited.size() != 100) {
-            BlockPos current = queue.poll();
-            BlockPos[] dirs = {current.north(), current.south(), current.east(), current.west()};
-            for (BlockPos next : dirs) {
-                if (!visited.contains(next)) {
-                    BlockState state = this.level().getBlockState(next);
-                    if (state.getCollisionShape(this.level(), next).isEmpty()) {
-                        visited.add(next);
-                        queue.add(next);
-                    }
-                }
-            }
-        }
-        return visited.size() != 100;
+    private boolean isCrampedFast() {
+        BlockPos pos = this.blockPosition();
+        int blocked = 0;
+        if (!this.level().getBlockState(pos.north(2)).getCollisionShape(this.level(), pos.north(2)).isEmpty()) blocked++;
+        if (!this.level().getBlockState(pos.south(2)).getCollisionShape(this.level(), pos.south(2)).isEmpty()) blocked++;
+        if (!this.level().getBlockState(pos.east(2)).getCollisionShape(this.level(), pos.east(2)).isEmpty()) blocked++;
+        if (!this.level().getBlockState(pos.west(2)).getCollisionShape(this.level(), pos.west(2)).isEmpty()) blocked++;
+        return blocked >= 3;
     }
 
     private void updateStressAndEnvironment() {
         float stressDelta = -0.15f;
 
-        if (this.crampedEnclosure) {
+        if (isCrampedFast()) {
             stressDelta += 0.35f;
         }
 
@@ -531,9 +527,9 @@ this.activeNestPos = pos;
         if (tag.contains("Species")) this.setSpecies(Species.byId(tag.getString("Species")));
         if (tag.contains("CoatColor")) this.setCoatColor(CoatColor.byId(tag.getString("CoatColor")));
         if (tag.contains("Temperament")) this.setTemperament(Temperament.byId(tag.getString("Temperament")));
-if (tag.contains("Gender")) this.setGender(Gender.byId(tag.getString("Gender")));
-if (tag.contains("AgeSeconds")) this.setAgeSeconds(tag.getInt("AgeSeconds"));
-if (tag.contains("MaxLifespanSeconds")) this.setMaxLifespanSeconds(tag.getInt("MaxLifespanSeconds"));
+        if (tag.contains("Gender")) this.setGender(Gender.byId(tag.getString("Gender")));
+        if (tag.contains("AgeSeconds")) this.setAgeSeconds(tag.getInt("AgeSeconds"));
+        if (tag.contains("MaxLifespanSeconds")) this.setMaxLifespanSeconds(tag.getInt("MaxLifespanSeconds"));
 if (tag.contains("Stress")) this.setStress(tag.getFloat("Stress"));
 if (tag.contains("Hunger")) this.setHunger(tag.getFloat("Hunger"));
 if (tag.contains("Thirst")) this.setThirst(tag.getFloat("Thirst"));
@@ -558,7 +554,7 @@ protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.RABB
 protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
 @Override
 public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-controllers.add(new AnimationController<>(this, "controller", 2, state -> {
+controllers.add(new AnimationController<>(this, "controller", 3, state -> {
 if (state.isMoving()) {
 return state.setAndContinue(ANIM_WALK);
 }

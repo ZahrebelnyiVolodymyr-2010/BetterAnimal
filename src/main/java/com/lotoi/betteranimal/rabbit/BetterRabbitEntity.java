@@ -92,6 +92,8 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     private int chinCooldown = 1600;
     private int thumpCooldown = 0;
     private int freezeTicks = 0;
+        private int loveModeTicks = 0;
+
 
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.better_rabbit.idle");
     private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.better_rabbit.walk");

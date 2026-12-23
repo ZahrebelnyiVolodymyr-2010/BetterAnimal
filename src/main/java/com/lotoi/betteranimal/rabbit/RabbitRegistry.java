@@ -31,32 +31,20 @@ public class RabbitRegistry {
 
     public static final RegistryObject<EntityType<BetterRabbitEntity>> GIANT_RABBIT =
             ENTITIES.register("giant_rabbit", () -> EntityType.Builder.<BetterRabbitEntity>of(
-                            (type, level) -> {
-                                BetterRabbitEntity rabbit = new BetterRabbitEntity(type, level);
-                                rabbit.setSpecies(Species.GIANT);
-                                return rabbit;
-                            }, MobCategory.CREATURE)
-                    .sized(0.65F, 0.75F)
+                            BetterRabbitEntity::new, MobCategory.CREATURE)
+                    .sized(0.7F, 0.75F)
                     .build("giant_rabbit"));
 
     public static final RegistryObject<EntityType<BetterRabbitEntity>> EUROPEAN_RABBIT =
             ENTITIES.register("european_rabbit", () -> EntityType.Builder.<BetterRabbitEntity>of(
-                            (type, level) -> {
-                                BetterRabbitEntity rabbit = new BetterRabbitEntity(type, level);
-                                rabbit.setSpecies(Species.EUROPEAN);
-                                return rabbit;
-                            }, MobCategory.CREATURE)
-                    .sized(0.45F, 0.55F)
+                            BetterRabbitEntity::new, MobCategory.CREATURE)
+                    .sized(0.5F, 0.55F)
                     .build("european_rabbit"));
 
     public static final RegistryObject<EntityType<BetterRabbitEntity>> HARE =
             ENTITIES.register("hare", () -> EntityType.Builder.<BetterRabbitEntity>of(
-                            (type, level) -> {
-                                BetterRabbitEntity rabbit = new BetterRabbitEntity(type, level);
-                                rabbit.setSpecies(Species.HARE);
-                                return rabbit;
-                            }, MobCategory.CREATURE)
-                    .sized(0.55F, 0.65F)
+                            BetterRabbitEntity::new, MobCategory.CREATURE)
+                    .sized(0.55F, 0.7F)
                     .build("hare"));
 
     public static final RegistryObject<Item> GIANT_RABBIT_SPAWN_EGG =
@@ -87,13 +75,13 @@ public class RabbitRegistry {
     public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
         event.register(GIANT_RABBIT.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules,
-                SpawnPlacementRegisterEvent.Operation.REPLACE);
+                SpawnPlacementRegisterEvent.Operation.AND);
         event.register(EUROPEAN_RABBIT.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules,
-                SpawnPlacementRegisterEvent.Operation.REPLACE);
+                SpawnPlacementRegisterEvent.Operation.AND);
         event.register(HARE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules,
-                SpawnPlacementRegisterEvent.Operation.REPLACE);
+                SpawnPlacementRegisterEvent.Operation.AND);
     }
 
     @SubscribeEvent
@@ -105,4 +93,5 @@ public class RabbitRegistry {
         }
     }
 }
+
 

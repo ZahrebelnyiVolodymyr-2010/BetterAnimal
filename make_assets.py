@@ -528,44 +528,60 @@ anims = {
 }
 write_json(f"{ANIM_DIR}/better_rabbit.animation.json", anims)
 lang_ru = {
-"entity.betteranimal.giant_rabbit": "Кролик-великан",
-"entity.betteranimal.european_rabbit": "Европейский кролик",
-"entity.betteranimal.hare": "Дикий заяц",
-"item.betteranimal.giant_rabbit_spawn_egg": "Яйцо призыва кролика-великана",
-"item.betteranimal.european_rabbit_spawn_egg": "Яйцо призыва европейского кролика",
-"item.betteranimal.hare_spawn_egg": "Яйцо призыва дикого зайца",
-"item.betteranimal.magnifying_glass": "Лупа заводчика",
-"block.betteranimal.hay_bedding": "Подстилка из сена",
-"block.betteranimal.feeder": "Кормушка для кроликов",
-"block.betteranimal.waterer": "Поилка для кроликов",
-"block.betteranimal.rabbit_nest": "Гнездо (кубло) кроликов",
-"block.betteranimal.small_cage": "Маленькая клетка (на 1 кролика)",
-"block.betteranimal.medium_cage": "Средняя клетка (на 2 кроликов)",
-"block.betteranimal.large_cage": "Большая клетка (на 3 кроликов)",
-"block.betteranimal.dead_rabbit": "Тушка умершего кролика"
+    "entity.betteranimal.giant_rabbit": "Кролик-великан",
+    "entity.betteranimal.european_rabbit": "Европейский кролик",
+    "entity.betteranimal.hare": "Дикий заяц",
+    "item.betteranimal.giant_rabbit_spawn_egg": "Яйцо призыва кролика-великана",
+    "item.betteranimal.european_rabbit_spawn_egg": "Яйцо призыва европейского кролика",
+    "item.betteranimal.hare_spawn_egg": "Яйцо призыва дикого зайца",
+    "item.betteranimal.magnifying_glass": "Лупа заводчика",
+    "block.betteranimal.hay_bedding": "Подстилка из сена",
+    "block.betteranimal.feeder": "Кормушка для кроликов",
+    "block.betteranimal.waterer": "Поилка для кроликов",
+    "block.betteranimal.rabbit_nest": "Гнездо (кубло) кроликов",
+    "block.betteranimal.small_cage": "Маленькая клетка (на 1 кролика)",
+    "block.betteranimal.medium_cage": "Средняя клетка (на 2 кроликов)",
+    "block.betteranimal.large_cage": "Большая клетка (на 3 кроликов)",
+    "block.betteranimal.dead_rabbit": "Тушка умершего кролика",
+    "block.betteranimal.rabbit_house_1": "Домик для кроликов (Вариант 1)",
+    "block.betteranimal.rabbit_house_2": "Домик для кроликов (Вариант 2)",
+    "block.betteranimal.rabbit_house_3": "Домик для кроликов (Вариант 3)",
+    "block.betteranimal.rabbit_house_4": "Домик для кроликов (Вариант 4)",
+    "block.betteranimal.rabbit_house_5": "Домик для кроликов (Вариант 5)",
+    "block.betteranimal.rabbit_house_6": "Домик для кроликов (Вариант 6)",
+    "block.betteranimal.rabbit_house_7": "Домик для кроликов (Вариант 7)",
+    "block.betteranimal.rabbit_house_8": "Домик для кроликов (Вариант 8)",
+    "block.betteranimal.rabbit_house_9": "Домик для кроликов (Вариант 9)",
+    "block.betteranimal.rabbit_house_10": "Домик для кроликов (Вариант 10)"
 }
-for i in range(1, 11):
-lang_ru[f"block.betteranimal.rabbit_house_{i}"] = f"Домик для кроликов (Вариант {i})"
+
 lang_en = {
-"entity.betteranimal.giant_rabbit": "Giant Rabbit",
-"entity.betteranimal.european_rabbit": "European Rabbit",
-"entity.betteranimal.hare": "Wild Hare",
-"item.betteranimal.giant_rabbit_spawn_egg": "Giant Rabbit Spawn Egg",
-"item.betteranimal.european_rabbit_spawn_egg": "European Rabbit Spawn Egg",
-"item.betteranimal.hare_spawn_egg": "Wild Hare Spawn Egg",
-"item.betteranimal.magnifying_glass": "Breeder's Magnifying Glass",
-"block.betteranimal.hay_bedding": "Hay Bedding",
-"block.betteranimal.feeder": "Rabbit Feeder",
-"block.betteranimal.waterer": "Rabbit Waterer",
-"block.betteranimal.rabbit_nest": "Rabbit Nest",
-"block.betteranimal.small_cage": "Small Cage (1 Rabbit)",
-"block.betteranimal.medium_cage": "Medium Cage (2 Rabbits)",
-"block.betteranimal.large_cage": "Large Cage (3 Rabbits)",
-"block.betteranimal.dead_rabbit": "Dead Rabbit Carcass"
+    "entity.betteranimal.giant_rabbit": "Giant Rabbit",
+    "entity.betteranimal.european_rabbit": "European Rabbit",
+    "entity.betteranimal.hare": "Wild Hare",
+    "item.betteranimal.giant_rabbit_spawn_egg": "Giant Rabbit Spawn Egg",
+    "item.betteranimal.european_rabbit_spawn_egg": "European Rabbit Spawn Egg",
+    "item.betteranimal.hare_spawn_egg": "Wild Hare Spawn Egg",
+    "item.betteranimal.magnifying_glass": "Breeder's Magnifying Glass",
+    "block.betteranimal.hay_bedding": "Hay Bedding",
+    "block.betteranimal.feeder": "Rabbit Feeder",
+    "block.betteranimal.waterer": "Rabbit Waterer",
+    "block.betteranimal.rabbit_nest": "Rabbit Nest",
+    "block.betteranimal.small_cage": "Small Cage (1 Rabbit)",
+    "block.betteranimal.medium_cage": "Medium Cage (2 Rabbits)",
+    "block.betteranimal.large_cage": "Large Cage (3 Rabbits)",
+    "block.betteranimal.dead_rabbit": "Dead Rabbit Carcass",
+    "block.betteranimal.rabbit_house_1": "Rabbit House (Style 1)",
+    "block.betteranimal.rabbit_house_2": "Rabbit House (Style 2)",
+    "block.betteranimal.rabbit_house_3": "Rabbit House (Style 3)",
+    "block.betteranimal.rabbit_house_4": "Rabbit House (Style 4)",
+    "block.betteranimal.rabbit_house_5": "Rabbit House (Style 5)",
+    "block.betteranimal.rabbit_house_6": "Rabbit House (Style 6)",
+    "block.betteranimal.rabbit_house_7": "Rabbit House (Style 7)",
+    "block.betteranimal.rabbit_house_8": "Rabbit House (Style 8)",
+    "block.betteranimal.rabbit_house_9": "Rabbit House (Style 9)",
+    "block.betteranimal.rabbit_house_10": "Rabbit House (Style 10)"
 }
-for i in range(1, 11):
-    lang_ru[f"block.betteranimal.rabbit_house_{i}"] = f"Домик для кроликов (Вариант {i})"
-    lang_en[f"block.betteranimal.rabbit_house_{i}"] = f"Rabbit House (Style {i})"
 
 write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)

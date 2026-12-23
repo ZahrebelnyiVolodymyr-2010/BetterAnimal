@@ -13,10 +13,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RabbitHouseBlock extends HorizontalDirectionalBlock {
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(1, 0, 1, 15, 1, 15),
-            Block.box(0, 11, 0, 16, 14, 16)
-    );
+       private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
+
 
     public RabbitHouseBlock(Properties properties) {
         super(properties);

@@ -667,8 +667,7 @@ anims = {
         }
     }
 }
-write_json(f"{ANIM_DIR}/better_rabbit.animation.json", anims)
-
+lang_ru = {
     "entity.betteranimal.giant_rabbit": "Кролик-великан",
     "entity.betteranimal.european_rabbit": "Европейский кролик",
     "entity.betteranimal.hare": "Дикий заяц",
@@ -729,3 +728,4 @@ write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
 
 print("Done!")
+

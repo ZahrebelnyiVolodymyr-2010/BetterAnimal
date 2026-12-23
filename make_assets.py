@@ -218,7 +218,7 @@ make_block_item("hay_bedding", "hay_bedding_0")
 
 for bname, fill_tex, base_tex in (("feeder", "feed_fill", "wood_light"), ("waterer", "water_fill", "stone_bowl")):
     bs = {"variants": {}}
-    for lvl in range(9):
+    for lvl in range(10):
         mname = f"{bname}_{lvl}"
         elems = [
             box_elem(2, 0, 2, 14, 1, 14, "#base"),
@@ -228,7 +228,7 @@ for bname, fill_tex, base_tex in (("feeder", "feed_fill", "wood_light"), ("water
             box_elem(13, 1, 3, 14, 5, 13, "#base")
         ]
         if lvl > 0:
-            h_fill = 1 + int((lvl / 8.0) * 3.5)
+            h_fill = 1 + int((lvl / 9.0) * 3.5)
             elems.append(box_elem(3, 1, 3, 13, max(2, h_fill), 13, "#fill"))
         write_json(f"{BLOCK_MODELS}/{mname}.json", {
 "textures": {"base": f"betteranimal:block/{base_tex}", "fill": f"betteranimal:block/{fill_tex}", "particle": f"betteranimal:block/{base_tex}"},
@@ -256,79 +256,79 @@ for idx, (wall_rgb, roof_rgb, shape_type) in enumerate(house_configs, start=1):
     hname = f"rabbit_house_{idx}"
 
     elems = [
-        box_elem(1, 0, 1, 15, 1, 15, "#wall"),
-        box_elem(1, 1, 1, 3, 10, 3, "#post"),
-        box_elem(13, 1, 1, 15, 10, 3, "#post"),
-        box_elem(1, 1, 13, 3, 10, 15, "#post"),
-        box_elem(13, 1, 13, 15, 10, 15, "#post"),
-        box_elem(1, 1, 3, 2, 10, 13, "#wall"),
-        box_elem(14, 1, 3, 15, 10, 13, "#wall"),
-        box_elem(3, 8, 1, 13, 10, 2, "#post")
+        box_elem(-4, 0, -4, 20, 1, 20, "#wall"),
+        box_elem(-4, 1, -4, -2, 13, -2, "#post"),
+        box_elem(18, 1, -4, 20, 13, -2, "#post"),
+        box_elem(-4, 1, 18, -2, 13, 20, "#post"),
+        box_elem(18, 1, 18, 20, 13, 20, "#post"),
+        box_elem(-4, 1, -2, -3, 13, 18, "#wall"),
+        box_elem(19, 1, -2, 20, 13, 18, "#wall"),
+        box_elem(-2, 11, -4, 18, 13, -3, "#post")
     ]
 
     if shape_type == "tunnel":
         elems.extend((
-            box_elem(3, 8, 14, 13, 10, 15, "#post"),
-            box_elem(0, 10, 0, 16, 11, 16, "#roof"),
-            box_elem(2, 11, 0, 14, 12, 16, "#roof")
+            box_elem(-2, 11, 19, 18, 13, 20, "#post"),
+            box_elem(-5, 13, -5, 21, 14.5, 21, "#roof"),
+            box_elem(-2, 14.5, -5, 18, 16, 21, "#roof")
         ))
     else:
         elems.extend((
-            box_elem(3, 1, 14, 13, 5, 15, "#wall"),
-            box_elem(3, 5, 14, 6, 8, 15, "#wall"),
-            box_elem(10, 5, 14, 13, 8, 15, "#wall"),
-            box_elem(3, 8, 14, 13, 10, 15, "#wall")
+            box_elem(-2, 1, 19, 18, 6, 20, "#wall"),
+            box_elem(-2, 6, 19, 4, 10, 20, "#wall"),
+            box_elem(12, 6, 19, 18, 10, 20, "#wall"),
+            box_elem(-2, 10, 19, 18, 13, 20, "#wall")
         ))
 
     if shape_type == "gable":
         elems.extend((
-            box_elem(0, 10, 0, 16, 11, 16, "#roof"),
-            box_elem(2, 11, 0, 14, 12.5, 16, "#roof"),
-            box_elem(4, 12.5, 0, 12, 14, 16, "#roof"),
-            box_elem(6.5, 14, 0, 9.5, 15, 16, "#post")
+            box_elem(-5, 13, -5, 21, 14.5, 21, "#roof"),
+            box_elem(-2, 14.5, -5, 18, 16, 21, "#roof"),
+            box_elem(1, 16, -5, 15, 17.5, 21, "#roof"),
+            box_elem(5, 17.5, -5, 11, 18.5, 21, "#post")
         ))
     elif shape_type == "terrace":
         elems.extend((
-            box_elem(0, 10, 0, 16, 11.5, 16, "#roof"),
-            box_elem(0, 11.5, 14, 16, 13, 16, "#post"),
-            box_elem(0, 11.5, 0, 2, 13, 14, "#post"),
-            box_elem(14, 11.5, 0, 16, 13, 14, "#post")
+            box_elem(-5, 13, -5, 21, 14.5, 21, "#roof"),
+            box_elem(-5, 14.5, 19, 21, 16, 21, "#post"),
+            box_elem(-5, 14.5, -5, -3, 16, 19, "#post"),
+            box_elem(19, 14.5, -5, 21, 16, 19, "#post")
         ))
     elif shape_type == "moss_hut":
         elems.extend((
-            box_elem(0, 10, 0, 16, 12, 16, "#roof"),
-            box_elem(2, 12, 2, 14, 13.5, 14, "#roof"),
-            box_elem(0, 8.5, 0, 2, 10, 1, "#roof"),
-            box_elem(14, 8, 0, 16, 10, 1, "#roof")
+            box_elem(-5, 13, -5, 21, 15, 21, "#roof"),
+            box_elem(-2, 15, -2, 18, 16.5, 18, "#roof"),
+            box_elem(-5, 11, -5, -3, 13, -4, "#roof"),
+            box_elem(19, 10.5, -5, 21, 13, -4, "#roof")
         ))
     elif shape_type == "tower":
         elems.extend((
-            box_elem(0, 10, 0, 16, 11.5, 16, "#roof"),
-            box_elem(2, 11.5, 2, 14, 13.5, 14, "#roof"),
-            box_elem(5, 13.5, 5, 11, 15.5, 11, "#roof"),
-            box_elem(7, 15.5, 7, 9, 16, 9, "#post")
+            box_elem(-5, 13, -5, 21, 14.5, 21, "#roof"),
+            box_elem(-2, 14.5, -2, 18, 16.5, 18, "#roof"),
+            box_elem(2, 16.5, 2, 14, 18.5, 14, "#roof"),
+            box_elem(6, 18.5, 6, 10, 19.5, 10, "#post")
         ))
     elif shape_type == "barn":
         elems.extend((
-            box_elem(0, 10, 0, 16, 11.5, 16, "#roof"),
-            box_elem(2, 11.5, 1, 14, 13.5, 15, "#roof"),
-            box_elem(5, 13.5, 2, 11, 15, 14, "#roof")
+            box_elem(-5, 13, -5, 21, 14.5, 21, "#roof"),
+            box_elem(-2, 14.5, -4, 18, 16.5, 20, "#roof"),
+            box_elem(2, 16.5, -3, 14, 18, 19, "#roof")
         ))
     elif shape_type == "stump":
         elems.extend((
-            box_elem(0, 0, 0, 3, 3, 3, "#post"),
-            box_elem(13, 0, 0, 16, 3, 3, "#post"),
-            box_elem(0, 0, 13, 3, 3, 16, "#post"),
-            box_elem(13, 0, 13, 16, 3, 16, "#post"),
-            box_elem(1, 10, 1, 15, 11.5, 15, "#roof"),
-            box_elem(3, 11.5, 3, 13, 12.5, 13, "#roof")
+            box_elem(-5, 0, -5, -2, 3, -2, "#post"),
+            box_elem(18, 0, -5, 21, 3, -2, "#post"),
+            box_elem(-5, 0, 18, -2, 3, 21, "#post"),
+            box_elem(18, 0, 18, 21, 3, 21, "#post"),
+            box_elem(-4, 13, -4, 20, 14.5, 20, "#roof"),
+            box_elem(-1, 14.5, -1, 17, 16, 17, "#roof")
         ))
     elif shape_type == "porch":
         elems.extend((
-            box_elem(0, 10, 0, 16, 11.5, 16, "#roof"),
-            box_elem(1, 11.5, 2, 15, 13, 15, "#roof"),
-            box_elem(1, 0, 0, 2, 10, 1, "#post"),
-            box_elem(14, 0, 0, 15, 10, 1, "#post")
+            box_elem(-5, 13, -5, 21, 14.5, 21, "#roof"),
+            box_elem(-3, 14.5, -3, 19, 16, 19, "#roof"),
+            box_elem(-4, 0, -5, -3, 13, -4, "#post"),
+            box_elem(19, 0, -5, 20, 13, -4, "#post")
         ))
 
     write_json(f"{BLOCK_MODELS}/{hname}.json", {
@@ -457,7 +457,7 @@ rabbit_geo = {
                 {"origin": v(1.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(0, 34)}
             ]},
             {"name": "front_right_leg", "parent": "root", "pivot": v(-2.2, 3.0, -3.2), "cubes": [
-                {"origin": v(-3.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(10, 34)}
+{"origin": v(-3.2, 0, -4.8), "size": v(2.0, 3.0, 2.8), "uv": v(10, 34)}
 ]},
 {"name": "back_left_leg", "parent": "root", "pivot": v(2.8, 3.8, 2.8), "cubes": [
 {"origin": v(1.8, 1.5, 1.0), "size": v(2.2, 3.6, 3.8), "uv": v(20, 34)},

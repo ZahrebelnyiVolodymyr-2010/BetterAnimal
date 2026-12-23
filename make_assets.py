@@ -450,23 +450,23 @@ def make_geo(filename, identifier, is_hare=False):
                     {"origin": v(1, 0, -3), "size": v(2, leg_h, 2), "uv": v(0, 25)}
                 ]},
                 {"name": "front_right_leg", "parent": "root", "pivot": v(-2, 3.5, -2), "cubes": [
-{"origin": v(-3, 0, -3), "size": v(2, leg_h, 2), "uv": v(8, 25)}
-]},
-{"name": "back_left_leg", "parent": "root", "pivot": v(2.5, 4, 2.5), "cubes": [
-{"origin": v(1.5, 1.5, 1), "size": v(2, 3.5, 3.5), "uv": v(16, 24)},
-{"origin": v(1.5, 0, -1), "size": v(2, 1.5, 4.5), "uv": v(16, 32)}
-]},
-{"name": "back_right_leg", "parent": "root", "pivot": v(-2.5, 4, 2.5), "cubes": [
-{"origin": v(-3.5, 1.5, 1), "size": v(2, 3.5, 3.5), "uv": v(27, 24)},
-{"origin": v(-3.5, 0, -1), "size": v(2, 1.5, 4.5), "uv": v(27, 32)}
-]}
-]
-}]
-}
-write_json(f"{GEO_DIR}/{filename}", geo)
+                    {"origin": v(-3, 0, -3), "size": v(2, leg_h, 2), "uv": v(8, 25)}
+                ]},
+                {"name": "back_left_leg", "parent": "root", "pivot": v(2.5, 4, 2.5), "cubes": [
+                    {"origin": v(1.5, 1.5, 1), "size": v(2, 3.5, 3.5), "uv": v(16, 24)},
+                    {"origin": v(1.5, 0, -1), "size": v(2, 1.5, 4.5), "uv": v(16, 32)}
+                ]},
+                {"name": "back_right_leg", "parent": "root", "pivot": v(-2.5, 4, 2.5), "cubes": [
+                    {"origin": v(-3.5, 1.5, 1), "size": v(2, 3.5, 3.5), "uv": v(27, 24)},
+                    {"origin": v(-3.5, 0, -1), "size": v(2, 1.5, 4.5), "uv": v(27, 32)}
+                ]}
+            ]
+        }]
+    }
+    write_json(f"{GEO_DIR}/{filename}", geo)
+
 make_geo("better_rabbit.geo.json", "geometry.better_rabbit", is_hare=False)
 make_geo("hare.geo.json", "geometry.hare", is_hare=True)
-anims = {
 "format_version": "1.8.0",
 "animations": {
 "animation.better_rabbit.idle": {

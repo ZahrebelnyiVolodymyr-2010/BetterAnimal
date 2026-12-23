@@ -18,8 +18,8 @@ LANG_DIR = f"{BASE}/lang"
 for d in (ENTITY_TEX, ITEM_TEX, BLOCK_TEX, ITEM_MODELS, BLOCK_MODELS, BLOCKSTATES, GEO_DIR, ANIM_DIR, LANG_DIR):
     os.makedirs(d, exist_ok=True)
 
-def v(x, y, z):
-    return list((x, y, z))
+def v(*args):
+    return list(args)
 
 def write_png(filepath, width, height, pixels):
     raw = bytearray()

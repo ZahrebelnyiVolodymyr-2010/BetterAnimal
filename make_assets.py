@@ -467,6 +467,7 @@ def make_geo(filename, identifier, is_hare=False):
 
 make_geo("better_rabbit.geo.json", "geometry.better_rabbit", is_hare=False)
 make_geo("hare.geo.json", "geometry.hare", is_hare=True)
+anims = {
 "format_version": "1.8.0",
 "animations": {
 "animation.better_rabbit.idle": {

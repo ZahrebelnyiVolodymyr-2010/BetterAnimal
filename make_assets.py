@@ -564,8 +564,11 @@ lang_en = {
 "block.betteranimal.dead_rabbit": "Dead Rabbit Carcass"
 }
 for i in range(1, 11):
-lang_en[f"block.betteranimal.rabbit_house_{i}"] = f"Rabbit House (Style {i})"
+    lang_ru[f"block.betteranimal.rabbit_house_{i}"] = f"Домик для кроликов (Вариант {i})"
+    lang_en[f"block.betteranimal.rabbit_house_{i}"] = f"Rabbit House (Style {i})"
+
 write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
+
 print("Done!")

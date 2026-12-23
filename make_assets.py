@@ -236,7 +236,7 @@ make_mc_block_tex("wire_mesh", ((155, 165, 172), (175, 185, 192), (125, 135, 142
 make_mc_block_tex("dead_fur", ((132, 122, 116), (116, 106, 100), (146, 136, 130)), seed=111)
 
 bs_hay = {"variants": {}}
-for d in range(4):
+for d in range(5):
     mname = f"hay_bedding_{d}"
     write_json(f"{BLOCK_MODELS}/{mname}.json", {
         "textures": {"all": f"betteranimal:block/hay_{d}", "particle": f"betteranimal:block/hay_{d}"},

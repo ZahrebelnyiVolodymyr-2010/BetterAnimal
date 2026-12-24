@@ -92,8 +92,7 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
     private int chinCooldown = 1600;
     private int thumpCooldown = 0;
     private int freezeTicks = 0;
-        private int loveModeTicks = 0;
-
+    private int loveModeTicks = 0;
 
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.better_rabbit.idle");
     private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.better_rabbit.walk");
@@ -153,6 +152,15 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
         this.idleActionTimer = durationTicks;
     }
 
+    private boolean isDawnOrDusk() {
+        long dayTime = this.level().getDayTime() % 24000L;
+        return (dayTime >= 22500L || dayTime <= 1500L) || (dayTime >= 11500L && dayTime <= 13500L);
+    }
+
+    private boolean isSunnyWarmSpot() {
+        return this.level().isDay() && !this.level().isRaining() && this.level().canSeeSky(this.blockPosition());
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -164,19 +172,19 @@ public class BetterRabbitEntity extends Animal implements GeoEntity {
         this.goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 10.0F, 1.35D, 1.5D,
                 entity -> this.freezeTicks == 0));
 
-        this.goalSelector.addGoal(4, new RabbitCareGoals.HideInHouseGoal(this, 1.15D, 8));
-        this.goalSelector.addGoal(5, new GuardNestGoal(this, 1.05D));
-        this.goalSelector.addGoal(6, new FollowMotherGoal(this, 1.15D));
-        this.goalSelector.addGoal(7, new RabbitCareGoals.EatFromFeederGoal(this, 1.05D, 8));
-        this.goalSelector.addGoal(8, new RabbitCareGoals.DrinkFromWatererGoal(this, 1.05D, 8));
-
-        this.goalSelector.addGoal(9, new TemptGoal(this, 1.05D,
-                Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION, Items.WHEAT, Items.APPLE), false));
-
-        this.goalSelector.addGoal(10, new ApproachBondedPlayerGoal(this, 1.05D));
-this.goalSelector.addGoal(11, new MutualGroomGoal(this, 0.95D));
-this.goalSelector.addGoal(12, new ChinMarkGoal(this, 0.95D));
-this.goalSelector.addGoal(13, new WaterAvoidingRandomStrollGoal(this, 0.95D) {
+        this.goalSelector.addGoal(4, new RabbitCareGoals.EatFromFeederGoal(this, 1.1D, 10));
+        this.goalSelector.addGoal(5, new RabbitCareGoals.DrinkFromWatererGoal(this, 1.1D, 10));
+        this.goalSelector.addGoal(6, new RabbitCareGoals.HideInHouseGoal(this, 1.15D, 10));
+        this.goalSelector.addGoal(7, new GuardNestGoal(this, 1.05D));
+this.goalSelector.addGoal(8, new FollowMotherGoal(this, 1.15D));
+this.goalSelector.addGoal(9, new TemptGoal(this, 1.05D,
+Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION, Items.WHEAT, Items.APPLE, RabbitRegistry.HEART_CARROT.get()), false));
+this.goalSelector.addGoal(10, new CircleOwnerGoal(this, 1.25D));
+this.goalSelector.addGoal(11, new CuriousSniffPlayerGoal(this, 0.95D));
+this.goalSelector.addGoal(12, new ApproachBondedPlayerGoal(this, 1.05D));
+this.goalSelector.addGoal(13, new MutualGroomGoal(this, 0.95D));
+this.goalSelector.addGoal(14, new ChinMarkGoal(this, 0.95D));
+this.goalSelector.addGoal(15, new WaterAvoidingRandomStrollGoal(this, 0.95D) {
 @Override
 public boolean canUse() {
 if (BetterRabbitEntity.this.freezeTicks > 0) return false;
@@ -185,9 +193,14 @@ return false;
 }
 return super.canUse();
 }
+@Override
+public void start() {
+double speed = BetterRabbitEntity.this.isDawnOrDusk() ? 1.22D : 0.95D;
+this.mob.getNavigation().moveTo(this.wantedX, this.wantedY, this.wantedZ, speed);
+}
 });
-this.goalSelector.addGoal(14, new LookAtPlayerGoal(this, Player.class, 8.0F));
-this.goalSelector.addGoal(15, new RandomLookAroundGoal(this));
+this.goalSelector.addGoal(16, new LookAtPlayerGoal(this, Player.class, 8.0F));
+this.goalSelector.addGoal(17, new RandomLookAroundGoal(this));
 }
 @Nullable
 @Override
@@ -230,40 +243,39 @@ if (this.binkyCooldown > 0) this.binkyCooldown--;
 if (this.groomCooldown > 0) this.groomCooldown--;
 if (this.chinCooldown > 0) this.chinCooldown--;
 if (this.thumpCooldown > 0) this.thumpCooldown--;
-                if (this.loveModeTicks > 0) {
-                this.loveModeTicks--;
-                if (this.loveModeTicks % 12 == 0 && this.level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 1, 0.25, 0.2, 0.25, 0.02);
-                }
-                if (this.getGender() == Gender.FEMALE && !this.isPregnant() && this.loveModeTicks % 10 == 0) {
-                    var mates = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
-                            this.getBoundingBox().inflate(6.0D),
-                            other -> other != this
-                                    && other.loveModeTicks > 0
-                                    && other.getGender() == Gender.MALE
-                                    && other.getSpecies() == this.getSpecies());
-                    if (!mates.isEmpty()) {
-                        BetterRabbitEntity male = mates.get(0);
-                        if (this.distanceToSqr(male) > 2.2D) {
-                            this.getNavigation().moveTo(male, 1.15D);
-                            male.getNavigation().moveTo(this, 1.15D);
-                        } else {
-                            this.loveModeTicks = 0;
-                            male.loveModeTicks = 0;
-                            this.setPregnant(true);
-                            this.setPregnancySeconds(1080);
-                            this.maxPregnancyStress = this.getStress();
-                            this.fatherColorId = male.getCoatColor().getId();
-                            this.breedCooldownSeconds = 1200;
-                            this.playSound(SoundEvents.RABBIT_AMBIENT, 1.0F, 1.25F);
-                            if (this.level() instanceof ServerLevel serverLevel) {
-                                serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 7, 0.35, 0.25, 0.35, 0.05);
-                            }
-                        }
-                    }
-                }
-            }
-
+if (this.loveModeTicks > 0) {
+this.loveModeTicks--;
+if (this.loveModeTicks % 12 == 0 && this.level() instanceof ServerLevel serverLevel) {
+serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 1, 0.25, 0.2, 0.25, 0.02);
+}
+if (this.getGender() == Gender.FEMALE && !this.isPregnant() && this.loveModeTicks % 10 == 0) {
+var mates = this.level().getEntitiesOfClass(BetterRabbitEntity.class,
+this.getBoundingBox().inflate(6.0D),
+other -> other != this
+&& other.loveModeTicks > 0
+&& other.getGender() == Gender.MALE
+&& other.getSpecies() == this.getSpecies());
+if (!mates.isEmpty()) {
+BetterRabbitEntity male = mates.get(0);
+if (this.distanceToSqr(male) > 2.2D) {
+this.getNavigation().moveTo(male, 1.15D);
+male.getNavigation().moveTo(this, 1.15D);
+} else {
+this.loveModeTicks = 0;
+male.loveModeTicks = 0;
+this.setPregnant(true);
+this.setPregnancySeconds(1080);
+this.maxPregnancyStress = this.getStress();
+this.fatherColorId = male.getCoatColor().getId();
+this.breedCooldownSeconds = 1200;
+this.playSound(SoundEvents.RABBIT_AMBIENT, 1.0F, 1.25F);
+if (this.level() instanceof ServerLevel serverLevel) {
+serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 7, 0.35, 0.25, 0.35, 0.05);
+}
+}
+}
+}
+}
 if (this.freezeTicks > 0) {
 this.freezeTicks--;
 this.getNavigation().stop();
@@ -278,7 +290,8 @@ secondTicker = 0;
 onRealSecondPassed();
 }
 boolean isMovingNow = !this.getNavigation().isDone() || Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.002D) == 1;
-if (isMovingNow || Float.compare(this.getStress(), 25.0f) != -1 || this.isPassenger()) {
+boolean wantsFoodOrWater = Float.compare(this.getHunger(), 80.0f) == -1 || Float.compare(this.getThirst(), 80.0f) == -1;
+if (isMovingNow || Float.compare(this.getStress(), 25.0f) != -1 || this.isPassenger() || wantsFoodOrWater) {
 if (this.entityData.get(DATA_IDLE_ACTION) == 4) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 this.idleActionTimer = 0;
@@ -290,16 +303,19 @@ if (idleActionTimer == 0 && this.freezeTicks == 0) {
 this.entityData.set(DATA_IDLE_ACTION, 0);
 }
 } else if (!isMovingNow && !this.isPassenger() && this.freezeTicks == 0) {
+boolean zoomiesTime = isDawnOrDusk();
+int binkyRoll = zoomiesTime ? 20 : 50;
+int sleepRoll = isSunnyWarmSpot() ? 35 : 65;
 if (this.standCooldown == 0 && this.random.nextInt(40) == 0) {
 this.standCooldown = 900 + this.random.nextInt(1800);
 this.triggerAction(5, 65);
-} else if (this.binkyCooldown == 0 && Float.compare(this.getStress(), 20.0f) == -1 && Float.compare(this.getHunger(), 65.0f) == 1 && this.random.nextInt(50) == 0) {
-this.binkyCooldown = 1200 + this.random.nextInt(2400);
+} else if ((this.binkyCooldown == 0 || zoomiesTime) && Float.compare(this.getStress(), 20.0f) == -1 && Float.compare(this.getHunger(), 65.0f) == 1 && this.random.nextInt(binkyRoll) == 0) {
+this.binkyCooldown = zoomiesTime ? 200 : (1200 + this.random.nextInt(2400));
 this.triggerAction(7, 22);
 Vec3 jumpVec = new Vec3((this.random.nextDouble() - 0.5) * 0.35, 0.36, (this.random.nextDouble() - 0.5) * 0.35);
 this.setDeltaMovement(this.getDeltaMovement().add(jumpVec));
 this.hurtMarked = true;
-                } else if (Float.compare(this.getStress(), 25.0f) == -1 && Float.compare(this.getHunger(), 80.0f) != -1 && Float.compare(this.getThirst(), 80.0f) != -1 && this.random.nextInt(55) == 0) {
+} else if (Float.compare(this.getStress(), 25.0f) == -1 && !wantsFoodOrWater && this.random.nextInt(sleepRoll) == 0) {
 if (this.random.nextInt(4) != 0) {
 this.triggerAction(4, 1800 + this.random.nextInt(1800));
 } else {
@@ -325,7 +341,7 @@ this.triggerAction(action, 55);
 }
 }
 }
-     private void onRealSecondPassed() {
+    private void onRealSecondPassed() {
         int newAge = this.getAgeSeconds() + 1;
         this.setAgeSeconds(newAge);
 
@@ -488,8 +504,8 @@ this.triggerAction(action, 55);
             stressDelta -= 0.45f;
         }
 
-        if (this.level().isThundering() && this.level().canSeeSky(this.blockPosition())) {
-            stressDelta += 0.4f;
+        if (this.level().isRaining() && this.level().canSeeSky(this.blockPosition())) {
+            stressDelta += this.level().isThundering() ? 0.45f : 0.2f;
         }
 
         var nearby = this.level().getEntitiesOfClass(LivingEntity.class,
@@ -564,34 +580,35 @@ this.triggerAction(action, 55);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
+
         if (stack.is(RabbitRegistry.HEART_CARROT.get())) {
             if (!this.level().isClientSide) {
                 if (this.isBaby()) {
                     this.setAgeSeconds(1800);
                 }
-                if (!this.isPregnant() && this.loveModeTicks == 0) {
+                if (this.loveModeTicks == 0) {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
-                    }
-                    this.loveModeTicks = 600;
-                    this.setHunger(Math.min(100.0f, this.getHunger() + 20.0f));
-                    this.playSound(SoundEvents.GENERIC_EAT, 0.85F, 1.15F);
-                    if (this.level() instanceof ServerLevel serverLevel) {
-                        serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 5, 0.3, 0.2, 0.3, 0.03);
-                    }
-                }
-            }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
-        }
-
-        if (isFood(stack)) {
-            if (!this.level().isClientSide) {
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
-                this.setHunger(Math.min(100.0f, this.getHunger() + 25.0f));
-                float bonus = 2.0f * this.getTemperament().getBondingMultiplier();
-                this.setBonding(Math.min(100.0f, this.getBonding() + bonus));
+}
+this.setPregnant(false);
+this.loveModeTicks = 600;
+this.setHunger(Math.min(100.0f, this.getHunger() + 20.0f));
+this.playSound(SoundEvents.GENERIC_EAT, 0.85F, 1.15F);
+if (this.level() instanceof ServerLevel serverLevel) {
+serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 5, 0.3, 0.2, 0.3, 0.03);
+}
+}
+}
+return InteractionResult.sidedSuccess(this.level().isClientSide);
+}
+if (isFood(stack)) {
+if (!this.level().isClientSide) {
+if (!player.getAbilities().instabuild) {
+stack.shrink(1);
+}
+this.setHunger(Math.min(100.0f, this.getHunger() + 25.0f));
+float bonus = 2.0f * this.getTemperament().getBondingMultiplier();
+this.setBonding(Math.min(100.0f, this.getBonding() + bonus));
 this.bondedPlayerUUID = player.getUUID();
 this.playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.1F);
 }
@@ -732,6 +749,85 @@ return state.setAndContinue(ANIM_IDLE);
 public AnimatableInstanceCache getAnimatableInstanceCache() {
 return this.cache;
 }
+static class CircleOwnerGoal extends Goal {
+private final BetterRabbitEntity rabbit;
+private final double speedModifier;
+private Player owner;
+private int circleTicks;
+private double angle;
+public CircleOwnerGoal(BetterRabbitEntity rabbit, double speedModifier) {
+this.rabbit = rabbit;
+this.speedModifier = speedModifier;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+}
+@Override
+public boolean canUse() {
+if (Float.compare(this.rabbit.getBonding(), 60.0f) == -1 || Float.compare(this.rabbit.getStress(), 25.0f) == 1) return false;
+if (this.rabbit.bondedPlayerUUID == null) return false;
+Player p = this.rabbit.level().getPlayerByUUID(this.rabbit.bondedPlayerUUID);
+if (p == null || Double.compare(p.distanceToSqr(this.rabbit), 36.0D) == 1) return false;
+if (this.rabbit.getRandom().nextInt(320) != 0) return false;
+this.owner = p;
+return true;
+}
+@Override
+public void start() {
+this.circleTicks = 0;
+this.angle = this.rabbit.getRandom().nextDouble() * Math.PI * 2.0;
+this.rabbit.playSound(SoundEvents.RABBIT_AMBIENT, 0.8F, 1.35F);
+}
+@Override
+public boolean canContinueToUse() {
+return this.owner != null && this.owner.isAlive() && this.circleTicks < 70 && Double.compare(this.rabbit.distanceToSqr(this.owner), 49.0D) == -1;
+}
+@Override
+public void tick() {
+this.circleTicks++;
+this.angle += 0.25;
+double tx = this.owner.getX() + Math.cos(this.angle) * 1.4;
+double tz = this.owner.getZ() + Math.sin(this.angle) * 1.4;
+this.rabbit.getLookControl().setLookAt(this.owner, 30.0F, 30.0F);
+this.rabbit.getNavigation().moveTo(tx, this.owner.getY(), tz, this.speedModifier);
+}
+}
+static class CuriousSniffPlayerGoal extends Goal {
+private final BetterRabbitEntity rabbit;
+private final double speedModifier;
+private Player targetPlayer;
+private int sniffTicks;
+public CuriousSniffPlayerGoal(BetterRabbitEntity rabbit, double speedModifier) {
+this.rabbit = rabbit;
+this.speedModifier = speedModifier;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+}
+@Override
+public boolean canUse() {
+if (this.rabbit.getTemperament() != Temperament.CURIOUS || Float.compare(this.rabbit.getStress(), 30.0f) == 1) return false;
+if (this.rabbit.getRandom().nextInt(240) != 0) return false;
+Player p = this.rabbit.level().getNearestPlayer(this.rabbit, 7.0D);
+if (p == null || p.isSprinting() || Double.compare(p.distanceToSqr(this.rabbit), 4.0D) == -1) return false;
+this.targetPlayer = p;
+return true;
+}
+@Override
+public void start() {
+this.sniffTicks = 0;
+this.rabbit.getNavigation().moveTo(this.targetPlayer, this.speedModifier);
+}
+@Override
+public boolean canContinueToUse() {
+return this.targetPlayer != null && this.targetPlayer.isAlive() && this.sniffTicks < 50 && !this.targetPlayer.isSprinting();
+}
+@Override
+public void tick() {
+this.rabbit.getLookControl().setLookAt(this.targetPlayer, 30.0F, 30.0F);
+if (Double.compare(this.rabbit.distanceToSqr(this.targetPlayer), 3.0D) == -1) {
+this.rabbit.getNavigation().stop();
+this.sniffTicks++;
+this.rabbit.triggerAction(5, 15);
+}
+}
+}
 static class MutualGroomGoal extends Goal {
 private final BetterRabbitEntity rabbit;
 private final double speedModifier;
@@ -815,7 +911,8 @@ return this.targetBlock != null && this.markTicks < 35;
 public void tick() {
 this.rabbit.getLookControl().setLookAt(this.targetBlock.getX() + 0.5, this.targetBlock.getY() + 0.3, this.targetBlock.getZ() + 0.5);
 if (this.rabbit.blockPosition().distSqr(this.targetBlock) > 2.5D) {
-this.rabbit.getNavigation().moveTo(this.targetBlock.getX() + 0.5, this.targetBlock.getY(), this.targetBlock.getZ() + 0.5, this.speedModifier);
+this.
+rabbit.getNavigation().moveTo(this.targetBlock.getX() + 0.5, this.targetBlock.getY(), this.targetBlock.getZ() + 0.5, this.speedModifier);
 } else {
 this.rabbit.getNavigation().stop();
 this.markTicks++;

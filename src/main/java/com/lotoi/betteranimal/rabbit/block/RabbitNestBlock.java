@@ -63,5 +63,5 @@ public class RabbitNestBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, RabbitBlocks.RABBIT_NEST_BE.get(), RabbitNestBlockEntity::tick);
+             return level.isClientSide ? null : createTickerHelper(type, RabbitBlocks.RABBIT_NEST_BE.get(), RabbitNestBlockEntity::tick);
     }

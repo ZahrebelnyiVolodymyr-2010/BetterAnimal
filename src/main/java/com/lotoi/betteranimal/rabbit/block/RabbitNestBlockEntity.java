@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 public class RabbitNestBlockEntity extends BlockEntity {
-    public static final int MAX_INCUBATION_TICKS = 18000; // 15 реальных минут
+    public static final int MAX_INCUBATION_TICKS = 18000;
 
     private int ticksPassed = 0;
     private int kitsCount = 4;
@@ -35,7 +35,7 @@ public class RabbitNestBlockEntity extends BlockEntity {
     private UUID motherUUID = null;
 
     public RabbitNestBlockEntity(BlockPos pos, BlockState state) {
-        super(RabbitBlockEntities.RABBIT_NEST.get(), pos, state);
+        super(RabbitBlocks.RABBIT_NEST_BE.get(), pos, state);
         for (int i = 0; i < 8; i++) {
             kitHealth[i] = 75.0f;
             kitAlive[i] = i < 4;
@@ -75,7 +75,6 @@ public class RabbitNestBlockEntity extends BlockEntity {
             for (int i = 0; i < be.kitsCount; i++) {
                 if (!be.kitAlive[i]) continue;
 
-                // Маленький шанс гибели до рождения (около 4% за все 15 минут)
                 if (serverLevel.random.nextInt(22000) == 0) {
                     be.kitAlive[i] = false;
                     be.kitHealth[i] = 0.0f;
@@ -157,7 +156,7 @@ public class RabbitNestBlockEntity extends BlockEntity {
                 baby.setMaxLifespanSeconds(27000 + level.random.nextInt(9001));
                 baby.setTemperament(Temperament.getRandom(level.random));
                 baby.setGender(Gender.getRandom(level.random));
-                baby.setCoatColor(CoatColor.inheritColor(species, motherColor, fatherColor, level.random));
+                baby.setCoatColor(level.random.nextBoolean() ? motherColor : fatherColor);
                 if (this.motherUUID != null) {
                     baby.setMotherUUID(this.motherUUID);
                 }

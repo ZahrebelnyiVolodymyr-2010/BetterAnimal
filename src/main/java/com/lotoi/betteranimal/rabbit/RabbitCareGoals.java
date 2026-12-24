@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public class RabbitCareGoals {
 
@@ -177,35 +178,55 @@ public class RabbitCareGoals {
 
         @Override
         public double acceptedDistance() {
-            return 1.2D;
+            return 1.0D;
+        }
+
+        private boolean isHungryOrThirsty() {
+            return Float.compare(this.rabbit.getHunger(), 50.0f) == -1 || Float.compare(this.rabbit.getThirst(), 50.0f) == -1;
+        }
+
+        private boolean needsShelterNow() {
+            if (isHungryOrThirsty()) return false;
+            boolean badWeather = this.rabbit.level().isRaining() && this.rabbit.level().canSeeSky(this.rabbit.blockPosition());
+            return Float.compare(this.rabbit.getStress(), 25.0f) == 1 || this.rabbit.level().isNight() || badWeather;
         }
 
         @Override
         public boolean canUse() {
-            boolean needsShelter = Float.compare(this.rabbit.getStress(), 25.0f) == 1 || this.rabbit.level().isNight();
-            return needsShelter && super.canUse();
+            return needsShelterNow() && super.canUse();
         }
 
         @Override
         public boolean canContinueToUse() {
-            boolean needsShelter = Float.compare(this.rabbit.getStress(), 5.0f) == 1 || this.rabbit.level().isNight();
-            return needsShelter && super.canContinueToUse();
+            if (isHungryOrThirsty()) return false;
+            boolean badWeather = this.rabbit.level().isRaining() && this.rabbit.level().canSeeSky(this.rabbit.blockPosition());
+            boolean stillNeeds = Float.compare(this.rabbit.getStress(), 5.0f) == 1 || this.rabbit.level().isNight() || badWeather;
+            return stillNeeds && isHouseFreeForRabbit(this.blockPos) && super.canContinueToUse();
         }
 
         @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return 45 + mob.getRandom().nextInt(45);
+            return 35 + mob.getRandom().nextInt(35);
+        }
+
+        private boolean isHouseFreeForRabbit(BlockPos pos) {
+            AABB checkBox = new AABB(pos).inflate(1.1D);
+            var occupants = this.rabbit.level().getEntitiesOfClass(BetterRabbitEntity.class, checkBox,
+                    other -> other != this.rabbit && other.isAlive());
+            return occupants.isEmpty();
         }
 
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
-            return level.getBlockState(pos).getBlock() instanceof RabbitHouseBlock;
+            if (!(level.getBlockState(pos).getBlock() instanceof RabbitHouseBlock)) return false;
+            return isHouseFreeForRabbit(pos);
         }
 
         @Override
         public void tick() {
             super.tick();
             if (this.isReachedTarget() && !this.rabbit.level().isClientSide) {
+                this.rabbit.getNavigation().stop();
                 this.rabbit.setStress(Math.max(0.0f, this.rabbit.getStress() - 0.5f));
             }
         }

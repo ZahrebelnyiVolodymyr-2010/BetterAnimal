@@ -13,6 +13,7 @@ public class SeasonWorldData extends SavedData {
     private long worldTicks = 59L * 72000L + 18000L;
     private boolean customTempActive = false;
     private float customTemp = 15.0f;
+    private float currentRoomHeat = 0.0f;
     private final Map<Integer, String> calendarNotes = new HashMap<>();
 
     public static SeasonWorldData get(ServerLevel level) {
@@ -27,6 +28,7 @@ public class SeasonWorldData extends SavedData {
         }
         data.customTempActive = tag.getBoolean("CustomTempActive");
         data.customTemp = tag.getFloat("CustomTemp");
+        data.currentRoomHeat = tag.getFloat("CurrentRoomHeat");
         if (tag.contains("Notes")) {
             CompoundTag notesTag = tag.getCompound("Notes");
             for (String key : notesTag.getAllKeys()) {
@@ -41,6 +43,7 @@ public class SeasonWorldData extends SavedData {
         tag.putLong("WorldTicks", this.worldTicks);
         tag.putBoolean("CustomTempActive", this.customTempActive);
         tag.putFloat("CustomTemp", this.customTemp);
+        tag.putFloat("CurrentRoomHeat", this.currentRoomHeat);
         CompoundTag notesTag = new CompoundTag();
         for (Map.Entry<Integer, String> entry : this.calendarNotes.entrySet()) {
             notesTag.putString(String.valueOf(entry.getKey()), entry.getValue());
@@ -63,6 +66,15 @@ public class SeasonWorldData extends SavedData {
         if (this.worldTicks % 100 == 0) {
             this.setDirty();
         }
+    }
+
+    public float getCurrentRoomHeat() {
+        return this.currentRoomHeat;
+    }
+
+    public void setCurrentRoomHeat(float heat) {
+        this.currentRoomHeat = Math.max(0.0f, Math.min(28.0f, heat));
+        this.setDirty();
     }
 
     public boolean isCustomTempActive() {

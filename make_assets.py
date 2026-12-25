@@ -940,6 +940,75 @@ lang_en = {
 "block.betteranimal.rabbit_house_9": "Rabbit House (Style 9)",
 "block.betteranimal.rabbit_house_10": "Rabbit House (Style 10)"
 }
+make_mc_block_tex("cal_board", ((242, 236, 222), (232, 224, 206), (250, 245, 235)), seed=401)
+make_mc_block_tex("cal_header", ((214, 48, 48), (192, 36, 36), (232, 62, 62)), seed=402)
+make_mc_block_tex("therm_glass", ((215, 238, 248), (195, 225, 238), (232, 246, 252)), seed=403)
+make_mc_block_tex("clock_face", ((246, 240, 226), (236, 228, 212), (252, 248, 238)), seed=404)
+
+write_json(f"{BLOCK_MODELS}/calendar.json", {
+    "textures": {"board": "betteranimal:block/cal_board", "head": "betteranimal:block/cal_header", "particle": "betteranimal:block/cal_board"},
+    "elements": [
+        box_elem(2, 2, 14.5, 14, 12, 16, "#board"),
+        box_elem(2, 12, 14.5, 14, 15, 16, "#head")
+    ]
+})
+write_json(f"{BLOCKSTATES}/calendar.json", {
+    "variants": {
+        "facing=north": {"model": "betteranimal:block/calendar"},
+        "facing=east": {"model": "betteranimal:block/calendar", "y": 90},
+        "facing=south": {"model": "betteranimal:block/calendar", "y": 180},
+        "facing=west": {"model": "betteranimal:block/calendar", "y": 270}
+    }
+})
+make_block_item("calendar")
+
+write_json(f"{BLOCK_MODELS}/thermometer.json", {
+    "textures": {"wood": "betteranimal:block/wood_light", "glass": "betteranimal:block/therm_glass", "mercury": "betteranimal:block/cal_header", "particle": "betteranimal:block/wood_light"},
+    "elements": [
+        box_elem(6, 2, 14.5, 10, 15, 16, "#wood"),
+        box_elem(7.2, 4, 14, 8.8, 14, 14.5, "#glass"),
+        box_elem(7.4, 3, 13.8, 8.6, 9, 14.5, "#mercury")
+    ]
+})
+write_json(f"{BLOCKSTATES}/thermometer.json", {
+    "variants": {
+        "facing=north": {"model": "betteranimal:block/thermometer"},
+        "facing=east": {"model": "betteranimal:block/thermometer", "y": 90},
+        "facing=south": {"model": "betteranimal:block/thermometer", "y": 180},
+        "facing=west": {"model": "betteranimal:block/thermometer", "y": 270}
+    }
+})
+make_block_item("thermometer")
+
+write_json(f"{BLOCK_MODELS}/wall_clock.json", {
+    "textures": {"rim": "betteranimal:block/wood_dark", "face": "betteranimal:block/clock_face", "hand": "betteranimal:block/cal_header", "particle": "betteranimal:block/wood_dark"},
+    "elements": [
+        box_elem(3, 3, 14.5, 13, 13, 16, "#rim"),
+        box_elem(4, 4, 14.1, 12, 12, 14.6, "#face"),
+        box_elem(7.6, 7.6, 13.8, 8.4, 11.2, 14.2, "#hand"),
+        box_elem(7.6, 7.6, 13.8, 10.6, 8.4, 14.2, "#hand")
+    ]
+})
+write_json(f"{BLOCKSTATES}/wall_clock.json", {
+    "variants": {
+        "facing=north": {"model": "betteranimal:block/wall_clock"},
+        "facing=east": {"model": "betteranimal:block/wall_clock", "y": 90},
+        "facing=south": {"model": "betteranimal:block/wall_clock", "y": 180},
+        "facing=west": {"model": "betteranimal:block/wall_clock", "y": 270}
+    }
+})
+make_block_item("wall_clock")
+
+lang_ru.update({
+    "block.betteranimal.calendar": "Настенный календарь",
+    "block.betteranimal.thermometer": "Уличный градусник",
+    "block.betteranimal.wall_clock": "Настенные часы"
+})
+lang_en.update({
+    "block.betteranimal.calendar": "Wall Calendar",
+    "block.betteranimal.thermometer": "Outdoor Thermometer",
+    "block.betteranimal.wall_clock": "Wall Clock"
+})
 write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)

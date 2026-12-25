@@ -3,6 +3,7 @@ package com.lotoi.betteranimal.climate;
 import com.lotoi.betteranimal.BetterAnimalMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -119,20 +120,29 @@ public class ClimateManager {
 
     private static void updateGradualRoomHeat(ServerLevel level, SeasonWorldData data) {
         float maxDetectedTarget = 0.0f;
+        boolean anySealedRoom = false;
+
         for (ServerPlayer player : level.players()) {
-            if (isEnclosedRoom(level, player.blockPosition())) {
-                float target = calculateTargetRoomHeating(level, player.blockPosition());
-                if (Float.compare(target, maxDetectedTarget) == 1) {
-                    maxDetectedTarget = target;
+            BlockPos pos = player.blockPosition();
+            if (!level.canSeeSky(pos)) {
+                boolean sealed = isSealedRoom(level, pos);
+                if (sealed) anySealedRoom = true;
+                float rawHeat = calculateTargetRoomHeating(level, pos);
+                float effectiveTarget = sealed ? rawHeat : (rawHeat * 0.35f);
+                if (Float.compare(effectiveTarget, maxDetectedTarget) == 1) {
+                    maxDetectedTarget = effectiveTarget;
                 }
             }
         }
 
         float current = data.getCurrentRoomHeat();
+        float heatRate = anySealedRoom ? 0.35f : 0.08f;
+        float coolRate = anySealedRoom ? 0.08f : 0.65f;
+
         if (Float.compare(current, maxDetectedTarget) == -1) {
-            data.setCurrentRoomHeat(Math.min(maxDetectedTarget, current + 0.25f));
+            data.setCurrentRoomHeat(Math.min(maxDetectedTarget, current + heatRate));
         } else if (Float.compare(current, maxDetectedTarget) == 1) {
-            data.setCurrentRoomHeat(Math.max(maxDetectedTarget, current - 0.2f));
+            data.setCurrentRoomHeat(Math.max(maxDetectedTarget, current - coolRate));
         }
     }
 
@@ -202,21 +212,18 @@ public class ClimateManager {
             for (ServerPlayer player : level.players()) {
                 if (season.equals("Весна") && hour >= 6 && hour <= 11 && level.random.nextInt(3) == 0) {
                     level.playSound(null, player.blockPosition(), SoundEvents.PARROT_AMBIENT, SoundSource.AMBIENT, 0.35F, 1.4F);
-                } else if (season.equals("Зима") && level.isRaining() && level.random.nextInt(2) == 0) {
-                    level.playSound(null, player.blockPosition(), SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, 0.25F, 0.6F);
-                }
-            }
-        }
-    }
-
-    public static int getYear(long totalTicks) {
-        return (int) (totalTicks / (TICKS_PER_DAY * DAYS_PER_YEAR)) + 1;
-    }
-
-    public static int getDayOfYear(long totalTicks) {
-        return (int) ((totalTicks / TICKS_PER_DAY) % DAYS_PER_YEAR);
-    }
-
+} else if (season.equals("Зима") && level.isRaining() && level.random.nextInt(2) == 0) {
+level.playSound(null, player.blockPosition(), SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, 0.25F, 0.6F);
+}
+}
+}
+}
+public static int getYear(long totalTicks) {
+return (int) (totalTicks / (TICKS_PER_DAY * DAYS_PER_YEAR)) + 1;
+}
+public static int getDayOfYear(long totalTicks) {
+return (int) ((totalTicks / TICKS_PER_DAY) % DAYS_PER_YEAR);
+}
 public static int getMonthIndex(long totalTicks) {
 int day = getDayOfYear(totalTicks);
 int acc = 0;
@@ -296,8 +303,6 @@ long ticks = getCurrentTicks(level);
 float temp = getOutdoorBaseTemperature(level, ticks);
 if (!level.canSeeSky(pos)) {
 temp -= 3.5f;
-}
-if (isEnclosedRoom(level, pos)) {
 float accumulatedHeat = !level.isClientSide && level instanceof ServerLevel serverLevel
 ? SeasonWorldData.get(serverLevel).getCurrentRoomHeat()
 : clientRoomHeat;
@@ -306,21 +311,26 @@ temp += accumulatedHeat;
 return Math.round(temp * 10.0f) / 10.0f;
 }
 public static boolean isEnclosedRoom(Level level, BlockPos pos) {
+return !level.canSeeSky(pos);
+}
+public static boolean isSealedRoom(Level level, BlockPos pos) {
 if (level.canSeeSky(pos)) return false;
-int walls = 0;
+for (Direction dir : Direction.Plane.HORIZONTAL) {
+boolean blocked = false;
 for (int d = 1; d <= 6; d++) {
-if (!level.getBlockState(pos.north(d)).getCollisionShape(level, pos.north(d)).isEmpty()) { walls++; break; }
+BlockPos check = pos.relative(dir, d);
+if (level.canSeeSky(check)) {
+return false;
 }
-for (int d = 1; d <= 6; d++) {
-if (!level.getBlockState(pos.south(d)).getCollisionShape(level, pos.south(d)).isEmpty()) { walls++; break; }
+if (!level.getBlockState(check).getCollisionShape(level, check).isEmpty()
+&& !level.getBlockState(check.above()).getCollisionShape(level, check.above()).isEmpty()) {
+blocked = true;
+break;
 }
-for (int d = 1; d <= 6; d++) {
-if (!level.getBlockState(pos.east(d)).getCollisionShape(level, pos.east(d)).isEmpty()) { walls++; break; }
 }
-for (int d = 1; d <= 6; d++) {
-if (!level.getBlockState(pos.west(d)).getCollisionShape(level, pos.west(d)).isEmpty()) { walls++; break; }
+if (!blocked) return false;
 }
-return walls >= 3;
+return true;
 }
 public static float calculateTargetRoomHeating(Level level, BlockPos center) {
 float heat = 0.0f;

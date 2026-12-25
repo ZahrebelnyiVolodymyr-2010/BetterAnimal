@@ -15,8 +15,25 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = BetterAnimalMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class SeasonCommand {
 
+    private static int skipDays(ServerLevel level, net.minecraft.commands.CommandSourceStack source, int days) {
+        SeasonWorldData data = SeasonWorldData.get(level);
+        data.setWorldTicks(data.getWorldTicks() + days * ClimateManager.TICKS_PER_DAY);
+        ClimateNetwork.syncToAll(level, data);
+        source.sendSuccess(() -> Component.literal("§aПромотано дней: §f" + days + " §7(Сегодня: "
+                + ClimateManager.getDayOfMonth(data.getWorldTicks()) + " "
+                + ClimateManager.MONTH_NAMES[ClimateManager.getMonthIndex(data.getWorldTicks())] + ")"), true);
+        return 1;
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(
+                Commands.literal("dayskip")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("days", IntegerArgumentType.integer(1, 3650))
+                                .executes(ctx -> skipDays(ctx.getSource().getLevel(), ctx.getSource(), IntegerArgumentType.getInteger(ctx, "days"))))
+        );
+
         event.getDispatcher().register(
                 Commands.literal("season")
                         .requires(src -> src.hasPermission(2))
@@ -77,15 +94,7 @@ public class SeasonCommand {
                                         })))
                         .then(Commands.literal("adddays")
                                 .then(Commands.argument("days", IntegerArgumentType.integer(1, 3650))
-                                        .executes(ctx -> {
-                                            int days = IntegerArgumentType.getInteger(ctx, "days");
-                                            ServerLevel level = ctx.getSource().getLevel();
-                                            SeasonWorldData data = SeasonWorldData.get(level);
-                                            data.setWorldTicks(data.getWorldTicks() + days * ClimateManager.TICKS_PER_DAY);
-                                            ClimateNetwork.syncToAll(level, data);
-                                            ctx.getSource().sendSuccess(() -> Component.literal("§aПромотано дней: §f" + days + " §7(Сегодня: " + ClimateManager.getDayOfMonth(data.getWorldTicks()) + " " + ClimateManager.MONTH_NAMES[ClimateManager.getMonthIndex(data.getWorldTicks())] + ")"), true);
-                                            return 1;
-                                        })))
+                                        .executes(ctx -> skipDays(ctx.getSource().getLevel(), ctx.getSource(), IntegerArgumentType.getInteger(ctx, "days")))))
                         .then(Commands.literal("settemp")
                                 .then(Commands.argument("celsius", FloatArgumentType.floatArg(-50.0f, 60.0f))
                                         .executes(ctx -> {
@@ -108,3 +117,4 @@ public class SeasonCommand {
         );
     }
 }
+

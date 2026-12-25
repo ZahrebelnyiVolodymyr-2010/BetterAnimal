@@ -1,6 +1,7 @@
 package com.lotoi.betteranimal.climate;
 
 import com.lotoi.betteranimal.BetterAnimalMod;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -17,8 +18,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
@@ -35,17 +38,27 @@ public class ClimateManager {
             "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
     };
 
+    private static long lastForcedVanillaDayTime = -1L;
     private static long clientSyncedTicks = 59L * TICKS_PER_DAY + 18000L;
     private static boolean clientCustomTempActive = false;
     private static float clientCustomTemp = 15.0f;
+    private static float clientRoomHeat = 0.0f;
     private static final Map<Integer, String> clientNotes = new HashMap<>();
 
-    public static void updateClientState(long ticks, boolean customActive, float customTemp, Map<Integer, String> notes) {
+    public static void updateClientState(long ticks, boolean customActive, float customTemp, float roomHeat, Map<Integer, String> notes) {
         clientSyncedTicks = ticks;
         clientCustomTempActive = customActive;
         clientCustomTemp = customTemp;
+        clientRoomHeat = roomHeat;
         clientNotes.clear();
         clientNotes.putAll(notes);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            if (Minecraft.getInstance().level != null) {
+                long dayTick = ticks % TICKS_PER_DAY;
+                long vanillaTime = (dayTick * 24000L) / TICKS_PER_DAY;
+                Minecraft.getInstance().level.setDayTime(vanillaTime);
+            }
+        });
     }
 
     public static Map<Integer, String> getClientNotes() {
@@ -70,12 +83,33 @@ public class ClimateManager {
         }
 
         SeasonWorldData data = SeasonWorldData.get(serverLevel);
+
+        // Отслеживаем команды /time set и /time add
+        long actualVanillaTime = serverLevel.getDayTime();
+        if (lastForcedVanillaDayTime != -1L && Math.abs(actualVanillaTime - lastForcedVanillaDayTime) > 2L) {
+            long vanillaMod = ((actualVanillaTime % 24000L) + 24000L) % 24000L;
+            // В Minecraft 0 тиков = 06:00 утра, 6000 = 12:00 дня, 13000 = 19:00 вечера, 18000 = 00:00 ночи
+            long shiftedVanilla = (vanillaMod + 6000L) % 24000L;
+            long newDayTick = (shiftedVanilla * TICKS_PER_DAY) / 24000L;
+            long currentDayBase = (data.getWorldTicks() / TICKS_PER_DAY) * TICKS_PER_DAY;
+            data.setWorldTicks(currentDayBase + newDayTick);
+        }
+
         data.advanceTick();
 
         long ticks = data.getWorldTicks();
         long dayTick = ticks % TICKS_PER_DAY;
-        long vanillaTime = (dayTick * 24000L) / TICKS_PER_DAY;
-        serverLevel.setDayTime(vanillaTime);
+        // Переводим наши 0..72000 (где 0 = 00:00, 18000 = 06:00, 36000 = 12:00) обратно в тики солнца Minecraft (где 0 = 06:00, 6000 = 12:00)
+        long shiftedBack = (dayTick - 18000L + TICKS_PER_DAY) % TICKS_PER_DAY;
+        long targetVanillaTime = (shiftedBack * 24000L) / TICKS_PER_DAY;
+
+        serverLevel.setDayTime(targetVanillaTime);
+        lastForcedVanillaDayTime = targetVanillaTime;
+
+        // Плавный нагрев и остывание помещений (обновляется каждые 5 секунд = 100 тиков)
+        if (ticks % 100 == 0) {
+            updateGradualRoomHeat(serverLevel, data);
+        }
 
         if (ticks % 20 == 0) {
             ClimateNetwork.syncToAll(serverLevel, data);
@@ -83,6 +117,25 @@ public class ClimateManager {
 
         handleWeatherSnowAndMelt(serverLevel, ticks);
         handleSeasonalAtmosphere(serverLevel, ticks);
+    }
+
+    private static void updateGradualRoomHeat(ServerLevel level, SeasonWorldData data) {
+        float maxDetectedTarget = 0.0f;
+        for (ServerPlayer player : level.players()) {
+            if (isEnclosedRoom(level, player.blockPosition())) {
+                float target = calculateTargetRoomHeating(level, player.blockPosition());
+                if (Float.compare(target, maxDetectedTarget) == 1) {
+                    maxDetectedTarget = target;
+                }
+            }
+        }
+
+        float current = data.getCurrentRoomHeat();
+        if (Float.compare(current, maxDetectedTarget) == -1) {
+            data.setCurrentRoomHeat(Math.min(maxDetectedTarget, current + 0.5f));
+        } else if (Float.compare(current, maxDetectedTarget) == 1) {
+            data.setCurrentRoomHeat(Math.max(maxDetectedTarget, current - 0.4f));
+        }
     }
 
     private static void handleWeatherSnowAndMelt(ServerLevel level, long ticks) {
@@ -115,7 +168,6 @@ public class ClimateManager {
                 }
             }
 
-            // Пар изо рта у игрока в мороз
             if (ticks % 45 == 0 && Float.compare(getTemperatureAt(level, player.blockPosition()), 0.0f) == -1) {
                 var look = player.getLookAngle();
                 level.sendParticles(ParticleTypes.CLOUD,
@@ -130,7 +182,6 @@ public class ClimateManager {
         int hour = getHour(ticks);
         String season = getSeasonName(ticks);
 
-        // Новогодние фейерверки 31 декабря и 1 января ночью
         if ((dayOfYear == 364 || dayOfYear == 0) && (hour >= 22 || hour <= 2) && ticks % 160 == 0) {
             for (ServerPlayer player : level.players()) {
                 double fx = player.getX() + (level.random.nextDouble() - 0.5) * 40.0;
@@ -140,7 +191,6 @@ public class ClimateManager {
             }
         }
 
-        // Летние светлячки вечером
         if (season.equals("Лето") && hour >= 20 && hour <= 23 && ticks % 15 == 0) {
             for (ServerPlayer player : level.players()) {
                 double px = player.getX() + (level.random.nextDouble() - 0.5) * 20.0;
@@ -150,86 +200,75 @@ public class ClimateManager {
             }
         }
 
-        // Сезонные звуки природы
         if (ticks % 240 == 0) {
             for (ServerPlayer player : level.players()) {
                 if (season.equals("Весна") && hour >= 6 && hour <= 11 && level.random.nextInt(3) == 0) {
                     level.playSound(null, player.blockPosition(), SoundEvents.PARROT_AMBIENT, SoundSource.AMBIENT, 0.35F, 1.4F);
-                } else if (season.equals("Зима") && level.isRaining() && level.random.nextInt(2) == 0) {
-                    level.playSound(null, player.blockPosition(), SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, 0.25F, 0.6F);
-                }
-            }
-        }
-    }
-
-    public static int getYear(long totalTicks) {
-        return (int) (totalTicks / (TICKS_PER_DAY * DAYS_PER_YEAR)) + 1;
-    }
-
-    public static int getDayOfYear(long totalTicks) {
-        return (int) ((totalTicks / TICKS_PER_DAY) % DAYS_PER_YEAR);
-    }
-
-    public static int getMonthIndex(long totalTicks) {
-        int day = getDayOfYear(totalTicks);
-        int acc = 0;
-        for (int m = 0; m < 12; m++) {
-            if (day < acc + MONTH_DAYS[m]) return m;
-            acc += MONTH_DAYS[m];
-        }
-        return 11;
-    }
-
-    public static int getDayOfMonth(long totalTicks) {
-        int day = getDayOfYear(totalTicks);
-        int acc = 0;
-        for (int m = 0; m < 12; m++) {
-            if (day < acc + MONTH_DAYS[m]) return (day - acc) + 1;
-            acc += MONTH_DAYS[m];
-        }
-        return 31;
-    }
-
-    public static String getSeasonName(long totalTicks) {
-        int month = getMonthIndex(totalTicks);
-        if (month == 11 || month <= 1) return "Зима";
-        if (month <= 4) return "Весна";
-        if (month <= 7) return "Лето";
-        return "Осень";
-    }
-
-    public static String getHolidayName(int dayOfYear) {
-        return switch (dayOfYear) {
-            case 0, 364 -> "Новый год";
-            case 78 -> "Весеннее равноденствие";
-            case 171 -> "Летнее солнцестояние";
-            case 264 -> "Осеннее равноденствие";
-            case 320 -> "Праздник урожая";
-            case 354 -> "Зимнее солнцестояние";
-            default -> "";
-        };
-    }
-
-    public static int getHour(long totalTicks) {
-        long dayTick = totalTicks % TICKS_PER_DAY;
-        return (int) ((dayTick * 24L) / TICKS_PER_DAY);
-    }
-
-    public static int getMinute(long totalTicks) {
-        long dayTick = totalTicks % TICKS_PER_DAY;
-        long totalMinutes = (dayTick * 1440L) / TICKS_PER_DAY;
-        return (int) (totalMinutes % 60L);
-    }
-
-    public static String getFormattedTime(long totalTicks) {
-        return String.format("%02d:%02d", getHour(totalTicks), getMinute(totalTicks));
-    }
-
-    public static String getTimeOfDayLabel(long totalTicks) {
-        int h = getHour(totalTicks);
-        if (h >= 5 && h < 11) return "Утро";
-        if (h >= 11 && h < 17) return "День";
-        if (h >= 17 && h < 22) return "Вечер";
+} else if (season.equals("Зима") && level.isRaining() && level.random.nextInt(2) == 0) {
+level.playSound(null, player.blockPosition(), SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, 0.25F, 0.6F);
+}
+}
+}
+}
+public static int getYear(long totalTicks) {
+return (int) (totalTicks / (TICKS_PER_DAY * DAYS_PER_YEAR)) + 1;
+}
+public static int getDayOfYear(long totalTicks) {
+return (int) ((totalTicks / TICKS_PER_DAY) % DAYS_PER_YEAR);
+}
+public static int getMonthIndex(long totalTicks) {
+int day = getDayOfYear(totalTicks);
+int acc = 0;
+for (int m = 0; m < 12; m++) {
+if (day < acc + MONTH_DAYS[m]) return m;
+acc += MONTH_DAYS[m];
+}
+return 11;
+}
+public static int getDayOfMonth(long totalTicks) {
+int day = getDayOfYear(totalTicks);
+int acc = 0;
+for (int m = 0; m < 12; m++) {
+if (day < acc + MONTH_DAYS[m]) return (day - acc) + 1;
+acc += MONTH_DAYS[m];
+}
+return 31;
+}
+public static String getSeasonName(long totalTicks) {
+int month = getMonthIndex(totalTicks);
+if (month == 11 || month <= 1) return "Зима";
+if (month <= 4) return "Весна";
+if (month <= 7) return "Лето";
+return "Осень";
+}
+public static String getHolidayName(int dayOfYear) {
+return switch (dayOfYear) {
+case 0, 364 -> "Новый год";
+case 78 -> "Весеннее равноденствие";
+case 171 -> "Летнее солнцестояние";
+case 264 -> "Осеннее равноденствие";
+case 320 -> "Праздник урожая";
+case 354 -> "Зимнее солнцестояние";
+default -> "";
+};
+}
+public static int getHour(long totalTicks) {
+long dayTick = totalTicks % TICKS_PER_DAY;
+return (int) ((dayTick * 24L) / TICKS_PER_DAY);
+}
+public static int getMinute(long totalTicks) {
+long dayTick = totalTicks % TICKS_PER_DAY;
+long totalMinutes = (dayTick * 1440L) / TICKS_PER_DAY;
+return (int) (totalMinutes % 60L);
+}
+public static String getFormattedTime(long totalTicks) {
+return String.format("%02d:%02d", getHour(totalTicks), getMinute(totalTicks));
+}
+public static String getTimeOfDayLabel(long totalTicks) {
+int h = getHour(totalTicks);
+if (h >= 5 && h < 11) return "Утро";
+if (h >= 11 && h < 17) return "День";
+if (h >= 17 && h < 22) return "Вечер";
 return "Ночь";
 }
 public static float getOutdoorBaseTemperature(Level level, long totalTicks) {
@@ -258,7 +297,10 @@ if (!level.canSeeSky(pos)) {
 temp -= 3.5f;
 }
 if (isEnclosedRoom(level, pos)) {
-temp += calculateRoomHeating(level, pos);
+float accumulatedHeat = !level.isClientSide && level instanceof ServerLevel serverLevel
+? SeasonWorldData.get(serverLevel).getCurrentRoomHeat()
+: clientRoomHeat;
+temp += accumulatedHeat;
 }
 return Math.round(temp * 10.0f) / 10.0f;
 }
@@ -279,7 +321,7 @@ if (!level.getBlockState(pos.west(d)).getCollisionShape(level, pos.west(d)).isEm
 }
 return walls >= 3;
 }
-public static float calculateRoomHeating(Level level, BlockPos center) {
+public static float calculateTargetRoomHeating(Level level, BlockPos center) {
 float heat = 0.0f;
 for (BlockPos p : BlockPos.betweenClosed(center.offset(-5, -2, -5), center.offset(5, 3, 5))) {
 BlockState state = level.getBlockState(p);

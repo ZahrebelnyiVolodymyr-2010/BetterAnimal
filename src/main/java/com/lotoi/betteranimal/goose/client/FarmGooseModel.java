@@ -6,12 +6,13 @@ import com.lotoi.betteranimal.goose.GooseDataTypes.GooseStage;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
 import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 
-public class FarmGooseModel extends DefaultedEntityGeoModel<FarmGooseEntity> {
+public class FarmGooseModel extends GeoModel<FarmGooseEntity> {
 
-    public FarmGooseModel() {
-        super(new ResourceLocation(BetterAnimalMod.MODID, "farm_goose"));
+    @Override
+    public ResourceLocation getModelResource(FarmGooseEntity animatable) {
+        return new ResourceLocation(BetterAnimalMod.MODID, "geo/farm_goose.geo.json");
     }
 
     @Override
@@ -31,6 +32,11 @@ public class FarmGooseModel extends DefaultedEntityGeoModel<FarmGooseEntity> {
             return new ResourceLocation(BetterAnimalMod.MODID, "textures/entity/goose_elder_" + colorId + ".png");
         }
         return new ResourceLocation(BetterAnimalMod.MODID, "textures/entity/goose_adult_" + colorId + ".png");
+    }
+
+    @Override
+    public ResourceLocation getAnimationResource(FarmGooseEntity animatable) {
+        return new ResourceLocation(BetterAnimalMod.MODID, "animations/farm_goose.animation.json");
     }
 
     @Override

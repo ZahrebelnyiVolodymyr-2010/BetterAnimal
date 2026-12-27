@@ -400,7 +400,7 @@ tryLayFertilizedEgg(level, adults);
 }
 }
 }
-private void tryLayFertilizedEgg(ServerLevel level, List adults) {
+private void tryLayFertilizedEgg(ServerLevel level, List<FarmGooseEntity> adults) {
 FarmGooseEntity mate = null;
 for (FarmGooseEntity g : adults) {
 if (g.getGooseGender() == GooseGender.MALE) {

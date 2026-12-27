@@ -1178,7 +1178,7 @@ make_item_tex("raw_goose", (215, 118, 112), (242, 224, 214))
 make_item_tex("cooked_goose", (162, 92, 46), (124, 66, 28))
 
 for item_id in ("corn_cob", "corn_kernels", "heart_grain", "goose_egg", "goose_down", "raw_goose", "cooked_goose"):
-    make_simple_item(item_id)
+      write_json(f"{ITEM_MODELS}/{item_id}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"betteranimal:item/{item_id}"}})
 
 for egg_id in ("goose_spawn_egg_newborn", "goose_spawn_egg_gosling", "goose_spawn_egg_juvenile", "goose_spawn_egg_adult", "goose_spawn_egg_elder"):
     write_json(f"{ITEM_MODELS}/{egg_id}.json", {"parent": "minecraft:item/template_spawn_egg"})

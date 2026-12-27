@@ -1034,23 +1034,14 @@ def fill_rect(grid, x0, y0, w, h, cols, rng):
 def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col, knob_col=None):
     rng = random.Random(hash(name) & 0xFFFFFFFF)
     grid = [[(*rng.choice(body_cols), 255) for _ in range(64)] for _ in range(64)]
-
-    # Голова и шея (UV 0..20, 0..14)
     fill_rect(grid, 0, 0, 20, 14, body_cols, rng)
-    # Глаза на голове
     grid[2][4] = (20, 20, 20, 255)
     grid[2][12] = (20, 20, 20, 255)
     grid[2][5] = (230, 230, 230, 255)
     grid[2][13] = (230, 230, 230, 255)
-
-    # Клюв (UV 18..32, 0..8)
     fill_rect(grid, 18, 0, 14, 8, (bill_col, (max(0, bill_col[0]-25), max(0, bill_col[1]-20), bill_col[2])), rng)
-
-    # Корпус (UV 0..40, 14..34) - спина тёмная, грудка светлее
     fill_rect(grid, 0, 14, 40, 10, body_cols, rng)
     fill_rect(grid, 0, 24, 40, 10, belly_cols, rng)
-
-    # Крылья (UV 28..54, 20..36) с чёткими белыми полосками на перьях
     fill_rect(grid, 28, 20, 26, 16, body_cols, rng)
     if wing_stripe:
         for sx in range(30, 52):
@@ -1058,20 +1049,12 @@ def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col,
             grid[25][sx] = (225, 225, 225, 255)
             grid[30][sx] = (245, 245, 245, 255)
             grid[31][sx] = (225, 225, 225, 255)
-
-    # Шея (UV 0..16, 34..48)
     fill_rect(grid, 0, 34, 16, 14, body_cols, rng)
-
-    # Лапки (UV 4..26, 48..60)
     fill_rect(grid, 4, 48, 22, 12, (foot_col, (max(0, foot_col[0]-20), max(0, foot_col[1]-15), foot_col[2])), rng)
-
-    # Шишка и подгрудок старого гуся (UV 48..62, 0..14)
     if knob_col:
         fill_rect(grid, 48, 0, 14, 14, (knob_col, (max(0, knob_col[0]-18), max(0, knob_col[1]-15), knob_col[2])), rng)
-            save_png(f"src/main/resources/assets/betteranimal/textures/entity/{name}.png", 64, 64, grid)
+    save_png(f"src/main/resources/assets/betteranimal/textures/entity/{name}.png", 64, 64, grid)
 
-
-   
 
 make_goose_tex("goose_newborn", ((158, 154, 70), (140, 136, 58)), ((196, 190, 98), (182, 176, 86)), False, (74, 70, 48), (74, 70, 48))
 make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156)), ((248, 242, 204), (240, 232, 190)), False, (226, 136, 78), (226, 136, 78))

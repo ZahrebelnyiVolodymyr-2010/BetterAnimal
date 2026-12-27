@@ -137,5 +137,4 @@ anims_obj = {
     }
 }
 write_json(f"{BASE}/animations/farm_goose.animation.json", anims_obj)
-print("Goose models, animations and textures ready!")
 

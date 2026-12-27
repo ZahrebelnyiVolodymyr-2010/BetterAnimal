@@ -1,9 +1,13 @@
 package com.lotoi.betteranimal;
 
+import com.lotoi.betteranimal.breeding.BreedingRegistry;
 import com.lotoi.betteranimal.climate.ClimateNetwork;
 import com.lotoi.betteranimal.climate.block.ClimateBlocks;
 import com.lotoi.betteranimal.core.AnimalNetwork;
 import com.lotoi.betteranimal.core.MagnifyingGlassItem;
+import com.lotoi.betteranimal.crops.CropRegistry;
+import com.lotoi.betteranimal.goose.GooseRegistry;
+import com.lotoi.betteranimal.goose.block.GooseBlocks;
 import com.lotoi.betteranimal.rabbit.RabbitRegistry;
 import com.lotoi.betteranimal.rabbit.block.RabbitBlocks;
 import com.mojang.logging.LogUtils;
@@ -41,6 +45,10 @@ public class BetterAnimalMod {
         RabbitRegistry.register(modEventBus);
         RabbitBlocks.register(modEventBus);
         ClimateBlocks.register(modEventBus);
+        CropRegistry.register(modEventBus);
+        BreedingRegistry.register(modEventBus);
+        GooseRegistry.register(modEventBus);
+        GooseBlocks.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::addCreative);

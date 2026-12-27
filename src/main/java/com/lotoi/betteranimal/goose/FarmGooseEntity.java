@@ -330,12 +330,11 @@ level.addFreshEntity(down);
 private void updateFlockAndBehavior(ServerLevel level, long worldTicks) {
         var flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
         var adults = flock.stream().filter(g -> g.getStage().getId() >= 4).toList();
-if (this.getStage().getId() >= 4 && this.getGooseGender() == GooseGender.MALE) {
-List males = adults.stream().filter(g -> g.getGooseGender() == GooseGender.MALE).toList();
+
+        if (this.getStage().getId() >= 4 && this.getGooseGender() == GooseGender.MALE) {
             var males = adults.stream().filter(g -> g.getGooseGender() == GooseGender.MALE).toList();
-boolean shouldLead = (oldestMale == this);
-this.entityData.set(DATA_IS_LEADER, shouldLead);
-if (adults.size() > 15 && this.getAgeDays() < 95 && this.homeBarrelPos != null) {
+            FarmGooseEntity oldestMale = males.stream().max(Comparator.comparingInt(FarmGooseEntity::getAgeDays)).orElse(this);
+            boolean shouldLead = (oldestMale == this);
 this.homeBarrelPos = null;
 this.pasturePos = null;
 this.pondPos = null;

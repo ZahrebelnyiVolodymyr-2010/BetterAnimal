@@ -1076,7 +1076,6 @@ def write_goose_geo(filename, elder=False, gosling=False):
     if elder:
         head_cubes.append({"origin": list((-1.4, head_y + 2.2, -9.2)), "size": list((2.8, 2.5, 2.6)), "uv": list((50, 2))})
         head_cubes.append({"origin": list((-1.2, head_y - 2.6, -7.8)), "size": list((2.4, 2.8, 3.6)), "uv": list((50, 5))})
-
     geo = {
         "format_version": "1.12.0",
         "minecraft:geometry": list(({
@@ -1108,7 +1107,7 @@ def write_goose_geo(filename, elder=False, gosling=False):
             ))
         },))
     }
-     write_json(f"src/main/resources/assets/betteranimal/geo/{filename}", geo)
+    write_json(f"src/main/resources/assets/betteranimal/geo/{filename}", geo)
 
 write_goose_geo("farm_goose.geo.json", elder=False, gosling=False)
 write_goose_geo("farm_goose_elder.geo.json", elder=True, gosling=False)

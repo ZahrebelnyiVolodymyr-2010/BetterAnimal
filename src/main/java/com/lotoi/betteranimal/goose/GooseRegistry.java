@@ -1,6 +1,8 @@
 package com.lotoi.betteranimal.goose;
 
 import com.lotoi.betteranimal.BetterAnimalMod;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -27,6 +29,21 @@ public class GooseRegistry {
 
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, BetterAnimalMod.MODID);
+
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, BetterAnimalMod.MODID);
+
+    public static final RegistryObject<SoundEvent> GOOSE_HONK =
+            SOUNDS.register("goose_honk", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(BetterAnimalMod.MODID, "goose_honk")));
+
+    public static final RegistryObject<SoundEvent> GOOSE_HISS =
+            SOUNDS.register("goose_hiss", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(BetterAnimalMod.MODID, "goose_hiss")));
+
+    public static final RegistryObject<SoundEvent> GOOSE_GOSLING =
+            SOUNDS.register("goose_gosling", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(BetterAnimalMod.MODID, "goose_gosling")));
 
     public static final RegistryObject<EntityType<FarmGooseEntity>> FARM_GOOSE =
             ENTITIES.register("farm_goose", () -> EntityType.Builder.<FarmGooseEntity>of(
@@ -71,6 +88,7 @@ public class GooseRegistry {
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
         ITEMS.register(modEventBus);
+        SOUNDS.register(modEventBus);
     }
 
     @SubscribeEvent

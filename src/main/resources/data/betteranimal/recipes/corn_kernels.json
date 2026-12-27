@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "betteranimal:corn_cob"
+    }
+  ],
+  "result": {
+    "item": "betteranimal:corn_kernels",
+    "count": 4
+  }
+}

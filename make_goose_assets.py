@@ -135,7 +135,7 @@ def build_goose_geo(filename):
 "bones": bones
 },))
 }
-write_json(f"{BASE}/geo/{filename}", geo_obj)
+    write_json(f"{BASE}/geo/{filename}", geo_obj)
 build_goose_geo("farm_goose.geo.json")
 anims_obj = {
 "format_version": "1.8.0",

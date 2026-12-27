@@ -1147,6 +1147,27 @@ goose_anims = {
     }
 }
 write_json(f"{ANIM_DIR}/farm_goose.animation.json", goose_anims)
+def make_item_tex(name, main_col, accent_col):
+    import zlib, struct
+    w, h = 16, 16
+    grid = [[(0, 0, 0, 0) for _ in range(w)] for _ in range(h)]
+    for y in range(3, 13):
+        for x in range(4, 12):
+            grid[y][x] = (*main_col, 255)
+    for y in range(2, 6):
+        for x in range(6, 10):
+            grid[y][x] = (*accent_col, 255)
+    raw = bytearray()
+    for row in grid:
+        raw.append(0)
+        for r, g, b, a in row:
+            raw.extend((r, g, b, a))
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+    with open(f"{ITEM_TEX}/{name}.png", "wb") as f:
+        f.write(png)
+
 
 make_item_tex("corn_cob", (245, 208, 48), (92, 168, 48))
 make_item_tex("corn_kernels", (248, 214, 58), (218, 174, 28))

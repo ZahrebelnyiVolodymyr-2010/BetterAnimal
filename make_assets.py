@@ -1013,30 +1013,36 @@ write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
 def make_goose_tex(name, body_cols, wing_stripe, bill_col, foot_col, knob_col=None):
-    img = new_rgba(64, 64)
-    px = img.load()
+    import zlib, struct
+    w, h = 64, 64
     rng = random.Random(hash(name) & 0xFFFFFFFF)
-    for y in range(64):
-        for x in range(64):
-            px[x, y] = (*rng.choice(body_cols), 255)
+    grid = [[(*rng.choice(body_cols), 255) for _ in range(w)] for _ in range(h)]
     for y in range(18, 34):
         for x in range(28, 52):
             if wing_stripe and (y in (23, 24, 29, 30)):
-                px[x, y] = (244, 244, 244, 255)
+                grid[y][x] = (244, 244, 244, 255)
             else:
-                px[x, y] = (*body_cols[1], 255)
+                grid[y][x] = (*body_cols[1], 255)
     for y in range(0, 14):
         for x in range(32, 56):
-            px[x, y] = (*bill_col, 255)
+            grid[y][x] = (*bill_col, 255)
     for y in range(44, 64):
         for x in range(0, 28):
-            px[x, y] = (*foot_col, 255)
+            grid[y][x] = (*foot_col, 255)
     if knob_col:
         for y in range(0, 10):
             for x in range(48, 64):
-                px[x, y] = (*knob_col, 255)
-    img.save(f"{ENTITY_TEX}/{name}.png")
-
+                grid[y][x] = (*knob_col, 255)
+    raw = bytearray()
+    for row in grid:
+        raw.append(0)
+        for r, g, b, a in row:
+            raw.extend((r, g, b, a))
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+    with open(f"{ENTITY_TEX}/{name}.png", "wb") as f:
+        f.write(png)
 make_goose_tex("goose_newborn", ((158, 154, 70), (138, 134, 56), (174, 170, 84)), False, (74, 70, 48), (74, 70, 48))
 make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156), (246, 238, 192)), False, (226, 136, 78), (226, 136, 78))
 make_goose_tex("goose_gosling_gray", ((118, 98, 72), (98, 80, 56), (168, 154, 130)), True, (68, 64, 60), (68, 64, 60))

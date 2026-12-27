@@ -1013,7 +1013,7 @@ write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
 def make_goose_tex(name, body_cols, wing_stripe, bill_col, foot_col, knob_col=None):
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    img = new_rgba(64, 64)
     px = img.load()
     rng = random.Random(hash(name) & 0xFFFFFFFF)
     for y in range(64):

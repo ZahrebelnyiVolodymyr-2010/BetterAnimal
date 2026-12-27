@@ -19,7 +19,9 @@ jobs:
           distribution: 'temurin'
 
       - name: Generate textures and assets
-        run: python3 make_assets.py
+        run: |
+          python3 make_assets.py
+          python3 make_goose_assets.py
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew

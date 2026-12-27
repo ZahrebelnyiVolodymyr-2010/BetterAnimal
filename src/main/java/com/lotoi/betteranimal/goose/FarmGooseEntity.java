@@ -333,8 +333,8 @@ level.addFreshEntity(down);
 }
 private void updateFlockAndBehavior(ServerLevel level, long worldTicks) {
 var flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
-var adults = new ArrayList();
-var males = new ArrayList();
+        var adults = new ArrayList<FarmGooseEntity>();
+        var males = new ArrayList<FarmGooseEntity>();
 int femalesCount = 0;
 for (FarmGooseEntity g : flock) {
 if (g.getStage().getId() >= 4) {

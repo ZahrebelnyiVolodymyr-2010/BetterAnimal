@@ -1166,121 +1166,127 @@ write_json(f"{BLOCKSTATES}/corn_crop.json", bs_corn)
 
 write_json(f"{BLOCK_MODELS}/leader_barrel.json", {
     "textures": {"wood": "betteranimal:block/wood_dark", "hay": "betteranimal:block/hay_0", "particle": "betteranimal:block/wood_dark"},
-"elements": list((
-box_elem(1, 0, 1, 15, 1, 15, "#wood"),
-box_elem(1, 1, 1, 15, 16, 2.5, "#wood"),
-box_elem(1, 1, 13.5, 15, 16, 15, "#wood"),
-box_elem(1, 1, 2.5, 2.5, 16, 13.5, "#wood"),
-box_elem(13.5, 1, 2.5, 15, 16, 13.5, "#wood"),
-box_elem(2.5, 1, 2.5, 13.5, 4, 13.5, "#hay")
-))
+    "elements": list((
+        box_elem(1, 0, 1, 15, 1, 15, "#wood"),
+        box_elem(1, 1, 1, 15, 16, 2.5, "#wood"),
+        box_elem(1, 1, 13.5, 15, 16, 15, "#wood"),
+        box_elem(1, 1, 2.5, 2.5, 16, 13.5, "#wood"),
+        box_elem(13.5, 1, 2.5, 15, 16, 13.5, "#wood"),
+        box_elem(2.5, 1, 2.5, 13.5, 4, 13.5, "#hay")
+    ))
 })
 write_json(f"{BLOCKSTATES}/leader_barrel.json", {
-"variants": {
-"facing=north": {"model": "betteranimal:block/leader_barrel"},
-"facing=east": {"model": "betteranimal:block/leader_barrel", "y": 90},
-"facing=south": {"model": "betteranimal:block/leader_barrel", "y": 180},
-"facing=west": {"model": "betteranimal:block/leader_barrel", "y": 270}
-}
+    "variants": {
+        "facing=north": {"model": "betteranimal:block/leader_barrel"},
+        "facing=east": {"model": "betteranimal:block/leader_barrel", "y": 90},
+        "facing=south": {"model": "betteranimal:block/leader_barrel", "y": 180},
+        "facing=west": {"model": "betteranimal:block/leader_barrel", "y": 270}
+    }
 })
 make_block_item("leader_barrel")
+
 bs_gnest = {"variants": {}}
 egg_pos = ((5, 2, 5, 7, 4.5, 7), (9, 2, 5, 11, 4.5, 7), (5, 2, 9, 7, 4.5, 11), (9, 2, 9, 11, 4.5, 11))
 for ec in range(5):
-mname = f"goose_nest_{ec}"
-elems = list((
-box_elem(0, 0, 0, 16, 2, 16, "#hay"),
-box_elem(0, 2, 0, 16, 5, 2, "#hay"),
-box_elem(0, 2, 14, 16, 5, 16, "#hay"),
-box_elem(0, 2, 2, 2, 5, 14, "#hay"),
-box_elem(14, 2, 2, 16, 5, 14, "#hay")
-))
-for i in range(ec):
-c = egg_pos[i]
-elems.append(box_elem(c[0], c[1], c[2], c[3], c[4], c[5], "#egg"))
-write_json(f"{BLOCK_MODELS}/{mname}.json", {
-"textures": {"hay": "betteranimal:block/hay_0", "egg": "betteranimal:block/cal_board", "particle": "betteranimal:block/hay_0"},
-"elements": elems
-})
-bs_gnest["variants"][f"eggs={ec}"] = {"model": f"betteranimal:block/{mname}"}
+    mname = f"goose_nest_{ec}"
+    elems = list((
+        box_elem(0, 0, 0, 16, 2, 16, "#hay"),
+        box_elem(0, 2, 0, 16, 5, 2, "#hay"),
+        box_elem(0, 2, 14, 16, 5, 16, "#hay"),
+        box_elem(0, 2, 2, 2, 5, 14, "#hay"),
+        box_elem(14, 2, 2, 16, 5, 14, "#hay")
+    ))
+    for i in range(ec):
+        c = egg_pos[i]
+        elems.append(box_elem(c[0], c[1], c[2], c[3], c[4], c[5], "#egg"))
+    write_json(f"{BLOCK_MODELS}/{mname}.json", {
+        "textures": {"hay": "betteranimal:block/hay_0", "egg": "betteranimal:block/cal_board", "particle": "betteranimal:block/hay_0"},
+        "elements": elems
+    })
+    bs_gnest["variants"][f"eggs={ec}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/goose_nest.json", bs_gnest)
 make_block_item("goose_nest", "goose_nest_2")
+
 bs_trough = {"variants": {}}
 for cont in range(3):
-for lvl in range(9):
-mname = f"wooden_trough_{cont}_{lvl}"
-elems = list((
-box_elem(-6, 0, 2, 22, 1.5, 14, "#wood"),
-box_elem(-6, 1.5, 2, 22, 6, 3.5, "#wood"),
-box_elem(-6, 1.5, 12.5, 22, 6, 14, "#wood"),
-box_elem(-6, 1.5, 3.5, -4.5, 6, 12.5, "#wood"),
-box_elem(20.5, 1.5, 3.5, 22, 6, 12.5, "#wood")
-))
-if cont > 0 and lvl > 0:
-fh = 1.5 + (lvl / 8.0) * 3.8
-ftex = "#feed" if cont == 1 else "#water"
-elems.append(box_elem(-4.5, 1.5, 3.5, 20.5, fh, 12.5, ftex))
-write_json(f"{BLOCK_MODELS}/{mname}.json", {
-"textures": {"wood": "betteranimal:block/wood_light", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"},
-"elements": elems
-})
-for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-entry = {"model": f"betteranimal:block/{mname}"}
-if y_rot > 0:
-entry["y"] = y_rot
-bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
+    for lvl in range(9):
+        mname = f"wooden_trough_{cont}_{lvl}"
+        elems = list((
+            box_elem(-6, 0, 2, 22, 1.5, 14, "#wood"),
+            box_elem(-6, 1.5, 2, 22, 6, 3.5, "#wood"),
+            box_elem(-6, 1.5, 12.5, 22, 6, 14, "#wood"),
+            box_elem(-6, 1.5, 3.5, -4.5, 6, 12.5, "#wood"),
+            box_elem(20.5, 1.5, 3.5, 22, 6, 12.5, "#wood")
+        ))
+        if cont > 0 and lvl > 0:
+            fh = 1.5 + (lvl / 8.0) * 3.8
+            ftex = "#feed" if cont == 1 else "#water"
+            elems.append(box_elem(-4.5, 1.5, 3.5, 20.5, fh, 12.5, ftex))
+        write_json(f"{BLOCK_MODELS}/{mname}.json", {
+            "textures": {"wood": "betteranimal:block/wood_light", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"},
+            "elements": elems
+        })
+        for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            entry = {"model": f"betteranimal:block/{mname}"}
+            if y_rot > 0:
+                entry["y"] = y_rot
+            bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
 write_json(f"{BLOCKSTATES}/wooden_trough.json", bs_trough)
 make_block_item("wooden_trough", "wooden_trough_1_4")
+
 make_mc_block_tex("down_bed", ((248, 246, 242), (235, 232, 226), (255, 255, 255)), seed=550)
 write_json(f"{BLOCK_MODELS}/down_bedding.json", {
-"textures": {"all": "betteranimal:block/down_bed", "particle": "betteranimal:block/down_bed"},
-"elements": list((box_elem(0, 0, 0, 16, 2.5, 16, "#all"),))
+    "textures": {"all": "betteranimal:block/down_bed", "particle": "betteranimal:block/down_bed"},
+    "elements": list((box_elem(0, 0, 0, 16, 2.5, 16, "#all"),))
 })
 write_json(f"{BLOCKSTATES}/down_bedding.json", {"variants": {"": {"model": "betteranimal:block/down_bedding"}}})
 make_block_item("down_bedding")
+
 lang_ru.update({
-"entity.betteranimal.farm_goose": "Сельскохозяйственный гусь",
-"item.betteranimal.corn_cob": "Початок кукурузы",
-"item.betteranimal.corn_kernels": "Зерно кукурузы",
-"item.betteranimal.heart_grain": "Любовное зерно",
-"item.betteranimal.goose_egg": "Гусиное яйцо",
-"item.betteranimal.goose_down": "Гусиный пух",
-"item.betteranimal.raw_goose": "Сырая гусятина",
-"item.betteranimal.cooked_goose": "Жареная гусятина",
-"item.betteranimal.goose_spawn_egg_newborn": "Яйцо призыва: Гусёнок (0-10 дн.)",
-"item.betteranimal.goose_spawn_egg_gosling": "Яйцо призыва: Гусёнок-подросток (10-30 дн.)",
-"item.betteranimal.goose_spawn_egg_juvenile": "Яйцо призыва: Молодой гусь (30-75 дн.)",
-"item.betteranimal.goose_spawn_egg_adult": "Яйцо призыва: Взрослый гусь (75-550 дн.)",
-"item.betteranimal.goose_spawn_egg_elder": "Яйцо призыва: Старый гусь (550+ дн.)",
-"block.betteranimal.corn_crop": "Кукуруза",
-"block.betteranimal.leader_barrel": "Гнездо вожака стаи",
-"block.betteranimal.goose_nest": "Гусиное гнездо",
-"block.betteranimal.wooden_trough": "Продолговатое корыто",
-"block.betteranimal.down_bedding": "Тёплая пуховая подстилка"
+    "entity.betteranimal.farm_goose": "Сельскохозяйственный гусь",
+    "item.betteranimal.corn_cob": "Початок кукурузы",
+    "item.betteranimal.corn_kernels": "Зерно кукурузы",
+    "item.betteranimal.heart_grain": "Любовное зерно",
+    "item.betteranimal.goose_egg": "Гусиное яйцо",
+    "item.betteranimal.goose_down": "Гусиный пух",
+    "item.betteranimal.raw_goose": "Сырая гусятина",
+    "item.betteranimal.cooked_goose": "Жареная гусятина",
+    "item.betteranimal.goose_spawn_egg_newborn": "Яйцо призыва: Гусёнок (0-10 дн.)",
+    "item.betteranimal.goose_spawn_egg_gosling": "Яйцо призыва: Гусёнок-подросток (10-30 дн.)",
+    "item.betteranimal.goose_spawn_egg_juvenile": "Яйцо призыва: Молодой гусь (30-75 дн.)",
+    "item.betteranimal.goose_spawn_egg_adult": "Яйцо призыва: Взрослый гусь (75-550 дн.)",
+    "item.betteranimal.goose_spawn_egg_elder": "Яйцо призыва: Старый гусь (550+ дн.)",
+    "block.betteranimal.corn_crop": "Кукуруза",
+    "block.betteranimal.leader_barrel": "Гнездо вожака стаи",
+    "block.betteranimal.goose_nest": "Гусиное гнездо",
+    "block.betteranimal.wooden_trough": "Продолговатое корыто",
+    "block.betteranimal.down_bedding": "Тёплая пуховая подстилка"
 })
 lang_en.update({
-"entity.betteranimal.farm_goose": "Farm Goose",
-"item.betteranimal.corn_cob": "Corn Cob",
-"item.betteranimal.corn_kernels": "Corn Kernels",
-"item.betteranimal.heart_grain": "Heart Grain",
-"item.betteranimal.goose_egg": "Goose Egg",
-"item.betteranimal.goose_down": "Goose Down",
-"item.betteranimal.raw_goose": "Raw Goose",
-"item.betteranimal.cooked_goose": "Cooked Goose",
-"item.betteranimal.goose_spawn_egg_newborn": "Spawn Goose (Newborn 0-10d)",
-"item.betteranimal.goose_spawn_egg_gosling": "Spawn Goose (Gosling 10-30d)",
-"item.betteranimal.goose_spawn_egg_juvenile": "Spawn Goose (Juvenile 30-75d)",
-"item.betteranimal.goose_spawn_egg_adult": "Spawn Goose (Adult 75-550d)",
-"item.betteranimal.goose_spawn_egg_elder": "Spawn Goose (Elder 550+d)",
-"block.betteranimal.corn_crop": "Corn Crop",
-"block.betteranimal.leader_barrel": "Flock Leader Barrel",
-"block.betteranimal.goose_nest": "Goose Nest",
-"block.betteranimal.wooden_trough": "Wooden Trough",
-"block.betteranimal.down_bedding": "Warm Down Bedding"
+    "entity.betteranimal.farm_goose": "Farm Goose",
+    "item.betteranimal.corn_cob": "Corn Cob",
+    "item.betteranimal.corn_kernels": "Corn Kernels",
+    "item.betteranimal.heart_grain": "Heart Grain",
+    "item.betteranimal.goose_egg": "Goose Egg",
+    "item.betteranimal.goose_down": "Goose Down",
+    "item.betteranimal.raw_goose": "Raw Goose",
+    "item.betteranimal.cooked_goose": "Cooked Goose",
+    "item.betteranimal.goose_spawn_egg_newborn": "Spawn Goose (Newborn 0-10d)",
+    "item.betteranimal.goose_spawn_egg_gosling": "Spawn Goose (Gosling 10-30d)",
+    "item.betteranimal.goose_spawn_egg_juvenile": "Spawn Goose (Juvenile 30-75d)",
+    "item.betteranimal.goose_spawn_egg_adult": "Spawn Goose (Adult 75-550d)",
+    "item.betteranimal.goose_spawn_egg_elder": "Spawn Goose (Elder 550+d)",
+    "block.betteranimal.corn_crop": "Corn Crop",
+    "block.betteranimal.leader_barrel": "Flock Leader Barrel",
+    "block.betteranimal.goose_nest": "Goose Nest",
+    "block.betteranimal.wooden_trough": "Wooden Trough",
+    "block.betteranimal.down_bedding": "Warm Down Bedding"
 })
 write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
+
 print("Done!")
+
 
 

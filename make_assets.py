@@ -1016,11 +1016,14 @@ def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col,
     for y in range(24, 34):
         for x in range(40):
             pixels[y][x] = (*rng.choice(belly_cols), 255)
-    pixels[2][4] = pixels[2][12] = (20, 20, 20, 255)
-    pixels[2][5] = pixels[2][13] = (235, 235, 235, 255)
+    pixels[5][1] = pixels[6][1] = (18, 18, 22, 255)
+    pixels[5][2] = (245, 245, 245, 255)
+    pixels[5][10] = pixels[6][10] = (18, 18, 22, 255)
+    pixels[5][9] = (245, 245, 245, 255)
     for y in range(8):
         for x in range(18, 32):
             pixels[y][x] = (*bill_col, 255)
+    pixels[2][22] = pixels[2][25] = (90, 35, 10, 255)
     if wing_stripe:
         for x in range(30, 52):
             pixels[24][x] = pixels[30][x] = (245, 245, 245, 255)
@@ -1032,7 +1035,6 @@ def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col,
             for x in range(48, 62):
                 pixels[y][x] = (*knob_col, 255)
     write_png(f"{ENTITY_TEX}/{name}.png", 64, 64, pixels)
-
 make_goose_tex("goose_newborn", ((158, 154, 70), (140, 136, 58)), ((196, 190, 98),), False, (74, 70, 48), (74, 70, 48))
 make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156)), ((248, 242, 204),), False, (226, 136, 78), (226, 136, 78))
 make_goose_tex("goose_gosling_gray", ((118, 98, 72), (98, 80, 56)), ((182, 168, 142),), True, (68, 64, 60), (68, 64, 60))

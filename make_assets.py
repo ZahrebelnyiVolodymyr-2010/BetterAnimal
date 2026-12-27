@@ -1069,7 +1069,7 @@ def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col,
     if knob_col:
         fill_rect(grid, 48, 0, 14, 14, (knob_col, (max(0, knob_col[0]-18), max(0, knob_col[1]-15), knob_col[2])), rng)
 
-    save_png(f"{ENTITY_TEX}/{name}.png", 64, 64, grid)
+ save_png(f"src/main/resources/assets/betteranimal/textures/entity/{name}.png", 64, 64, grid)
 
 make_goose_tex("goose_newborn", ((158, 154, 70), (140, 136, 58)), ((196, 190, 98), (182, 176, 86)), False, (74, 70, 48), (74, 70, 48))
 make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156)), ((248, 242, 204), (240, 232, 190)), False, (226, 136, 78), (226, 136, 78))
@@ -1123,7 +1123,7 @@ def write_goose_geo(filename, elder=False, gosling=False):
             ))
         },))
     }
-    write_json(f"{GEO_DIR}/{filename}", geo)
+     write_json(f"src/main/resources/assets/betteranimal/geo/{filename}", geo)
 
 write_goose_geo("farm_goose.geo.json", elder=False, gosling=False)
 write_goose_geo("farm_goose_elder.geo.json", elder=True, gosling=False)
@@ -1174,14 +1174,14 @@ goose_anims = {
 }}
 }
 }
-write_json(f"{ANIM_DIR}/farm_goose.animation.json", goose_anims)
+write_json("src/main/resources/assets/betteranimal/animations/farm_goose.animation.json", goose_anims)
 def draw_pixel_art(name, rows, palette):
     grid = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch in palette:
                 grid[y][x] = (*palette[ch], 255)
-    save_png(f"{ITEM_TEX}/{name}.png", 16, 16, grid)
+   save_png(f"src/main/resources/assets/betteranimal/textures/item/{name}.png", 16, 16, grid)
 
 draw_pixel_art("corn_cob", [
     "................",

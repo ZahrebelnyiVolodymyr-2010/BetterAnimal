@@ -1,6 +1,8 @@
 package com.lotoi.betteranimal.core;
 
-import com.lotoi.betteranimal.core.client.AnimalInspectScreen;
+import com.lotoi.betteranimal.core.client.ClientHooks;
+import com.lotoi.betteranimal.goose.FarmGooseEntity;
+import com.lotoi.betteranimal.goose.client.GooseClientHooks;
 import com.lotoi.betteranimal.rabbit.BetterRabbitEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -12,16 +14,21 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
 public class MagnifyingGlassItem extends Item {
-
     public MagnifyingGlassItem(Properties properties) {
         super(properties);
     }
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (player.isShiftKeyDown() && target instanceof BetterRabbitEntity rabbit) {
+        if (target instanceof BetterRabbitEntity rabbit) {
             if (player.level().isClientSide) {
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AnimalInspectScreen.open(rabbit));
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openInspectScreen(rabbit));
+            }
+            return InteractionResult.sidedSuccess(player.level().isClientSide);
+        }
+        if (target instanceof FarmGooseEntity goose) {
+            if (player.level().isClientSide) {
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GooseClientHooks.openGooseInspectScreen(goose));
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide);
         }

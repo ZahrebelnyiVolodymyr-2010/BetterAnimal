@@ -328,11 +328,11 @@ level.addFreshEntity(down);
 }
 }
 private void updateFlockAndBehavior(ServerLevel level, long worldTicks) {
-List flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
-List adults = flock.stream().filter(g -> g.getStage().getId() >= 4).toList();
+        var flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
+        var adults = flock.stream().filter(g -> g.getStage().getId() >= 4).toList();
 if (this.getStage().getId() >= 4 && this.getGooseGender() == GooseGender.MALE) {
 List males = adults.stream().filter(g -> g.getGooseGender() == GooseGender.MALE).toList();
-FarmGooseEntity oldestMale = males.stream().max(Comparator.comparingInt(FarmGooseEntity::getAgeDays)).orElse(this);
+            var males = adults.stream().filter(g -> g.getGooseGender() == GooseGender.MALE).toList();
 boolean shouldLead = (oldestMale == this);
 this.entityData.set(DATA_IS_LEADER, shouldLead);
 if (adults.size() > 15 && this.getAgeDays() < 95 && this.homeBarrelPos != null) {

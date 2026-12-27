@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    "HHH"
+  ],
+  "key": {
+    "D": {
+      "item": "betteranimal:goose_down"
+    },
+    "H": {
+      "item": "minecraft:hay_block"
+    }
+  },
+  "result": {
+    "item": "betteranimal:down_bedding",
+    "count": 2
+  }
+}

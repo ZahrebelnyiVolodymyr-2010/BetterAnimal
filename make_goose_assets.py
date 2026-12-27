@@ -121,7 +121,6 @@ def build_goose_geo(filename):
             {"origin": list((-3.4, 0, -2.5)), "size": list((2.4, 0.6, 3.2)), "uv": list((10, 48))}
         ))}
     ))
-
     geo_obj = {
         "format_version": "1.12.0",
         "minecraft:geometry": list(({

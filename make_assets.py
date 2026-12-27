@@ -1012,27 +1012,8 @@ lang_en.update({
 write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
-def make_goose_tex(name, body_cols, wing_stripe, bill_col, foot_col, knob_col=None):
+def save_png(path, w, h, grid):
     import zlib, struct
-    w, h = 64, 64
-    rng = random.Random(hash(name) & 0xFFFFFFFF)
-    grid = [[(*rng.choice(body_cols), 255) for _ in range(w)] for _ in range(h)]
-    for y in range(18, 34):
-        for x in range(28, 52):
-            if wing_stripe and (y in (23, 24, 29, 30)):
-                grid[y][x] = (244, 244, 244, 255)
-            else:
-                grid[y][x] = (*body_cols[1], 255)
-    for y in range(0, 14):
-        for x in range(32, 56):
-            grid[y][x] = (*bill_col, 255)
-    for y in range(44, 64):
-        for x in range(0, 28):
-            grid[y][x] = (*foot_col, 255)
-    if knob_col:
-        for y in range(0, 10):
-            for x in range(48, 64):
-                grid[y][x] = (*knob_col, 255)
     raw = bytearray()
     for row in grid:
         raw.append(0)
@@ -1041,17 +1022,64 @@ def make_goose_tex(name, body_cols, wing_stripe, bill_col, foot_col, knob_col=No
     def chunk(tag, data):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
     png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
-    with open(f"{ENTITY_TEX}/{name}.png", "wb") as f:
+    with open(path, "wb") as f:
         f.write(png)
-make_goose_tex("goose_newborn", ((158, 154, 70), (138, 134, 56), (174, 170, 84)), False, (74, 70, 48), (74, 70, 48))
-make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156), (246, 238, 192)), False, (226, 136, 78), (226, 136, 78))
-make_goose_tex("goose_gosling_gray", ((118, 98, 72), (98, 80, 56), (168, 154, 130)), True, (68, 64, 60), (68, 64, 60))
-make_goose_tex("goose_juvenile_white", ((234, 232, 224), (220, 218, 208), (244, 242, 236)), False, (228, 118, 42), (228, 118, 42))
-make_goose_tex("goose_juvenile_gray", ((146, 140, 130), (126, 120, 110), (166, 160, 150)), True, (224, 112, 38), (224, 112, 38))
-make_goose_tex("goose_adult_gray", ((136, 128, 116), (108, 100, 88), (162, 155, 144)), True, (232, 112, 28), (232, 112, 28))
-make_goose_tex("goose_adult_white", ((244, 244, 244), (230, 230, 232), (252, 252, 252)), False, (236, 116, 28), (236, 116, 28))
-make_goose_tex("goose_elder_gray", ((124, 116, 104), (96, 88, 76), (150, 144, 134)), True, (222, 102, 24), (222, 102, 24), (58, 46, 38))
-make_goose_tex("goose_elder_white", ((238, 236, 232), (222, 220, 216), (248, 248, 246)), False, (226, 106, 24), (226, 106, 24), (218, 112, 46))
+
+def fill_rect(grid, x0, y0, w, h, cols, rng):
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            if 0 <= y < len(grid) and 0 <= x < len(grid[0]):
+                grid[y][x] = (*rng.choice(cols), 255)
+
+def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col, knob_col=None):
+    rng = random.Random(hash(name) & 0xFFFFFFFF)
+    grid = [[(*rng.choice(body_cols), 255) for _ in range(64)] for _ in range(64)]
+
+    # Голова и шея (UV 0..20, 0..14)
+    fill_rect(grid, 0, 0, 20, 14, body_cols, rng)
+    # Глаза на голове
+    grid[2][4] = (20, 20, 20, 255)
+    grid[2][12] = (20, 20, 20, 255)
+    grid[2][5] = (230, 230, 230, 255)
+    grid[2][13] = (230, 230, 230, 255)
+
+    # Клюв (UV 18..32, 0..8)
+    fill_rect(grid, 18, 0, 14, 8, (bill_col, (max(0, bill_col[0]-25), max(0, bill_col[1]-20), bill_col[2])), rng)
+
+    # Корпус (UV 0..40, 14..34) - спина тёмная, грудка светлее
+    fill_rect(grid, 0, 14, 40, 10, body_cols, rng)
+    fill_rect(grid, 0, 24, 40, 10, belly_cols, rng)
+
+    # Крылья (UV 28..54, 20..36) с чёткими белыми полосками на перьях
+    fill_rect(grid, 28, 20, 26, 16, body_cols, rng)
+    if wing_stripe:
+        for sx in range(30, 52):
+            grid[24][sx] = (245, 245, 245, 255)
+            grid[25][sx] = (225, 225, 225, 255)
+            grid[30][sx] = (245, 245, 245, 255)
+            grid[31][sx] = (225, 225, 225, 255)
+
+    # Шея (UV 0..16, 34..48)
+    fill_rect(grid, 0, 34, 16, 14, body_cols, rng)
+
+    # Лапки (UV 4..26, 48..60)
+    fill_rect(grid, 4, 48, 22, 12, (foot_col, (max(0, foot_col[0]-20), max(0, foot_col[1]-15), foot_col[2])), rng)
+
+    # Шишка и подгрудок старого гуся (UV 48..62, 0..14)
+    if knob_col:
+        fill_rect(grid, 48, 0, 14, 14, (knob_col, (max(0, knob_col[0]-18), max(0, knob_col[1]-15), knob_col[2])), rng)
+
+    save_png(f"{ENTITY_TEX}/{name}.png", 64, 64, grid)
+
+make_goose_tex("goose_newborn", ((158, 154, 70), (140, 136, 58)), ((196, 190, 98), (182, 176, 86)), False, (74, 70, 48), (74, 70, 48))
+make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156)), ((248, 242, 204), (240, 232, 190)), False, (226, 136, 78), (226, 136, 78))
+make_goose_tex("goose_gosling_gray", ((118, 98, 72), (98, 80, 56)), ((182, 168, 142), (168, 154, 130)), True, (68, 64, 60), (68, 64, 60))
+make_goose_tex("goose_juvenile_white", ((234, 232, 224), (220, 218, 208)), ((246, 244, 238), (238, 236, 230)), False, (228, 118, 42), (228, 118, 42))
+make_goose_tex("goose_juvenile_gray", ((146, 140, 130), (126, 120, 110)), ((198, 192, 182), (184, 178, 168)), True, (224, 112, 38), (224, 112, 38))
+make_goose_tex("goose_adult_gray", ((128, 120, 108), (104, 96, 84)), ((206, 200, 190), (192, 186, 176)), True, (232, 112, 28), (232, 112, 28))
+make_goose_tex("goose_adult_white", ((244, 244, 244), (230, 230, 232)), ((252, 252, 252), (242, 242, 244)), False, (236, 116, 28), (236, 116, 28))
+make_goose_tex("goose_elder_gray", ((118, 110, 98), (94, 86, 74)), ((194, 188, 178), (180, 174, 164)), True, (222, 102, 24), (222, 102, 24), (58, 46, 38))
+make_goose_tex("goose_elder_white", ((238, 236, 232), (222, 220, 216)), ((248, 248, 246), (238, 236, 234)), False, (226, 106, 24), (226, 106, 24), (218, 112, 46))
 
 def write_goose_geo(filename, elder=False, gosling=False):
     neck_h = 6 if gosling else 11
@@ -1104,7 +1132,7 @@ write_goose_geo("farm_goose_gosling.geo.json", elder=False, gosling=True)
 goose_anims = {
     "format_version": "1.8.0",
     "animations": {
-        "animation.farm_goose.idle": {"loop": True, "bones": {"neck": {"rotation": list(("math.sin(query.anim_time*90)*3", 0, 0))}}},
+        "animation.farm_goose.idle": {"loop": True, "animation_length": 2.0, "bones": {"neck": {"rotation": {"0.0": list((0, 0, 0)), "1.0": list((4, 0, 0)), "2.0": list((0, 0, 0))}}}},
         "animation.farm_goose.walk": {"loop": True, "animation_length": 0.7, "bones": {
             "leg_l": {"rotation": {"0.0": list((-28, 0, 0)), "0.35": list((28, 0, 0)), "0.7": list((-28, 0, 0))}},
             "leg_r": {"rotation": {"0.0": list((28, 0, 0)), "0.35": list((-28, 0, 0)), "0.7": list((28, 0, 0))}},
@@ -1141,179 +1169,298 @@ goose_anims = {
             "leg_l": {"position": list((0, 3.5, 0))},
             "leg_r": {"position": list((0, 3.5, 0))}
         }},
-        "animation.farm_goose.eat_drink": {"loop": True, "animation_length": 0.6, "bones": {
-            "neck": {"rotation": {"0.0": list((55, 0, 0)), "0.3": list((72, 0, 0)), "0.6": list((55, 0, 0))}}
-        }}
-    }
+"animation.farm_goose.eat_drink": {"loop": True, "animation_length": 0.6, "bones": {
+"neck": {"rotation": {"0.0": list((55, 0, 0)), "0.3": list((72, 0, 0)), "0.6": list((55, 0, 0))}}
+}}
+}
 }
 write_json(f"{ANIM_DIR}/farm_goose.animation.json", goose_anims)
-def make_item_tex(name, main_col, accent_col):
-    import zlib, struct
-    w, h = 16, 16
-    grid = [[(0, 0, 0, 0) for _ in range(w)] for _ in range(h)]
-    for y in range(3, 13):
-        for x in range(4, 12):
-            grid[y][x] = (*main_col, 255)
-    for y in range(2, 6):
-        for x in range(6, 10):
-            grid[y][x] = (*accent_col, 255)
-    raw = bytearray()
-    for row in grid:
-        raw.append(0)
-        for r, g, b, a in row:
-            raw.extend((r, g, b, a))
-    def chunk(tag, data):
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
-    with open(f"{ITEM_TEX}/{name}.png", "wb") as f:
-        f.write(png)
-
-
-make_item_tex("corn_cob", (245, 208, 48), (92, 168, 48))
-make_item_tex("corn_kernels", (248, 214, 58), (218, 174, 28))
-make_item_tex("heart_grain", (236, 198, 72), (235, 45, 75))
-make_item_tex("goose_egg", (246, 244, 238), (224, 220, 210))
-make_item_tex("goose_down", (250, 250, 252), (230, 232, 238))
-make_item_tex("raw_goose", (215, 118, 112), (242, 224, 214))
-make_item_tex("cooked_goose", (162, 92, 46), (124, 66, 28))
-
+def draw_pixel_art(name, rows, palette):
+grid = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
+for y, row in enumerate(rows):
+for x, ch in enumerate(row):
+if ch in palette:
+grid[y][x] = (*palette[ch], 255)
+save_png(f"{ITEM_TEX}/{name}.png", 16, 16, grid)
+draw_pixel_art("corn_cob", [
+"................",
+".......YY.......",
+"......YOOY......",
+".....YOOOOY.....",
+".....YOYYOY.....",
+"....YOOYYOOY....",
+"....YOYYYYOY....",
+"...GYOOYYOOYG...",
+"...GGOYYYYOGG...",
+"..GGGOOOOOOGGG..",
+"..GGG.GGGG.GGG..",
+"...GG..GG..GG...",
+".......GG.......",
+"......GG........",
+"................",
+"................"
+    ], {"Y": (250, 218, 55), "O": (218, 168, 26), "G": (76, 158, 42)})
+draw_pixel_art("corn_kernels", [
+"................",
+"................",
+"................",
+".....YY..YY.....",
+"....YOOYYOOY....",
+"....YOO..OOY....",
+"...YY..YY..YY...",
+"..YOOYYOOYYOOY..",
+"..YOO.YOOY.OOY..",
+"...YY.YOOY.YY...",
+"....YY.YY.YY....",
+"....YOO..OOY....",
+".....YY..YY.....",
+"................",
+"................",
+"................"
+], {"Y": (252, 222, 68), "O": (212, 158, 22)})
+draw_pixel_art("heart_grain", [
+"................",
+".......YY.......",
+"......YOOY......",
+".....YY..YY.....",
+"....YOO..OOY....",
+"....YYRRRRYY....",
+"...YOORRRRROOY..",
+"...YYRRRRRRRYY..",
+"....YYRRRRRYY...",
+".....YYRRRYY....",
+"......YYRYY.....",
+".......YYY......",
+"......SS.SS.....",
+".....SS...SS....",
+"................",
+"................"
+], {"Y": (246, 206, 62), "O": (198, 152, 28), "R": (232, 36, 66), "S": (176, 134, 24)})
+draw_pixel_art("goose_egg", [
+"................",
+".......WW.......",
+"......WWWW......",
+".....WWWWWW.....",
+"....WWWWWWWW....",
+"....WWWWWWCC....",
+"...WWWWWWWWCC...",
+"...WWWWWWWWCC...",
+"...WWWWWWWCCC...",
+"...WWWWWWCCCC...",
+"....WWWWCCCC....",
+"....CCCCCCCC....",
+".....CCCCCC.....",
+"......CCCC......",
+"................",
+"................"
+], {"W": (248, 245, 236), "C": (222, 214, 198)})
+draw_pixel_art("goose_down", [
+"................",
+".......WW.......",
+".....WWWWWW.....",
+"....WWWWWWWW....",
+"...WWWWWWWWWW...",
+"..WWWWWWWWWWWW..",
+"..WWWWWWWWWWGG..",
+"...WWWWWWWWGG...",
+"...WWWWWWWGG....",
+"....WWWWWGG.....",
+".....WW.WW......",
+"........W.......",
+".......W........",
+"................",
+"................",
+"................"
+], {"W": (252, 252, 254), "G": (218, 222, 232)})
+draw_pixel_art("raw_goose", [
+"................",
+"...........BB...",
+"..........BBBB..",
+"........MM.BB...",
+"......MMMMMM....",
+".....MMMMMMMM...",
+"....MMMMMMMMMM..",
+"...MMMMMPPMMMMM.",
+"...MMMMMPPMMMMM.",
+"....MMMMMMMMMM..",
+".....MMMMMMMM...",
+"......MMMMMM....",
+"................",
+"................",
+"................",
+"................"
+], {"M": (212, 108, 102), "P": (244, 212, 204), "B": (242, 238, 226)})
+draw_pixel_art("cooked_goose", [
+"................",
+"...........BB...",
+"..........BBBB..",
+"........CC.BB...",
+"......CCCCCC....",
+".....CCCCCCCC...",
+"....CCCCCCCCCC..",
+"...CCCCCDDCCCCC.",
+"...CCCCCDDCCCCC.",
+"....CCCCCCCCCC..",
+".....CCCCCCCC...",
+"......CCCCCC....",
+"................",
+"................",
+"................",
+"................"
+], {"C": (168, 92, 38), "D": (122, 62, 22), "B": (242, 238, 226)})
 for item_id in ("corn_cob", "corn_kernels", "heart_grain", "goose_egg", "goose_down", "raw_goose", "cooked_goose"):
-      write_json(f"{ITEM_MODELS}/{item_id}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"betteranimal:item/{item_id}"}})
-
+write_json(f"{ITEM_MODELS}/{item_id}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"betteranimal:item/{item_id}"}})
 for egg_id in ("goose_spawn_egg_newborn", "goose_spawn_egg_gosling", "goose_spawn_egg_juvenile", "goose_spawn_egg_adult", "goose_spawn_egg_elder"):
-    write_json(f"{ITEM_MODELS}/{egg_id}.json", {"parent": "minecraft:item/template_spawn_egg"})
-
+write_json(f"{ITEM_MODELS}/{egg_id}.json", {"parent": "minecraft:item/template_spawn_egg"})
 bs_corn = {"variants": {}}
 for stage in range(8):
-    cname = f"corn_crop_stage{stage}"
-    make_mc_block_tex(cname, ((86, 158, 44), (68, 134, 34), (242, 204, 48) if stage >= 6 else (108, 178, 58)), seed=500 + stage)
-    write_json(f"{BLOCK_MODELS}/{cname}.json", {"parent": "minecraft:block/crop", "textures": {"crop": f"betteranimal:block/{cname}"}})
-    bs_corn["variants"][f"age={stage}"] = {"model": f"betteranimal:block/{cname}"}
+cname = f"corn_crop_stage{stage}"
+make_mc_block_tex(cname, ((86, 158, 44), (68, 134, 34), (242, 204, 48) if stage >= 6 else (108, 178, 58)), seed=500 + stage)
+write_json(f"{BLOCK_MODELS}/{cname}.json", {"parent": "minecraft:block/crop", "textures": {"crop": f"betteranimal:block/{cname}"}})
+bs_corn["variants"][f"age={stage}"] = {"model": f"betteranimal:block/{cname}"}
 write_json(f"{BLOCKSTATES}/corn_crop.json", bs_corn)
-
+make_mc_block_tex("barrel_hoop", ((62, 66, 72), (48, 52, 58), (82, 86, 94)), seed=560)
 write_json(f"{BLOCK_MODELS}/leader_barrel.json", {
-    "textures": {"wood": "betteranimal:block/wood_dark", "hay": "betteranimal:block/hay_0", "particle": "betteranimal:block/wood_dark"},
-    "elements": list((
-        box_elem(1, 0, 1, 15, 1, 15, "#wood"),
-        box_elem(1, 1, 1, 15, 16, 2.5, "#wood"),
-        box_elem(1, 1, 13.5, 15, 16, 15, "#wood"),
-        box_elem(1, 1, 2.5, 2.5, 16, 13.5, "#wood"),
-        box_elem(13.5, 1, 2.5, 15, 16, 13.5, "#wood"),
-        box_elem(2.5, 1, 2.5, 13.5, 4, 13.5, "#hay")
-    ))
+"textures": {
+"wood": "betteranimal:block/wood_dark",
+"hoop": "betteranimal:block/barrel_hoop",
+"hay": "betteranimal:block/hay_0",
+"particle": "betteranimal:block/wood_dark"
+},
+"elements": list((
+# Пол, потолок и боковые стенки бочки
+box_elem(1, 0, 0, 15, 2, 16, "#wood"),
+box_elem(1, 14, 0, 15, 16, 16, "#wood"),
+box_elem(0, 2, 0, 2, 14, 16, "#wood"),
+box_elem(14, 2, 0, 16, 14, 16, "#wood"),
+# Задняя глухая стенка
+box_elem(2, 2, 14, 14, 14, 16, "#wood"),
+# Передняя стенка с дыркой-входом по центру (отверстие X=4..12, Y=3..12)
+box_elem(2, 2, 0, 14, 3.5, 1.5, "#wood"),
+box_elem(2, 11.5, 0, 14, 14, 1.5, "#wood"),
+box_elem(2, 3.5, 0, 4.5, 11.5, 1.5, "#wood"),
+box_elem(11.5, 3.5, 0, 14, 11.5, 1.5, "#wood"),
+# Железные обручи вокруг бочки
+box_elem(0.5, 0.5, 2.5, 15.5, 15.5, 4.0, "#hoop"),
+box_elem(0.5, 0.5, 11.5, 15.5, 15.5, 13.0, "#hoop"),
+# Соломенная подстилка внутри бочки
+box_elem(2, 2, 1.5, 14, 4.2, 14, "#hay")
+))
 })
 write_json(f"{BLOCKSTATES}/leader_barrel.json", {
-    "variants": {
-        "facing=north": {"model": "betteranimal:block/leader_barrel"},
-        "facing=east": {"model": "betteranimal:block/leader_barrel", "y": 90},
-        "facing=south": {"model": "betteranimal:block/leader_barrel", "y": 180},
-        "facing=west": {"model": "betteranimal:block/leader_barrel", "y": 270}
-    }
+"variants": {
+"facing=north": {"model": "betteranimal:block/leader_barrel"},
+"facing=east": {"model": "betteranimal:block/leader_barrel", "y": 90},
+"facing=south": {"model": "betteranimal:block/leader_barrel", "y": 180},
+"facing=west": {"model": "betteranimal:block/leader_barrel", "y": 270}
+}
 })
 make_block_item("leader_barrel")
-
 bs_gnest = {"variants": {}}
 egg_pos = ((5, 2, 5, 7, 4.5, 7), (9, 2, 5, 11, 4.5, 7), (5, 2, 9, 7, 4.5, 11), (9, 2, 9, 11, 4.5, 11))
 for ec in range(5):
-    mname = f"goose_nest_{ec}"
-    elems = list((
-        box_elem(0, 0, 0, 16, 2, 16, "#hay"),
-        box_elem(0, 2, 0, 16, 5, 2, "#hay"),
-        box_elem(0, 2, 14, 16, 5, 16, "#hay"),
-        box_elem(0, 2, 2, 2, 5, 14, "#hay"),
-        box_elem(14, 2, 2, 16, 5, 14, "#hay")
-    ))
-    for i in range(ec):
-        c = egg_pos[i]
-        elems.append(box_elem(c[0], c[1], c[2], c[3], c[4], c[5], "#egg"))
-    write_json(f"{BLOCK_MODELS}/{mname}.json", {
-        "textures": {"hay": "betteranimal:block/hay_0", "egg": "betteranimal:block/cal_board", "particle": "betteranimal:block/hay_0"},
-        "elements": elems
-    })
-    bs_gnest["variants"][f"eggs={ec}"] = {"model": f"betteranimal:block/{mname}"}
+mname = f"goose_nest_{ec}"
+elems = list((
+box_elem(0, 0, 0, 16, 2, 16, "#hay"),
+box_elem(0, 2, 0, 16, 5, 2, "#hay"),
+box_elem(0, 2, 14, 16, 5, 16, "#hay"),
+box_elem(0, 2, 2, 2, 5, 14, "#hay"),
+box_elem(14, 2, 2, 16, 5, 14, "#hay")
+))
+for i in range(ec):
+c = egg_pos[i]
+elems.append(box_elem(c[0], c[1], c[2], c[3], c[4], c[5], "#egg"))
+write_json(f"{BLOCK_MODELS}/{mname}.json", {
+"textures": {"hay": "betteranimal:block/hay_0", "egg": "betteranimal:block/cal_board", "particle": "betteranimal:block/hay_0"},
+"elements": elems
+})
+bs_gnest["variants"][f"eggs={ec}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/goose_nest.json", bs_gnest)
 make_block_item("goose_nest", "goose_nest_2")
-
 bs_trough = {"variants": {}}
 for cont in range(3):
-    for lvl in range(9):
-        mname = f"wooden_trough_{cont}_{lvl}"
-        elems = list((
-            box_elem(-6, 0, 2, 22, 1.5, 14, "#wood"),
-            box_elem(-6, 1.5, 2, 22, 6, 3.5, "#wood"),
-            box_elem(-6, 1.5, 12.5, 22, 6, 14, "#wood"),
-            box_elem(-6, 1.5, 3.5, -4.5, 6, 12.5, "#wood"),
-            box_elem(20.5, 1.5, 3.5, 22, 6, 12.5, "#wood")
-        ))
-        if cont > 0 and lvl > 0:
-            fh = 1.5 + (lvl / 8.0) * 3.8
-            ftex = "#feed" if cont == 1 else "#water"
-            elems.append(box_elem(-4.5, 1.5, 3.5, 20.5, fh, 12.5, ftex))
-        write_json(f"{BLOCK_MODELS}/{mname}.json", {
-            "textures": {"wood": "betteranimal:block/wood_light", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"},
-            "elements": elems
-        })
-        for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-            entry = {"model": f"betteranimal:block/{mname}"}
-            if y_rot > 0:
-                entry["y"] = y_rot
-            bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
+for lvl in range(9):
+mname = f"wooden_trough_{cont}_{lvl}"
+elems = list((
+# Ножки корыта
+box_elem(1, 0, 3, 3, 1.5, 13, "#dark"),
+box_elem(13, 0, 3, 15, 1.5, 13, "#dark"),
+# Дно и 4 стенки корыта
+box_elem(0, 1.5, 2, 16, 2.8, 14, "#wood"),
+box_elem(0, 2.8, 2, 16, 7.0, 3.5, "#wood"),
+box_elem(0, 2.8, 12.5, 16, 7.0, 14, "#wood"),
+box_elem(0, 2.8, 3.5, 1.5, 7.0, 12.5, "#wood"),
+box_elem(14.5, 2.8, 3.5, 16, 7.0, 12.5, "#wood")
+))
+if cont > 0 and lvl > 0:
+fh = 2.8 + (lvl / 8.0) * 3.6
+ftex = "#feed" if cont == 1 else "#water"
+elems.append(box_elem(1.5, 2.8, 3.5, 14.5, fh, 12.5, ftex))
+write_json(f"{BLOCK_MODELS}/{mname}.json", {
+"textures": {
+"wood": "betteranimal:block/wood_light",
+"dark": "betteranimal:block/wood_dark",
+"feed": "betteranimal:block/feed_fill",
+"water": "betteranimal:block/water_fill",
+"particle": "betteranimal:block/wood_light"
+},
+"elements": elems
+})
+for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+entry = {"model": f"betteranimal:block/{mname}"}
+if y_rot > 0:
+entry["y"] = y_rot
+bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
 write_json(f"{BLOCKSTATES}/wooden_trough.json", bs_trough)
 make_block_item("wooden_trough", "wooden_trough_1_4")
-
 make_mc_block_tex("down_bed", ((248, 246, 242), (235, 232, 226), (255, 255, 255)), seed=550)
 write_json(f"{BLOCK_MODELS}/down_bedding.json", {
-    "textures": {"all": "betteranimal:block/down_bed", "particle": "betteranimal:block/down_bed"},
-    "elements": list((box_elem(0, 0, 0, 16, 2.5, 16, "#all"),))
+"textures": {"all": "betteranimal:block/down_bed", "particle": "betteranimal:block/down_bed"},
+"elements": list((box_elem(0, 0, 0, 16, 2.5, 16, "#all"),))
 })
 write_json(f"{BLOCKSTATES}/down_bedding.json", {"variants": {"": {"model": "betteranimal:block/down_bedding"}}})
 make_block_item("down_bedding")
-
 lang_ru.update({
-    "entity.betteranimal.farm_goose": "Сельскохозяйственный гусь",
-    "item.betteranimal.corn_cob": "Початок кукурузы",
-    "item.betteranimal.corn_kernels": "Зерно кукурузы",
-    "item.betteranimal.heart_grain": "Любовное зерно",
-    "item.betteranimal.goose_egg": "Гусиное яйцо",
-    "item.betteranimal.goose_down": "Гусиный пух",
-    "item.betteranimal.raw_goose": "Сырая гусятина",
-    "item.betteranimal.cooked_goose": "Жареная гусятина",
-    "item.betteranimal.goose_spawn_egg_newborn": "Яйцо призыва: Гусёнок (0-10 дн.)",
-    "item.betteranimal.goose_spawn_egg_gosling": "Яйцо призыва: Гусёнок-подросток (10-30 дн.)",
-    "item.betteranimal.goose_spawn_egg_juvenile": "Яйцо призыва: Молодой гусь (30-75 дн.)",
-    "item.betteranimal.goose_spawn_egg_adult": "Яйцо призыва: Взрослый гусь (75-550 дн.)",
-    "item.betteranimal.goose_spawn_egg_elder": "Яйцо призыва: Старый гусь (550+ дн.)",
-    "block.betteranimal.corn_crop": "Кукуруза",
-    "block.betteranimal.leader_barrel": "Гнездо вожака стаи",
-    "block.betteranimal.goose_nest": "Гусиное гнездо",
-    "block.betteranimal.wooden_trough": "Продолговатое корыто",
-    "block.betteranimal.down_bedding": "Тёплая пуховая подстилка"
+"entity.betteranimal.farm_goose": "Сельскохозяйственный гусь",
+"item.betteranimal.corn_cob": "Початок кукурузы",
+"item.betteranimal.corn_kernels": "Зерно кукурузы",
+"item.betteranimal.heart_grain": "Любовное зерно",
+"item.betteranimal.goose_egg": "Гусиное яйцо",
+"item.betteranimal.goose_down": "Гусиный пух",
+"item.betteranimal.raw_goose": "Сырая гусятина",
+"item.betteranimal.cooked_goose": "Жареная гусятина",
+"item.betteranimal.goose_spawn_egg_newborn": "Яйцо призыва: Гусёнок (0-10 дн.)",
+"item.betteranimal.goose_spawn_egg_gosling": "Яйцо призыва: Гусёнок-подросток (10-30 дн.)",
+"item.betteranimal.goose_spawn_egg_juvenile": "Яйцо призыва: Молодой гусь (30-75 дн.)",
+"item.betteranimal.goose_spawn_egg_adult": "Яйцо призыва: Взрослый гусь (75-550 дн.)",
+"item.betteranimal.goose_spawn_egg_elder": "Яйцо призыва: Старый гусь (550+ дн.)",
+"block.betteranimal.corn_crop": "Кукуруза",
+"block.betteranimal.leader_barrel": "Гнездо вожака стаи",
+"block.betteranimal.goose_nest": "Гусиное гнездо",
+"block.betteranimal.wooden_trough": "Продолговатое корыто",
+"block.betteranimal.down_bedding": "Тёплая пуховая подстилка"
 })
 lang_en.update({
-    "entity.betteranimal.farm_goose": "Farm Goose",
-    "item.betteranimal.corn_cob": "Corn Cob",
-    "item.betteranimal.corn_kernels": "Corn Kernels",
-    "item.betteranimal.heart_grain": "Heart Grain",
-    "item.betteranimal.goose_egg": "Goose Egg",
-    "item.betteranimal.goose_down": "Goose Down",
-    "item.betteranimal.raw_goose": "Raw Goose",
-    "item.betteranimal.cooked_goose": "Cooked Goose",
-    "item.betteranimal.goose_spawn_egg_newborn": "Spawn Goose (Newborn 0-10d)",
-    "item.betteranimal.goose_spawn_egg_gosling": "Spawn Goose (Gosling 10-30d)",
-    "item.betteranimal.goose_spawn_egg_juvenile": "Spawn Goose (Juvenile 30-75d)",
-    "item.betteranimal.goose_spawn_egg_adult": "Spawn Goose (Adult 75-550d)",
-    "item.betteranimal.goose_spawn_egg_elder": "Spawn Goose (Elder 550+d)",
-    "block.betteranimal.corn_crop": "Corn Crop",
-    "block.betteranimal.leader_barrel": "Flock Leader Barrel",
-    "block.betteranimal.goose_nest": "Goose Nest",
-    "block.betteranimal.wooden_trough": "Wooden Trough",
-    "block.betteranimal.down_bedding": "Warm Down Bedding"
+"entity.betteranimal.farm_goose": "Farm Goose",
+"item.betteranimal.corn_cob": "Corn Cob",
+"item.betteranimal.corn_kernels": "Corn Kernels",
+"item.betteranimal.heart_grain": "Heart Grain",
+"item.betteranimal.goose_egg": "Goose Egg",
+"item.betteranimal.goose_down": "Goose Down",
+"item.betteranimal.raw_goose": "Raw Goose",
+"item.betteranimal.cooked_goose": "Cooked Goose",
+"item.betteranimal.goose_spawn_egg_newborn": "Spawn Goose (Newborn 0-10d)",
+"item.betteranimal.goose_spawn_egg_gosling": "Spawn Goose (Gosling 10-30d)",
+"item.betteranimal.goose_spawn_egg_juvenile": "Spawn Goose (Juvenile 30-75d)",
+"item.betteranimal.goose_spawn_egg_adult": "Spawn Goose (Adult 75-550d)",
+"item.betteranimal.goose_spawn_egg_elder": "Spawn Goose (Elder 550+d)",
+"block.betteranimal.corn_crop": "Corn Crop",
+"block.betteranimal.leader_barrel": "Flock Leader Barrel",
+"block.betteranimal.goose_nest": "Goose Nest",
+"block.betteranimal.wooden_trough": "Wooden Trough",
+"block.betteranimal.down_bedding": "Warm Down Bedding"
 })
 write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
 write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
 write_json(f"{LANG_DIR}/en_us.json", lang_en)
-
 print("Done!")
-
-
-

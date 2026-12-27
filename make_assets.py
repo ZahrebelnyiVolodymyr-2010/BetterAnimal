@@ -1165,7 +1165,7 @@ def draw_pixel_art(name, rows, palette):
         for x, ch in enumerate(row):
             if ch in palette:
                 grid[y][x] = (*palette[ch], 255)
-   save_png(f"src/main/resources/assets/betteranimal/textures/item/{name}.png", 16, 16, grid)
+    save_png(f"src/main/resources/assets/betteranimal/textures/item/{name}.png", 16, 16, grid)
 
 draw_pixel_art("corn_cob", [
     "................",

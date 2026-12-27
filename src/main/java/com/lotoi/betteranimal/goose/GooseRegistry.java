@@ -94,7 +94,7 @@ public class GooseRegistry {
             event.accept(GOOSE_SPAWN_EGG_ADULT);
             event.accept(GOOSE_SPAWN_EGG_ELDER);
         }
-        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS || event.getTabKey() == CreativeModeTabs.MATERIALS) {
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS || event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(GOOSE_EGG);
             event.accept(GOOSE_DOWN);
             event.accept(RAW_GOOSE);
@@ -102,4 +102,3 @@ public class GooseRegistry {
         }
     }
 }
-

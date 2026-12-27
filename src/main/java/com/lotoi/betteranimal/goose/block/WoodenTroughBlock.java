@@ -24,12 +24,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WoodenTroughBlock extends HorizontalDirectionalBlock {
-    // CONTENT: 0 = пусто, 1 = корм, 2 = вода; LEVEL: 0..8
     public static final IntegerProperty CONTENT = IntegerProperty.create("content", 0, 2);
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 8);
 
-    private static final VoxelShape SHAPE_NS = Block.box(-6, 0, 2, 22, 6, 14);
-    private static final VoxelShape SHAPE_EW = Block.box(2, 0, -6, 14, 6, 22);
+    private static final VoxelShape SHAPE_NS = Block.box(0, 0, 2, 16, 7, 14);
+    private static final VoxelShape SHAPE_EW = Block.box(2, 0, 0, 14, 7, 16);
 
     public WoodenTroughBlock(Properties properties) {
         super(properties);

@@ -220,7 +220,7 @@ wj(f"{BASE}/blockstates/outdoor_thermometer.json", {"variants": {f"facing={f}": 
 # Кукуруза (8 стадий)
 for st in range(8):
     cn = f"corn_crop_stage{st}"
-    spng(f"{BASE}/textures/block/{cn}.png", 16, 16, [[(*(242, 204, 48) if (st >= 6 and 6 <= x <= 9 and 4 <= y <= 10) else (76, 158, 42), 255) for x in range(16)] for y in range(16)])
+       spng(f"{BASE}/textures/block/{cn}.png", 16, 16, [[((242, 204, 48, 255) if (st >= 6 and 6 <= x <= 9 and 4 <= y <= 10) else (76, 158, 42, 255)) for x in range(16)] for y in range(16)])
     wj(f"{BASE}/models/block/{cn}.json", {"parent": "minecraft:block/crop", "textures": {"crop": f"betteranimal:block/{cn}"}})
 wj(f"{BASE}/blockstates/corn_crop.json", {"variants": {f"age={s}": {"model": f"betteranimal:block/corn_crop_stage{s}"} for s in range(8)}})
 

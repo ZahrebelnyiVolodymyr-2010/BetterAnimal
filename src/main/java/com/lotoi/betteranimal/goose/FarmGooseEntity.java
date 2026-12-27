@@ -184,7 +184,7 @@ public class FarmGooseEntity extends Animal implements GeoEntity {
 public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
 @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
 SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-this.setGooseColor(GooseColor.getRandom(this.random));
+this.setGooseColor(this.random.nextBoolean() ? GooseColor.WHITE : GooseColor.GRAY);
 this.setGooseGender(GooseGender.getRandom(this.random));
 this.setMaxLifespanDays(730 + this.random.nextInt(71));
 if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) {
@@ -196,6 +196,8 @@ this.learnedSwim = true;
 return data;
 }
 public void configureFromSpawnEgg(int stageId) {
+this.setGooseColor(this.random.nextBoolean() ? GooseColor.WHITE : GooseColor.GRAY);
+this.setGooseGender(GooseGender.getRandom(this.random));
 int days = switch (stageId) {
 case 1 -> 0;
 case 2 -> 12;
@@ -260,10 +262,13 @@ this.wasInWater = inWater;
 if (this.rageTicks > 0) {
 this.rageTicks--;
 this.triggerAction(3, 10);
+if (this.rageTicks % 35 == 0) {
+this.playSound(GooseRegistry.GOOSE_HISS.get(), 1.0F, 1.0F);
+}
 if (this.rageTicks == 0) {
 this.setTarget(null);
 this.triggerAction(4, 35);
-this.playSound(SoundEvents.PARROT_IMITATE_PHANTOM, 1.0F, 0.65F);
+this.playSound(GooseRegistry.GOOSE_HONK.get(), 1.2F, 0.9F);
 }
 } else if (this.getStage().getId() >= 4 && this.tickCount % 40 == 0) {
 float delta = (this.random.nextFloat() - 0.46f) * (this.getGooseGender() == GooseGender.MALE ? 4.5f : 2.2f);
@@ -272,7 +277,7 @@ this.hiddenAggression = Math.max(0.0f, Math.min(100.0f, this.hiddenAggression + 
 if (Float.compare(this.hiddenAggression, 88.0f) == 1 && this.random.nextInt(12) == 0) {
 this.hiddenAggression = 25.0f;
 this.rageTicks = 200 + this.random.nextInt(100);
-this.playSound(SoundEvents.RAVAGER_ROAR, 0.55F, 1.65F);
+this.playSound(GooseRegistry.GOOSE_HISS.get(), 1.1F, 0.95F);
 }
 }
 if (this.onGround() && Double.compare(this.getDeltaMovement().horizontalDistanceSqr(), 0.003D) == 1 && this.random.nextInt(35) == 0) {
@@ -328,8 +333,8 @@ level.addFreshEntity(down);
 }
 private void updateFlockAndBehavior(ServerLevel level, long worldTicks) {
 var flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
-        var adults = new ArrayList<FarmGooseEntity>();
-        var males = new ArrayList<FarmGooseEntity>();
+var adults = new ArrayList();
+var males = new ArrayList();
 int femalesCount = 0;
 for (FarmGooseEntity g : flock) {
 if (g.getStage().getId() >= 4) {
@@ -374,10 +379,10 @@ int hour = ClimateManager.getHour(worldTicks);
 if (this.isLeader() && hour >= 6 && hour <= 9 && level.canSeeSky(this.blockPosition()) && this.alarmCooldown == 0) {
 this.alarmCooldown = 6000;
 this.triggerAction(4, 40);
-this.playSound(SoundEvents.PARROT_IMITATE_PHANTOM, 1.0F, 0.85F);
+this.playSound(GooseRegistry.GOOSE_HONK.get(), 1.3F, 0.88F);
 for (FarmGooseEntity member : flock) {
 if (member != this) {
-member.playSound(SoundEvents.PARROT_AMBIENT, 0.8F, 0.9F);
+member.playSound(GooseRegistry.GOOSE_HONK.get(), 1.0F, 1.02F);
 }
 }
 }
@@ -386,7 +391,7 @@ var monsters = level.getEntitiesOfClass(Monster.class, this.getBoundingBox().inf
 if (!monsters.isEmpty()) {
 this.alarmCooldown = 160;
 this.triggerAction(3, 30);
-this.playSound(SoundEvents.RAVAGER_ROAR, 0.65F, 1.7F);
+this.playSound(GooseRegistry.GOOSE_HONK.get(), 1.3F, 1.15F);
 for (BetterRabbitEntity rabbit : level.getEntitiesOfClass(BetterRabbitEntity.class, this.getBoundingBox().inflate(8.0D))) {
 rabbit.addStress(12.0f);
 }
@@ -472,7 +477,7 @@ if (Float.compare(temp, 4.0f) == -1) return false;
 if (Float.compare(temp, 12.0f) == -1) return this.random.nextInt(4) == 0;
 return true;
 }
-    @Override
+     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean res = super.hurt(source, amount);
         if (res && !this.level().isClientSide) {
@@ -633,15 +638,27 @@ return true;
 
     @Nullable
     @Override
-    protected SoundEvent getAmbientSound() { return SoundEvents.PARROT_AMBIENT; }
+    protected SoundEvent getAmbientSound() {
+        return this.isBaby() ? GooseRegistry.GOOSE_GOSLING.get() : GooseRegistry.GOOSE_HONK.get();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        if (this.isBaby()) return 0.95F + this.random.nextFloat() * 0.15F;
+        return this.getGooseGender() == GooseGender.MALE ? 0.88F + this.random.nextFloat() * 0.08F : 1.05F + this.random.nextFloat() * 0.08F;
+    }
 
     @Nullable
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.PARROT_HURT; }
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return this.isBaby() ? GooseRegistry.GOOSE_GOSLING.get() : GooseRegistry.GOOSE_HISS.get();
+    }
 
     @Nullable
     @Override
-    protected SoundEvent getDeathSound() { return SoundEvents.PARROT_DEATH; }
+    protected SoundEvent getDeathSound() {
+        return GooseRegistry.GOOSE_HONK.get();
+    }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
@@ -662,18 +679,15 @@ return true;
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() { return this.cache; }
-
-    static class GooseMeleeAttackGoal extends MeleeAttackGoal {
-        private final FarmGooseEntity goose;
-
-        public GooseMeleeAttackGoal(FarmGooseEntity goose, double speed) {
-            super(goose, speed, true);
-            this.goose = goose;
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.goose.getStage().getId() < 4) return false;
+static class GooseMeleeAttackGoal extends MeleeAttackGoal {
+private final FarmGooseEntity goose;
+public GooseMeleeAttackGoal(FarmGooseEntity goose, double speed) {
+super(goose, speed, true);
+this.goose = goose;
+}
+@Override
+public boolean canUse() {
+if (this.goose.getStage().getId() < 4) return false;
 if (this.goose.rageTicks > 0 && this.goose.getTarget() == null) {
 Player near = this.goose.level().getNearestPlayer(this.goose, 7.0D);
 if (near != null && !this.goose.isImprintedTo(near)) {
@@ -844,7 +858,8 @@ this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 @Override
 public boolean canUse() {
 if (this.baby.getStage().getId() > 2 || this.baby.motherUUID == null) return false;
-if (this.baby.level() instanceof ServerLevel sl && sl.getEntity(this.baby.motherUUID) instanceof FarmGooseEntity m && m.isAlive()) {
+if (this.baby.level() instanceof ServerLevel sl && sl.getEntity(this.baby.motherUUID)
+instanceof FarmGooseEntity m && m.isAlive()) {
 if (this.baby.distanceToSqr(m) > 4.0D) {
 this.mom = m;
 return true;

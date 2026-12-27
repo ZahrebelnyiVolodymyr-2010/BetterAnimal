@@ -43,7 +43,7 @@ public class GooseInspectScreen extends Screen {
 
         Button saveBtn = Button.builder(Component.literal("OK"), btn -> {
             if (isMyGoose) {
-                AnimalNetwork.INSTANCE.sendToServer(new AnimalNetwork.SetAnimalNamePacket(this.goose.getId(), this.nameField.getValue()));
+                AnimalNetwork.INSTANCE.sendToServer(new AnimalNetwork.RenameAnimalPacket(this.goose.getId(), this.nameField.getValue()));
             }
         }).bounds(left + 212, top + 13, 38, 18).build();
         saveBtn.active = isMyGoose;

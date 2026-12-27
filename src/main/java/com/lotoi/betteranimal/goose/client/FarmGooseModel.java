@@ -2,23 +2,16 @@ package com.lotoi.betteranimal.goose.client;
 
 import com.lotoi.betteranimal.BetterAnimalMod;
 import com.lotoi.betteranimal.goose.FarmGooseEntity;
-import com.lotoi.betteranimal.goose.GooseDataTypes.GooseColor;
 import com.lotoi.betteranimal.goose.GooseDataTypes.GooseStage;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
-public class FarmGooseModel extends GeoModel<FarmGooseEntity> {
+public class FarmGooseModel extends DefaultedEntityGeoModel<FarmGooseEntity> {
 
-    @Override
-    public ResourceLocation getModelResource(FarmGooseEntity animatable) {
-        GooseStage stage = animatable.getStage();
-        if (stage == GooseStage.NEWBORN || stage == GooseStage.GOSLING) {
-            return new ResourceLocation(BetterAnimalMod.MODID, "geo/farm_goose_gosling.geo.json");
-        }
-        if (stage == GooseStage.ELDER) {
-            return new ResourceLocation(BetterAnimalMod.MODID, "geo/farm_goose_elder.geo.json");
-        }
-        return new ResourceLocation(BetterAnimalMod.MODID, "geo/farm_goose.geo.json");
+    public FarmGooseModel() {
+        super(new ResourceLocation(BetterAnimalMod.MODID, "farm_goose"));
     }
 
     @Override
@@ -41,7 +34,12 @@ public class FarmGooseModel extends GeoModel<FarmGooseEntity> {
     }
 
     @Override
-    public ResourceLocation getAnimationResource(FarmGooseEntity animatable) {
-        return new ResourceLocation(BetterAnimalMod.MODID, "animations/farm_goose.animation.json");
+    public void setCustomAnimations(FarmGooseEntity animatable, long instanceId, AnimationState<FarmGooseEntity> animationState) {
+        super.setCustomAnimations(animatable, instanceId, animationState);
+        boolean isElder = animatable.getStage() == GooseStage.ELDER;
+        CoreGeoBone elderParts = this.getAnimationProcessor().getBone("elder_parts");
+        if (elderParts != null) {
+            elderParts.setHidden(!isElder);
+        }
     }
 }

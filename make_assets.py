@@ -1068,8 +1068,10 @@ def make_goose_tex(name, body_cols, belly_cols, wing_stripe, bill_col, foot_col,
     # Шишка и подгрудок старого гуся (UV 48..62, 0..14)
     if knob_col:
         fill_rect(grid, 48, 0, 14, 14, (knob_col, (max(0, knob_col[0]-18), max(0, knob_col[1]-15), knob_col[2])), rng)
+            save_png(f"src/main/resources/assets/betteranimal/textures/entity/{name}.png", 64, 64, grid)
 
-     save_png(f"src/main/resources/assets/betteranimal/textures/entity/{name}.png", 64, 64, grid)
+
+   
 
 make_goose_tex("goose_newborn", ((158, 154, 70), (140, 136, 58)), ((196, 190, 98), (182, 176, 86)), False, (74, 70, 48), (74, 70, 48))
 make_goose_tex("goose_gosling_white", ((238, 228, 176), (224, 212, 156)), ((248, 242, 204), (240, 232, 190)), False, (226, 136, 78), (226, 136, 78))

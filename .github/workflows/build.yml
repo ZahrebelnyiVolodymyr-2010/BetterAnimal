@@ -18,9 +18,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Generate textures and assets
+      - name: Generate textures, models and goose sounds
         run: |
           python3 make_assets.py
+          python3 make_sounds.py
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew

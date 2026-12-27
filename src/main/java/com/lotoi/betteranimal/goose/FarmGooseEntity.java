@@ -49,10 +49,9 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -180,8 +179,8 @@ public class FarmGooseEntity extends Animal implements GeoEntity {
         this.goalSelector.addGoal(16, new RandomLookAroundGoal(this));
     }
 
-@Nullable
-@Override
+    @Nullable
+    @Override
 public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
 @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
 SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
@@ -328,19 +327,34 @@ level.addFreshEntity(down);
 }
 }
 private void updateFlockAndBehavior(ServerLevel level, long worldTicks) {
-        var flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
-        var adults = flock.stream().filter(g -> g.getStage().getId() >= 4).toList();
-
-        if (this.getStage().getId() >= 4 && this.getGooseGender() == GooseGender.MALE) {
-            var males = adults.stream().filter(g -> g.getGooseGender() == GooseGender.MALE).toList();
-            FarmGooseEntity oldestMale = males.stream().max(Comparator.comparingInt(FarmGooseEntity::getAgeDays)).orElse(this);
-            boolean shouldLead = (oldestMale == this);
+var flock = level.getEntitiesOfClass(FarmGooseEntity.class, this.getBoundingBox().inflate(24.0D), LivingEntity::isAlive);
+var adults = new ArrayList();
+var males = new ArrayList();
+int femalesCount = 0;
+for (FarmGooseEntity g : flock) {
+if (g.getStage().getId() >= 4) {
+adults.add(g);
+if (g.getGooseGender() == GooseGender.MALE) {
+males.add(g);
+} else {
+femalesCount++;
+}
+}
+}
+if (this.getStage().getId() >= 4 && this.getGooseGender() == GooseGender.MALE) {
+FarmGooseEntity oldestMale = this;
+for (FarmGooseEntity m : males) {
+if (m.getAgeDays() > oldestMale.getAgeDays()) {
+oldestMale = m;
+}
+}
+this.entityData.set(DATA_IS_LEADER, oldestMale == this);
+if (adults.size() > 15 && this.getAgeDays() < 95 && this.homeBarrelPos != null) {
 this.homeBarrelPos = null;
 this.pasturePos = null;
 this.pondPos = null;
 }
 int month = ClimateManager.getMonthIndex(worldTicks);
-long femalesCount = adults.stream().filter(g -> g.getGooseGender() == GooseGender.FEMALE).count();
 if ((month == 1 || month == 2) && males.size() > femalesCount && males.size() > 1 && this.random.nextInt(25) == 0) {
 for (FarmGooseEntity rival : males) {
 if (rival != this && rival.getAgeDays() < this.getAgeDays()) {
@@ -395,18 +409,12 @@ if (this.getGooseGender() == GooseGender.FEMALE && this.getStage().getId() >= 4 
 int month = ClimateManager.getMonthIndex(worldTicks);
 boolean breedingSeason = (month == 1 || month == 2 || month == 3);
 if ((breedingSeason || this.loveModeTicks > 0) && Float.compare(this.getStress(), 45.0f) == -1 && Float.compare(this.getHunger(), 50.0f) == 1) {
-tryLayFertilizedEgg(level, adults);
+FarmGooseEntity mate = males.isEmpty() ? null : males.get(0);
+tryLayFertilizedEgg(level, mate);
 }
 }
 }
-private void tryLayFertilizedEgg(ServerLevel level, List<FarmGooseEntity> adults) {
-FarmGooseEntity mate = null;
-for (FarmGooseEntity g : adults) {
-if (g.getGooseGender() == GooseGender.MALE) {
-mate = g;
-break;
-}
-}
+private void tryLayFertilizedEgg(ServerLevel level, @Nullable FarmGooseEntity mate) {
 if (mate == null && this.loveModeTicks == 0) return;
 if (this.clutchNestPos == null || !(level.getBlockEntity(this.clutchNestPos) instanceof GooseNestBlockEntity)) {
 this.clutchNestPos = findOrCreateClutchNest(level);
@@ -464,7 +472,7 @@ if (Float.compare(temp, 4.0f) == -1) return false;
 if (Float.compare(temp, 12.0f) == -1) return this.random.nextInt(4) == 0;
 return true;
 }
-      @Override
+    @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean res = super.hurt(source, amount);
         if (res && !this.level().isClientSide) {

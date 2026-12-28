@@ -1082,16 +1082,90 @@ write_json(f"{GEO_DIR}/farm_goose.geo.json", goose_geo)
 goose_anims = {
     "format_version": "1.8.0",
     "animations": {
-        "animation.farm_goose.idle": {"loop": True, "animation_length": 2.0, "bones": {"neck": {"rotation": {"0.0": v(0, 0, 0), "1.0": v(4, 0, 0), "2.0": v(0, 0, 0)}}}},
-        "animation.farm_goose.walk": {"loop": True, "animation_length": 0.7, "bones": {"leg_l": {"rotation": {"0.0": v(-28, 0, 0), "0.35": v(28, 0, 0), "0.7": v(-28, 0, 0)}}, "leg_r": {"rotation": {"0.0": v(28, 0, 0), "0.35": v(-28, 0, 0), "0.7": v(28, 0, 0)}}, "body": {"rotation": {"0.0": v(0, 0, -4), "0.35": v(0, 0, 4), "0.7": v(0, 0, -4)}}}},
-        "animation.farm_goose.stretch_wings": {"animation_length": 2.2, "bones": {"body": {"rotation": {"0.0": v(0, 0, 0), "0.5": v(-48, 0, 0), "1.7": v(-48, 0, 0), "2.2": v(0, 0, 0)}}, "wing_l": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(0, 0, -75), "2.2": v(0, 0, 0)}}, "wing_r": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(0, 0, 75), "2.2": v(0, 0, 0)}}}},
-        "animation.farm_goose.attack_hiss": {"loop": True, "animation_length": 0.5, "bones": {"neck": {"rotation": v(68, 0, 0)}, "head": {"rotation": v(-55, 0, 0)}}},
-        "animation.farm_goose.victory_call": {"animation_length": 1.6, "bones": {"neck": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(-25, 0, 0), "1.6": v(0, 0, 0)}}}},
-        "animation.farm_goose.dive_fish": {"animation_length": 1.6, "bones": {"body": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(85, 0, 0), "1.6": v(0, 0, 0)}}}},
-        "animation.farm_goose.preen": {"animation_length": 2.0, "bones": {"neck": {"rotation": {"0.0": v(0, 0, 0), "0.5": v(35, 55, 0), "2.0": v(0, 0, 0)}}}},
-        "animation.farm_goose.sleep_one_leg": {"loop": "hold_on_last_frame", "animation_length": 0.8, "bones": {"leg_r": {"position": v(0, 2.5, 0), "rotation": v(35, 0, 0)}, "neck": {"rotation": v(25, 65, 0)}}},
-        "animation.farm_goose.sit_nest": {"loop": "hold_on_last_frame", "animation_length": 0.6, "bones": {"body": {"position": v(0, -3.5, 0)}, "leg_l": {"position": v(0, 3.5, 0)}, "leg_r": {"position": v(0, 3.5, 0)}}},
-        "animation.farm_goose.eat_drink": {"loop": True, "animation_length": 0.6, "bones": {"neck": {"rotation": {"0.0": v(55, 0, 0), "0.3": v(72, 0, 0), "0.6": v(55, 0, 0)}}}}
+        "animation.farm_goose.idle": {"loop": True, "animation_length": 2.4, "bones": {
+            "neck": {"rotation": {"0.0": v(0, 0, 0), "1.2": v(5, 3, 0), "2.4": v(0, 0, 0)}},
+            "head": {"rotation": {"0.0": v(0, 0, 0), "1.2": v(-4, -3, 0), "2.4": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.walk": {"loop": True, "animation_length": 0.65, "bones": {
+            "leg_l": {"rotation": {"0.0": v(-26, 0, 0), "0.32": v(26, 0, 0), "0.65": v(-26, 0, 0)}},
+            "leg_r": {"rotation": {"0.0": v(26, 0, 0), "0.32": v(-26, 0, 0), "0.65": v(26, 0, 0)}},
+            "body": {"rotation": {"0.0": v(0, 0, -4.5), "0.32": v(0, 0, 4.5), "0.65": v(0, 0, -4.5)}},
+            "neck": {"rotation": {"0.0": v(4, 0, 0), "0.32": v(-4, 0, 0), "0.65": v(4, 0, 0)}}
+        }},
+        "animation.farm_goose.stretch_wings": {"animation_length": 2.2, "bones": {
+            "body": {"rotation": {"0.0": v(0, 0, 0), "0.5": v(-44, 0, 0), "1.7": v(-44, 0, 0), "2.2": v(0, 0, 0)}},
+            "wing_l": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(0, 0, -75), "0.8": v(0, 0, -35), "1.2": v(0, 0, -75), "1.6": v(0, 0, -35), "2.2": v(0, 0, 0)}},
+            "wing_r": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(0, 0, 75), "0.8": v(0, 0, 35), "1.2": v(0, 0, 75), "1.6": v(0, 0, 35), "2.2": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.threat_stance": {"loop": True, "animation_length": 0.8, "bones": {
+            "neck": {"rotation": v(74, 0, 0)},
+            "head": {"rotation": v(-62, 0, 0)},
+            "wing_l": {"rotation": v(0, 0, -28)},
+            "wing_r": {"rotation": v(0, 0, 28)}
+        }},
+        "animation.farm_goose.attack_hiss": {"loop": True, "animation_length": 0.45, "bones": {
+            "neck": {"rotation": v(78, 0, 0)},
+            "head": {"rotation": v(-65, 0, 0)},
+            "wing_l": {"rotation": {"0.0": v(0, 0, -48), "0.22": v(0, 0, -70), "0.45": v(0, 0, -48)}},
+            "wing_r": {"rotation": {"0.0": v(0, 0, 48), "0.22": v(0, 0, 70), "0.45": v(0, 0, 48)}}
+        }},
+        "animation.farm_goose.victory_call": {"animation_length": 1.6, "bones": {
+            "neck": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(-22, 0, 0), "1.2": v(-22, 0, 0), "1.6": v(0, 0, 0)}},
+            "head": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(-32, 0, 0), "1.2": v(-32, 0, 0), "1.6": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.dive_fish": {"animation_length": 1.6, "bones": {
+            "body": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(85, 0, 0), "1.2": v(85, 0, 0), "1.6": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.preen": {"animation_length": 2.0, "bones": {
+            "neck": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(36, 58, 0), "1.0": v(40, -58, 0), "1.6": v(34, 48, 0), "2.0": v(0, 0, 0)}},
+            "head": {"rotation": {"0.0": v(0, 0, 0), "0.4": v(25, 20, 0), "1.0": v(25, -20, 0), "2.0": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.sleep_one_leg": {"loop": "hold_on_last_frame", "animation_length": 0.9, "bones": {
+            "leg_r": {"position": v(0, 2.8, 0), "rotation": v(38, 0, 0)},
+            "neck": {"rotation": v(28, 72, 12)},
+            "head": {"rotation": v(-18, 35, 10)}
+        }},
+        "animation.farm_goose.sit_nest": {"loop": "hold_on_last_frame", "animation_length": 0.7, "bones": {
+            "body": {"position": v(0, -4.2, 0)},
+            "leg_l": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
+            "leg_r": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
+            "neck": {"rotation": v(10, 0, 0)}
+        }},
+        "animation.farm_goose.sleep_tucked": {"loop": "hold_on_last_frame", "animation_length": 0.9, "bones": {
+            "body": {"position": v(0, -4.2, 0)},
+            "leg_l": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
+            "leg_r": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
+            "neck": {"rotation": v(32, 78, 15)},
+            "head": {"rotation": v(-22, 42, 12)}
+        }},
+        "animation.farm_goose.eat_drink": {"loop": True, "animation_length": 0.55, "bones": {
+            "neck": {"rotation": {"0.0": v(56, 0, 0), "0.28": v(74, 0, 0), "0.55": v(56, 0, 0)}},
+            "head": {"rotation": {"0.0": v(-25, 0, 0), "0.28": v(-35, 0, 0), "0.55": v(-25, 0, 0)}}
+        }},
+        "animation.farm_goose.shake_dry": {"animation_length": 1.1, "bones": {
+            "body": {"rotation": {"0.0": v(0, 0, 0), "0.2": v(0, 0, -16), "0.4": v(0, 0, 16), "0.6": v(0, 0, -14), "0.8": v(0, 0, 14), "1.1": v(0, 0, 0)}},
+            "wing_l": {"rotation": {"0.0": v(0, 0, 0), "0.3": v(0, 0, -28), "0.7": v(0, 0, -22), "1.1": v(0, 0, 0)}},
+            "wing_r": {"rotation": {"0.0": v(0, 0, 0), "0.3": v(0, 0, 28), "0.7": v(0, 0, 22), "1.1": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.swim_splash": {"animation_length": 1.4, "bones": {
+            "body": {"rotation": {"0.0": v(0, 0, 0), "0.35": v(-12, 0, -8), "0.7": v(-10, 0, 8), "1.05": v(-12, 0, -8), "1.4": v(0, 0, 0)}},
+            "wing_l": {"rotation": {"0.0": v(0, 0, 0), "0.25": v(0, 0, -68), "0.5": v(0, 0, -25), "0.75": v(0, 0, -68), "1.0": v(0, 0, -25), "1.4": v(0, 0, 0)}},
+            "wing_r": {"rotation": {"0.0": v(0, 0, 0), "0.25": v(0, 0, 68), "0.5": v(0, 0, 25), "0.75": v(0, 0, 68), "1.0": v(0, 0, 25), "1.4": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.look_curious": {"animation_length": 1.8, "bones": {
+            "neck": {"rotation": {"0.0": v(0, 0, 0), "0.45": v(14, 24, 8), "1.35": v(14, -24, -8), "1.8": v(0, 0, 0)}},
+            "head": {"rotation": {"0.0": v(0, 0, 0), "0.45": v(-10, 18, 16), "1.35": v(-10, -18, -16), "1.8": v(0, 0, 0)}}
+        }},
+        "animation.farm_goose.rest_one_leg": {"loop": "hold_on_last_frame", "animation_length": 0.9, "bones": {
+            "leg_r": {"position": v(0, 3.0, 0), "rotation": v(40, 0, 0)},
+            "neck": {"rotation": v(18, 15, 0)},
+            "head": {"rotation": v(-12, -10, 0)}
+        }},
+        "animation.farm_goose.happy_flap": {"animation_length": 1.1, "bones": {
+            "body": {"rotation": {"0.0": v(0, 0, 0), "0.3": v(-18, 0, 0), "0.8": v(-18, 0, 0), "1.1": v(0, 0, 0)}},
+            "wing_l": {"rotation": {"0.0": v(0, 0, 0), "0.25": v(0, 0, -62), "0.55": v(0, 0, -22), "0.85": v(0, 0, -62), "1.1": v(0, 0, 0)}},
+            "wing_r": {"rotation": {"0.0": v(0, 0, 0), "0.25": v(0, 0, 62), "0.55": v(0, 0, 22), "0.85": v(0, 0, 62), "1.1": v(0, 0, 0)}}
+        }}
     }
 }
 write_json(f"{ANIM_DIR}/farm_goose.animation.json", goose_anims)
@@ -1108,18 +1182,18 @@ make_mc_block_tex("barrel_hoop", ((62, 66, 72), (48, 52, 58), (82, 86, 94)), see
 write_json(f"{BLOCK_MODELS}/leader_barrel.json", {
     "textures": {"wood": "betteranimal:block/wood_dark", "hoop": "betteranimal:block/barrel_hoop", "hay": "betteranimal:block/hay_0", "particle": "betteranimal:block/wood_dark"},
     "elements": [
-        box_elem(1, 0, 0, 15, 2, 16, "#wood"),
-        box_elem(1, 14, 0, 15, 16, 16, "#wood"),
-        box_elem(0, 2, 0, 2, 14, 16, "#wood"),
-        box_elem(14, 2, 0, 16, 14, 16, "#wood"),
-        box_elem(2, 2, 14, 14, 14, 16, "#wood"),
-        box_elem(2, 2, 0, 14, 3.5, 1.5, "#wood"),
-        box_elem(2, 11.5, 0, 14, 14, 1.5, "#wood"),
-        box_elem(2, 3.5, 0, 4.5, 11.5, 1.5, "#wood"),
-        box_elem(11.5, 3.5, 0, 14, 11.5, 1.5, "#wood"),
-        box_elem(0.5, 0.5, 2.5, 15.5, 15.5, 4.0, "#hoop"),
-        box_elem(0.5, 0.5, 11.5, 15.5, 15.5, 13.0, "#hoop"),
-        box_elem(2, 2, 1.5, 14, 4.2, 14, "#hay")
+        box_elem(-2, 0, -3, 18, 2, 21, "#wood"),
+        box_elem(-2, 18, -3, 18, 20, 21, "#wood"),
+        box_elem(-3, 2, -3, -1, 18, 21, "#wood"),
+        box_elem(17, 2, -3, 19, 18, 21, "#wood"),
+        box_elem(-1, 2, 19, 17, 18, 21, "#wood"),
+        box_elem(-1, 2, -3, 17, 3.5, -1.5, "#wood"),
+        box_elem(-1, 15.5, -3, 17, 18, -1.5, "#wood"),
+        box_elem(-1, 3.5, -3, 1.5, 15.5, -1.5, "#wood"),
+        box_elem(14.5, 3.5, -3, 17, 15.5, -1.5, "#wood"),
+        box_elem(-3.5, -0.5, 1.0, 19.5, 20.5, 2.5, "#hoop"),
+        box_elem(-3.5, -0.5, 15.5, 19.5, 20.5, 17.0, "#hoop"),
+        box_elem(-1, 2, -1.5, 17, 4.0, 19, "#hay")
     ]
 })
 write_json(f"{BLOCKSTATES}/leader_barrel.json", {
@@ -1133,7 +1207,7 @@ write_json(f"{BLOCKSTATES}/leader_barrel.json", {
 make_block_item("leader_barrel")
 
 bs_gnest = {"variants": {}}
-egg_pos = ((5, 2, 5, 7, 4.5, 7), (9, 2, 5, 11, 4.5, 7), (5, 2, 9, 7, 4.5, 11), (9, 2, 9, 11, 4.5, 11))
+egg_pos = ((4, 2, 4, 7, 5.2, 7), (9, 2, 4, 12, 5.2, 7), (4, 2, 9, 7, 5.2, 12), (9, 2, 9, 12, 5.2, 12))
 for ec in range(5):
     mname = f"goose_nest_{ec}"
     elems = [
@@ -1146,6 +1220,7 @@ for ec in range(5):
     for i in range(ec):
         c = egg_pos[i]
         elems.append(box_elem(c[0], c[1], c[2], c[3], c[4], c[5], "#egg"))
+        elems.append(box_elem(c[0] + 0.5, c[4], c[2] + 0.5, c[3] - 0.5, c[4] + 0.8, c[5] - 0.5, "#egg"))
     write_json(f"{BLOCK_MODELS}/{mname}.json", {"textures": {"hay": "betteranimal:block/hay_0", "egg": "betteranimal:block/cal_board", "particle": "betteranimal:block/hay_0"}, "elements": elems})
     bs_gnest["variants"][f"eggs={ec}"] = {"model": f"betteranimal:block/{mname}"}
 write_json(f"{BLOCKSTATES}/goose_nest.json", bs_gnest)
@@ -1162,68 +1237,21 @@ for cont in range(3):
             box_elem(0, 2.8, 2, 16, 7.0, 3.5, "#wood"),
             box_elem(0, 2.8, 12.5, 16, 7.0, 14, "#wood"),
             box_elem(0, 2.8, 3.5, 1.5, 7.0, 12.5, "#wood"),
-            box_elem(14.5, 2.8, 3.5, 16, 7.0, 12.5, "#wood")
-        ]
-        if cont > 0 and lvl > 0:
-            fh = 2.8 + (lvl / 8.0) * 3.6
-            ftex = "#feed" if cont == 1 else "#water"
-            elems.append(box_elem(1.5, 2.8, 3.5, 14.5, fh, 12.5, ftex))
-        write_json(f"{BLOCK_MODELS}/{mname}.json", {"textures": {"wood": "betteranimal:block/wood_light", "dark": "betteranimal:block/wood_dark", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"}, "elements": elems})
-        for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-            entry = {"model": f"betteranimal:block/{mname}"}
-            if y_rot > 0:
-                entry["y"] = y_rot
-            bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
+box_elem(14.5, 2.8, 3.5, 16, 7.0, 12.5, "#wood")
+]
+if cont > 0 and lvl > 0:
+fh = 2.8 + (lvl / 8.0) * 3.6
+ftex = "#feed" if cont == 1 else "#water"
+elems.append(box_elem(1.5, 2.8, 3.5, 14.5, fh, 12.5, ftex))
+write_json(f"{BLOCK_MODELS}/{mname}.json", {"textures": {"wood": "betteranimal:block/wood_light", "dark": "betteranimal:block/wood_dark", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"}, "elements": elems})
+for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+entry = {"model": f"betteranimal:block/{mname}"}
+if y_rot > 0:
+entry["y"] = y_rot
+bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
 write_json(f"{BLOCKSTATES}/wooden_trough.json", bs_trough)
 make_block_item("wooden_trough", "wooden_trough_1_4")
-
 make_mc_block_tex("down_bed", ((248, 246, 242), (235, 232, 226), (255, 255, 255)), seed=550)
 write_json(f"{BLOCK_MODELS}/down_bedding.json", {"textures": {"all": "betteranimal:block/down_bed", "particle": "betteranimal:block/down_bed"}, "elements": [box_elem(0, 0, 0, 16, 2.5, 16, "#all")]})
 write_json(f"{BLOCKSTATES}/down_bedding.json", {"variants": {"": {"model": "betteranimal:block/down_bedding"}}})
 make_block_item("down_bedding")
-
-lang_ru.update({
-    "entity.betteranimal.farm_goose": "Сельскохозяйственный гусь",
-    "item.betteranimal.corn_cob": "Початок кукурузы",
-    "item.betteranimal.corn_kernels": "Зерно кукурузы",
-    "item.betteranimal.heart_grain": "Любовное зерно",
-    "item.betteranimal.goose_egg": "Гусиное яйцо",
-    "item.betteranimal.goose_down": "Гусиный пух",
-    "item.betteranimal.raw_goose": "Сырая гусятина",
-    "item.betteranimal.cooked_goose": "Жареная гусятина",
-    "item.betteranimal.goose_spawn_egg_newborn": "Яйцо призыва: Гусёнок (0-10 дн.)",
-    "item.betteranimal.goose_spawn_egg_gosling": "Яйцо призыва: Гусёнок-подросток (10-30 дн.)",
-    "item.betteranimal.goose_spawn_egg_juvenile": "Яйцо призыва: Молодой гусь (30-75 дн.)",
-    "item.betteranimal.goose_spawn_egg_adult": "Яйцо призыва: Взрослый гусь (75-550 дн.)",
-    "item.betteranimal.goose_spawn_egg_elder": "Яйцо призыва: Старый гусь (550+ дн.)",
-    "block.betteranimal.corn_crop": "Кукуруза",
-    "block.betteranimal.leader_barrel": "Гнездо вожака стаи",
-    "block.betteranimal.goose_nest": "Гусиное гнездо",
-    "block.betteranimal.wooden_trough": "Продолговатое корыто",
-    "block.betteranimal.down_bedding": "Тёплая пуховая подстилка"
-})
-lang_en.update({
-    "entity.betteranimal.farm_goose": "Farm Goose",
-    "item.betteranimal.corn_cob": "Corn Cob",
-    "item.betteranimal.corn_kernels": "Corn Kernels",
-    "item.betteranimal.heart_grain": "Heart Grain",
-    "item.betteranimal.goose_egg": "Goose Egg",
-    "item.betteranimal.goose_down": "Goose Down",
-    "item.betteranimal.raw_goose": "Raw Goose",
-    "item.betteranimal.cooked_goose": "Cooked Goose",
-    "item.betteranimal.goose_spawn_egg_newborn": "Spawn Goose (Newborn 0-10d)",
-    "item.betteranimal.goose_spawn_egg_gosling": "Spawn Goose (Gosling 10-30d)",
-    "item.betteranimal.goose_spawn_egg_juvenile": "Spawn Goose (Juvenile 30-75d)",
-    "item.betteranimal.goose_spawn_egg_adult": "Spawn Goose (Adult 75-550d)",
-    "item.betteranimal.goose_spawn_egg_elder": "Spawn Goose (Elder 550+d)",
-    "block.betteranimal.corn_crop": "Corn Crop",
-    "block.betteranimal.leader_barrel": "Flock Leader Barrel",
-    "block.betteranimal.goose_nest": "Goose Nest",
-    "block.betteranimal.wooden_trough": "Wooden Trough",
-    "block.betteranimal.down_bedding": "Warm Down Bedding"
-})
-write_json(f"{LANG_DIR}/ru_ru.json", lang_ru)
-write_json(f"{LANG_DIR}/uk_ua.json", lang_ru)
-write_json(f"{LANG_DIR}/en_us.json", lang_en)
-print("Done!")
-

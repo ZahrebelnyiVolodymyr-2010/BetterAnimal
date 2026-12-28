@@ -1239,10 +1239,10 @@ for cont in range(3):
             box_elem(0, 2.8, 3.5, 1.5, 7.0, 12.5, "#wood"),
 box_elem(14.5, 2.8, 3.5, 16, 7.0, 12.5, "#wood")
 ]
-if cont > 0 and lvl > 0:
-fh = 2.8 + (lvl / 8.0) * 3.6
-ftex = "#feed" if cont == 1 else "#water"
-elems.append(box_elem(1.5, 2.8, 3.5, 14.5, fh, 12.5, ftex))
+        if cont > 0 and lvl > 0:
+            fh = 2.8 + (lvl / 8.0) * 3.6
+            ftex = "#feed" if cont == 1 else "#water"
+            elems.append(box_elem(1.5, 2.8, 3.5, 14.5, fh, 12.5, ftex))
 write_json(f"{BLOCK_MODELS}/{mname}.json", {"textures": {"wood": "betteranimal:block/wood_light", "dark": "betteranimal:block/wood_dark", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"}, "elements": elems})
 for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
 entry = {"model": f"betteranimal:block/{mname}"}

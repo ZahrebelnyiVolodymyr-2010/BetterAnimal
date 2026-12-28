@@ -18,13 +18,8 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Install ffmpeg for goose sounds
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-
-      - name: Generate textures, models and goose sounds
-        run: |
-          python3 make_assets.py
-          python3 make_sounds.py
+      - name: Generate textures and models
+        run: python3 make_assets.py
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew

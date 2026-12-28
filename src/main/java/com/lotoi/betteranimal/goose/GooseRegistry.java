@@ -37,9 +37,21 @@ public class GooseRegistry {
             SOUNDS.register("goose_honk", () -> SoundEvent.createVariableRangeEvent(
                     new ResourceLocation(BetterAnimalMod.MODID, "goose_honk")));
 
+    public static final RegistryObject<SoundEvent> GOOSE_SWIM =
+            SOUNDS.register("goose_swim", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(BetterAnimalMod.MODID, "goose_swim")));
+
     public static final RegistryObject<SoundEvent> GOOSE_HISS =
             SOUNDS.register("goose_hiss", () -> SoundEvent.createVariableRangeEvent(
                     new ResourceLocation(BetterAnimalMod.MODID, "goose_hiss")));
+
+    public static final RegistryObject<SoundEvent> GOOSE_WING_FLAP =
+            SOUNDS.register("goose_wing_flap", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(BetterAnimalMod.MODID, "goose_wing_flap")));
+
+    public static final RegistryObject<SoundEvent> GOOSE_DEATH =
+            SOUNDS.register("goose_death", () -> SoundEvent.createVariableRangeEvent(
+                    new ResourceLocation(BetterAnimalMod.MODID, "goose_death")));
 
     public static final RegistryObject<SoundEvent> GOOSE_GOSLING =
             SOUNDS.register("goose_gosling", () -> SoundEvent.createVariableRangeEvent(

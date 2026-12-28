@@ -8,11 +8,47 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LeaderBarrelBlock extends HorizontalDirectionalBlock {
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+
+    private static final VoxelShape OUTLINE_SHAPE = Block.box(-3.0D, 0.0D, -3.0D, 19.0D, 20.0D, 21.0D);
+
+    private static final VoxelShape COLLISION_NORTH = Shapes.or(
+            Block.box(-3.0D, 0.0D, -3.0D, 19.0D, 3.0D, 21.0D),
+            Block.box(-3.0D, 18.0D, -3.0D, 19.0D, 20.0D, 21.0D),
+            Block.box(-3.0D, 3.0D, -3.0D, -1.0D, 18.0D, 21.0D),
+            Block.box(17.0D, 3.0D, -3.0D, 19.0D, 18.0D, 21.0D),
+            Block.box(-1.0D, 3.0D, 19.0D, 17.0D, 18.0D, 21.0D)
+    );
+
+    private static final VoxelShape COLLISION_SOUTH = Shapes.or(
+            Block.box(-3.0D, 0.0D, -5.0D, 19.0D, 3.0D, 19.0D),
+            Block.box(-3.0D, 18.0D, -5.0D, 19.0D, 20.0D, 19.0D),
+            Block.box(-3.0D, 3.0D, -5.0D, -1.0D, 18.0D, 19.0D),
+            Block.box(17.0D, 3.0D, -5.0D, 19.0D, 18.0D, 19.0D),
+            Block.box(-1.0D, 3.0D, -5.0D, 17.0D, 18.0D, -3.0D)
+    );
+
+    private static final VoxelShape COLLISION_WEST = Shapes.or(
+            Block.box(-3.0D, 0.0D, -3.0D, 21.0D, 3.0D, 19.0D),
+            Block.box(-3.0D, 18.0D, -3.0D, 21.0D, 20.0D, 19.0D),
+            Block.box(-3.0D, 3.0D, -3.0D, 21.0D, 18.0D, -1.0D),
+            Block.box(-3.0D, 3.0D, 17.0D, 21.0D, 18.0D, 19.0D),
+            Block.box(19.0D, 3.0D, -1.0D, 21.0D, 18.0D, 17.0D)
+    );
+
+    private static final VoxelShape COLLISION_EAST = Shapes.or(
+            Block.box(-5.0D, 0.0D, -3.0D, 19.0D, 3.0D, 19.0D),
+            Block.box(-5.0D, 18.0D, -3.0D, 19.0D, 20.0D, 19.0D),
+            Block.box(-5.0D, 3.0D, -3.0D, 19.0D, 18.0D, -1.0D),
+            Block.box(-5.0D, 3.0D, 17.0D, 19.0D, 18.0D, 19.0D),
+            Block.box(-5.0D, 3.0D, -1.0D, -3.0D, 18.0D, 17.0D)
+    );
 
     public LeaderBarrelBlock(Properties properties) {
         super(properties);
@@ -31,6 +67,16 @@ public class LeaderBarrelBlock extends HorizontalDirectionalBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return OUTLINE_SHAPE;
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> COLLISION_SOUTH;
+            case WEST -> COLLISION_WEST;
+            case EAST -> COLLISION_EAST;
+            default -> COLLISION_NORTH;
+        };
     }
 }

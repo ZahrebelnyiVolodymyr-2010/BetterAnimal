@@ -286,21 +286,28 @@ if (serverLevel.getBlockState(below).is(Blocks.GRASS_BLOCK)) {
 serverLevel.setBlockAndUpdate(below, Blocks.DIRT_PATH.defaultBlockState());
 }
 }
-if (this.actionTimer > 0) {
-this.actionTimer--;
-if (this.actionTimer == 0) {
-this.entityData.set(DATA_ACTION, 0);
-}
-int hour = ClimateManager.getHour(worldTicks);
-if ((hour >= 21 || hour <= 5) && this.actionTimer == 0 && this.getNavigation().isDone() && !inWater) {
-float temp = ClimateManager.getTemperatureAt(serverLevel, this.blockPosition());
-if (Float.compare(temp, 5.0f) == -1) {
-this.triggerAction(7, 100);
-}
-}
-}
-}
-private void onGameDaysPassed(ServerLevel level, int days, long worldTicks) {
+            if (this.actionTimer > 0) {
+                this.actionTimer--;
+                if (this.actionTimer == 0) {
+                    this.entityData.set(DATA_ACTION, 0);
+                }
+            } else if (this.onGround() && !inWater && this.stretchCooldown == 0 && this.random.nextInt(50) == 0) {
+                this.stretchCooldown = 800 + this.random.nextInt(1200);
+                this.triggerAction(2, 45);
+                this.playSound(GooseRegistry.GOOSE_WING_FLAP.get(), 0.9F, 1.0F);
+            }
+
+            int hour = ClimateManager.getHour(worldTicks);
+            if ((hour >= 21 || hour <= 5) && this.actionTimer == 0 && this.getNavigation().isDone() && !inWater) {
+                float temp = ClimateManager.getTemperatureAt(serverLevel, this.blockPosition());
+                if (Float.compare(temp, 5.0f) == -1) {
+                    this.triggerAction(7, 100);
+                }
+            }
+        }
+    }
+
+    private void onGameDaysPassed(ServerLevel level, int days, long worldTicks) {
 int newAge = this.getAgeDays() + days;
 this.setAgeDays(newAge);
 if (newAge >= this.getMaxLifespanDays()) {

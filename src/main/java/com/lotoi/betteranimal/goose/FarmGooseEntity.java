@@ -291,10 +291,6 @@ this.actionTimer--;
 if (this.actionTimer == 0) {
 this.entityData.set(DATA_ACTION, 0);
 }
-} else if (this.onGround() && !inWater && this.stretchCooldown == 0 && this.random.nextInt(50) == 0) {
-this.stretchCooldown = 800 + this.random.nextInt(1200);
-this.triggerAction(2, 45);
-}
 int hour = ClimateManager.getHour(worldTicks);
 if ((hour >= 21 || hour <= 5) && this.actionTimer == 0 && this.getNavigation().isDone() && !inWater) {
 float temp = ClimateManager.getTemperatureAt(serverLevel, this.blockPosition());

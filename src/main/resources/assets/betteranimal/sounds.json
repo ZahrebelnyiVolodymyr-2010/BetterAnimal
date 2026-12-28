@@ -1,0 +1,46 @@
+{
+  "goose_honk": {
+    "subtitle": "Гусь гогочет",
+    "sounds": [
+      { "name": "betteranimal:goose_honk_1", "volume": 0.75 },
+      { "name": "betteranimal:goose_honk_2", "volume": 0.75 },
+      { "name": "betteranimal:goose_honk_3", "volume": 0.75 },
+      { "name": "betteranimal:goose_honk_4", "volume": 0.75 },
+      { "name": "betteranimal:goose_honk_5", "volume": 0.75 }
+    ]
+  },
+  "goose_swim": {
+    "subtitle": "Гусь плещется в воде",
+    "sounds": [
+      { "name": "betteranimal:goose_honk_1", "pitch": 1.15, "volume": 0.65 },
+      { "name": "betteranimal:goose_honk_3", "pitch": 1.15, "volume": 0.65 },
+      { "name": "betteranimal:goose_honk_5", "pitch": 1.15, "volume": 0.65 },
+      { "name": "minecraft:liquid/splash", "pitch": 1.1, "volume": 0.6 }
+    ]
+  },
+  "goose_hiss": {
+    "subtitle": "Гусь шипит",
+    "sounds": [
+      { "name": "betteranimal:goose_hiss", "volume": 0.7 }
+    ]
+  },
+  "goose_wing_flap": {
+    "subtitle": "Гусь разминает крылья",
+    "sounds": [
+      { "name": "betteranimal:goose_wing_flap", "volume": 0.75 }
+    ]
+  },
+  "goose_death": {
+    "subtitle": "Гусь погибает",
+    "sounds": [
+      { "name": "betteranimal:goose_death", "volume": 0.75 }
+    ]
+  },
+  "goose_gosling": {
+    "subtitle": "Гусёнок пищит",
+    "sounds": [
+      { "name": "minecraft:mob/chicken/say1", "pitch": 1.65, "volume": 0.35 },
+      { "name": "minecraft:mob/chicken/say2", "pitch": 1.75, "volume": 0.35 }
+    ]
+  }
+}

@@ -11,19 +11,20 @@ public class FarmGooseRenderer extends GeoEntityRenderer<FarmGooseEntity> {
 
     public FarmGooseRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new FarmGooseModel());
-        this.shadowRadius = 0.45F;
     }
 
     @Override
-    public void render(FarmGooseEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void render(FarmGooseEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource bufferSource, int packedLight) {
         GooseStage stage = entity.getStage();
         float scale = switch (stage) {
-            case NEWBORN -> 0.48F;
-            case GOSLING -> 0.68F;
-            case JUVENILE -> 0.86F;
-            case ELDER -> 1.06F;
-            default -> 1.0F;
+            case NEWBORN -> 0.30F;
+            case GOSLING -> 0.42F;
+            case JUVENILE -> 0.56F;
+            case ELDER -> 0.74F;
+            default -> 0.70F;
         };
+        this.shadowRadius = 0.40F * scale;
         poseStack.pushPose();
         poseStack.scale(scale, scale, scale);
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);

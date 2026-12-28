@@ -1243,13 +1243,12 @@ box_elem(14.5, 2.8, 3.5, 16, 7.0, 12.5, "#wood")
             fh = 2.8 + (lvl / 8.0) * 3.6
             ftex = "#feed" if cont == 1 else "#water"
             elems.append(box_elem(1.5, 2.8, 3.5, 14.5, fh, 12.5, ftex))
-write_json(f"{BLOCK_MODELS}/{mname}.json", {"textures": {"wood": "betteranimal:block/wood_light", "dark": "betteranimal:block/wood_dark", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"}, "elements": elems})
-for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-entry = {"model": f"betteranimal:block/{mname}"}
-if y_rot > 0:
-entry["y"] = y_rot
-bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
-write_json(f"{BLOCKSTATES}/wooden_trough.json", bs_trough)
+        write_json(f"{BLOCK_MODELS}/{mname}.json", {"textures": {"wood": "betteranimal:block/wood_light", "dark": "betteranimal:block/wood_dark", "feed": "betteranimal:block/feed_fill", "water": "betteranimal:block/water_fill", "particle": "betteranimal:block/wood_light"}, "elements": elems})
+        for f_name, y_rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            entry = {"model": f"betteranimal:block/{mname}"}
+            if y_rot > 0:
+                entry["y"] = y_rot
+            bs_trough["variants"][f"content={cont},facing={f_name},level={lvl}"] = entry
 make_block_item("wooden_trough", "wooden_trough_1_4")
 make_mc_block_tex("down_bed", ((248, 246, 242), (235, 232, 226), (255, 255, 255)), seed=550)
 write_json(f"{BLOCK_MODELS}/down_bedding.json", {"textures": {"all": "betteranimal:block/down_bed", "particle": "betteranimal:block/down_bed"}, "elements": [box_elem(0, 0, 0, 16, 2.5, 16, "#all")]})

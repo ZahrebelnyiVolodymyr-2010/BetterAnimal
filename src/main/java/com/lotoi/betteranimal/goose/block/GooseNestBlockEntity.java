@@ -149,6 +149,45 @@ public class GooseNestBlockEntity extends BlockEntity {
     public List<IncubatingEgg> getEggs() {
         return eggs;
     }
+    public boolean isEggAlive(int idx) {
+        return idx >= 0 && idx < eggs.size() && !eggs.get(idx).rotten;
+    }
+
+    public boolean isEggRotten(int idx) {
+        return idx >= 0 && idx < eggs.size() && eggs.get(idx).rotten;
+    }
+
+    public float getEggWarmth(int idx) {
+        return (idx >= 0 && idx < eggs.size()) ? 1.0F : 0.0F;
+    }
+
+    public int getEggRemainingDays(int idx) {
+        if (idx < 0 || idx >= eggs.size()) return 0;
+        return Math.max(0, 14 - eggs.get(idx).incubationDays);
+    }
+
+    public boolean forceHatchNow(ServerLevel serverLevel) {
+        if (eggs.isEmpty()) return false;
+        for (IncubatingEgg egg : eggs) {
+            egg.fertilized = true;
+            egg.rotten = false;
+            egg.incubationDays = 14;
+        }
+        FarmGooseEntity gosling = GooseRegistry.FARM_GOOSE.get().create(serverLevel);
+        if (gosling != null) {
+            IncubatingEgg first = eggs.remove(0);
+            gosling.moveTo(this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.25, this.worldPosition.getZ() + 0.5, serverLevel.random.nextFloat() * 360.0F, 0.0F);
+            gosling.setAgeDays(0);
+            gosling.setGooseColor(serverLevel.random.nextBoolean() ? first.motherColor : first.fatherColor);
+            gosling.setGooseGender(GooseGender.getRandom(serverLevel.random));
+            gosling.setMaxLifespanDays(730 + serverLevel.random.nextInt(71));
+            serverLevel.addFreshEntity(gosling);
+            serverLevel.playSound(null, this.worldPosition, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 1.2F);
+        }
+        syncBlockState();
+        setChanged();
+        return true;
+    }
 
     private void syncBlockState() {
         if (this.level != null && !this.level.isClientSide) {

@@ -5,298 +5,254 @@ import com.lotoi.betteranimal.goose.FarmGooseEntity;
 import com.lotoi.betteranimal.goose.GooseDataTypes.*;
 import com.lotoi.betteranimal.goose.GooseRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class GooseNestBlockEntity extends BlockEntity {
-    public static final int MAX_EGGS = 20;
+    public static final int MAX_EGGS = 4;
 
-    private int eggCount = 0;
-    private final int[] eggTicks = new int[MAX_EGGS];
-    private final int[] eggTargetTicks = new int[MAX_EGGS];
-    private final float[] eggWarmth = new float[MAX_EGGS];
-    private final boolean[] eggAlive = new boolean[MAX_EGGS];
-    private final boolean[] eggRotten = new boolean[MAX_EGGS];
+    public static class IncubatingEgg {
+        public boolean fertilized = true;
+        public int ageDays = 0;
+        public int incubationDays = 0;
+        public boolean rotten = false;
+        public GooseColor motherColor = GooseColor.GRAY;
+        public GooseColor fatherColor = GooseColor.GRAY;
+        @Nullable
+        public UUID motherUUID = null;
+        @Nullable
+        public UUID fatherUUID = null;
 
-    private String motherColorId = GooseColor.GRAY.getId();
-    private String fatherColorId = GooseColor.GRAY.getId();
+        public CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putBoolean("Fertilized", fertilized);
+            t.putInt("AgeDays", ageDays);
+            t.putInt("IncubationDays", incubationDays);
+            t.putBoolean("Rotten", rotten);
+            t.putString("MotherColor", motherColor.getId());
+            t.putString("FatherColor", fatherColor.getId());
+            if (motherUUID != null) t.putUUID("MotherUUID", motherUUID);
+            if (fatherUUID != null) t.putUUID("FatherUUID", fatherUUID);
+            return t;
+        }
+
+        public static IncubatingEgg load(CompoundTag t) {
+            IncubatingEgg e = new IncubatingEgg();
+            e.fertilized = !t.contains("Fertilized") || t.getBoolean("Fertilized");
+            e.ageDays = t.getInt("AgeDays");
+            e.incubationDays = t.getInt("IncubationDays");
+            e.rotten = t.getBoolean("Rotten");
+            e.motherColor = GooseColor.byId(t.getString("MotherColor"));
+            e.fatherColor = GooseColor.byId(t.getString("FatherColor"));
+            if (t.hasUUID("MotherUUID")) e.motherUUID = t.getUUID("MotherUUID");
+            if (t.hasUUID("FatherUUID")) e.fatherUUID = t.getUUID("FatherUUID");
+            return e;
+        }
+    }
+
+    private final List<IncubatingEgg> eggs = new ArrayList<>();
+    @Nullable
     private UUID motherUUID = null;
-    private UUID fatherUUID = null;
     private boolean sleepingNest = false;
+    private int lastDayChecked = -1;
 
     public GooseNestBlockEntity(BlockPos pos, BlockState state) {
         super(GooseBlocks.GOOSE_NEST_BE.get(), pos, state);
     }
 
+    public int getEggCount() {
+        return eggs.size();
+    }
+
     public boolean isSleepingNest() {
-        return this.sleepingNest;
+        return sleepingNest;
     }
 
     public void setSleepingNest(boolean sleeping) {
         this.sleepingNest = sleeping;
-        sync();
+        setChanged();
+    }
+
+    @Nullable
+    public UUID getMotherUUID() {
+        return motherUUID;
     }
 
     public void bindMother(FarmGooseEntity mother) {
         this.motherUUID = mother.getUUID();
-        this.motherColorId = mother.getGooseColor().getId();
-        sync();
+        setChanged();
     }
 
-    public boolean addFertilizedEgg(FarmGooseEntity mother, GooseColor fatherColor, @Nullable UUID fatherId) {
-        if (this.eggCount >= MAX_EGGS) return false;
-        int idx = this.eggCount;
-        this.eggCount++;
+    public boolean addFertilizedEgg(FarmGooseEntity mother, GooseColor fatherColor, @Nullable UUID fatherUUID) {
+        if (sleepingNest || eggs.size() >= MAX_EGGS) return false;
         this.motherUUID = mother.getUUID();
-        this.motherColorId = mother.getGooseColor().getId();
-        this.fatherColorId = fatherColor.getId();
-        if (fatherId != null) this.fatherUUID = fatherId;
 
-        int incubationDays = 28 + mother.getRandom().nextInt(7); // 28 - 34 дня
-        this.eggTicks[idx] = 0;
-        this.eggTargetTicks[idx] = (int) (incubationDays * ClimateManager.TICKS_PER_DAY);
-        this.eggWarmth[idx] = 85.0f;
-        this.eggAlive[idx] = true;
-        this.eggRotten[idx] = false;
-        this.sleepingNest = false;
-        sync();
+        IncubatingEgg egg = new IncubatingEgg();
+        egg.fertilized = true;
+        egg.motherColor = mother.getGooseColor();
+        egg.fatherColor = fatherColor;
+        egg.motherUUID = mother.getUUID();
+        egg.fatherUUID = fatherUUID;
+        eggs.add(egg);
+        syncBlockState();
+        setChanged();
         return true;
     }
 
-    public void discardRottenEggs() {
-        int write = 0;
-        for (int read = 0; read < this.eggCount; read++) {
-            if (!this.eggRotten[read] && this.eggAlive[read]) {
-                this.eggTicks[write] = this.eggTicks[read];
-                this.eggTargetTicks[write] = this.eggTargetTicks[read];
-                this.eggWarmth[write] = this.eggWarmth[read];
-                this.eggAlive[write] = this.eggAlive[read];
-                this.eggRotten[write] = false;
-                write++;
-            }
-        }
-        for (int i = write; i < MAX_EGGS; i++) {
-            this.eggTicks[i] = 0;
-            this.eggTargetTicks[i] = 0;
-            this.eggWarmth[i] = 0.0f;
-            this.eggAlive[i] = false;
-            this.eggRotten[i] = false;
-        }
-        this.eggCount = write;
-        sync();
+    public boolean addUnfertilizedEgg(GooseColor motherColor) {
+        if (sleepingNest || eggs.size() >= MAX_EGGS) return false;
+        IncubatingEgg egg = new IncubatingEgg();
+        egg.fertilized = false;
+        egg.motherColor = motherColor;
+        egg.fatherColor = motherColor;
+        eggs.add(egg);
+        syncBlockState();
+        setChanged();
+        return true;
+    }
+
+    public ItemStack takeOneEgg() {
+        if (eggs.isEmpty()) return ItemStack.EMPTY;
+        eggs.remove(eggs.size() - 1);
+        syncBlockState();
+        setChanged();
+        return new ItemStack(GooseRegistry.GOOSE_EGG.get(), 1);
     }
 
     public boolean hasRottenEggs() {
-        for (int i = 0; i < this.eggCount; i++) {
-            if (this.eggRotten[i] || !this.eggAlive[i]) return true;
+        for (IncubatingEgg e : eggs) {
+            if (e.rotten) return true;
         }
         return false;
     }
 
-    public boolean forceHatchNow(ServerLevel level) {
-        if (this.eggCount <= 0) return false;
-        boolean any = false;
-        for (int i = 0; i < this.eggCount; i++) {
-            if (this.eggAlive[i] && !this.eggRotten[i]) {
-                spawnGosling(level, this.worldPosition);
-                any = true;
-            }
-        }
-        this.eggCount = 0;
-        for (int i = 0; i < MAX_EGGS; i++) {
-            this.eggAlive[i] = false;
-            this.eggRotten[i] = false;
-        }
-        sync();
-        return any;
-    }
-
-    public static void tick(Level level, BlockPos pos, BlockState state, GooseNestBlockEntity be) {
-        if (level.isClientSide || be.eggCount <= 0) return;
-        if (!(level instanceof ServerLevel serverLevel)) return;
-
-        boolean motherSitting = be.isMotherSitting(serverLevel, pos);
-        boolean changed = false;
-        boolean hatchedAny = false;
-
-        for (int i = 0; i < be.eggCount; i++) {
-            if (!be.eggAlive[i] || be.eggRotten[i]) continue;
-
-            be.eggTicks[i]++;
-
-            if (be.eggTicks[i] % 20 == 0) {
-                if (serverLevel.random.nextInt(90000) == 0) {
-                    be.eggAlive[i] = false;
-                    be.eggRotten[i] = true;
-                    changed = true;
-                    continue;
-                }
-
-                if (motherSitting) {
-                    be.eggWarmth[i] = Math.min(100.0f, be.eggWarmth[i] + 0.45f);
-                } else {
-                    be.eggWarmth[i] = Math.max(0.0f, be.eggWarmth[i] - 0.12f);
-                }
-
-                if (Float.compare(be.eggWarmth[i], 0.0f) <= 0) {
-                    be.eggAlive[i] = false;
-                    be.eggRotten[i] = true;
-                    changed = true;
-                    continue;
-                }
-            }
-
-            if (be.eggTicks[i] >= be.eggTargetTicks[i]) {
-                be.spawnGosling(serverLevel, pos);
-                be.eggAlive[i] = false;
-                hatchedAny = true;
-                changed = true;
-            }
-        }
-
-        if (hatchedAny) {
-            be.compactAliveEggs();
-        }
-
-        if (changed || (level.getGameTime() % 60 == 0)) {
-            be.sync();
+    public void discardRottenEggs() {
+        if (eggs.removeIf(e -> e.rotten)) {
+            syncBlockState();
+            setChanged();
         }
     }
 
-    private void compactAliveEggs() {
-        int write = 0;
-        for (int read = 0; read < this.eggCount; read++) {
-            if (this.eggAlive[read] || this.eggRotten[read]) {
-                this.eggTicks[write] = this.eggTicks[read];
-                this.eggTargetTicks[write] = this.eggTargetTicks[read];
-                this.eggWarmth[write] = this.eggWarmth[read];
-                this.eggAlive[write] = this.eggAlive[read];
-                this.eggRotten[write] = this.eggRotten[read];
-                write++;
-            }
-        }
-        this.eggCount = write;
+    public List<IncubatingEgg> getEggs() {
+        return eggs;
     }
 
-    private boolean isMotherSitting(ServerLevel level, BlockPos pos) {
-        if (this.motherUUID != null) {
-            Entity e = level.getEntity(this.motherUUID);
-            if (e instanceof FarmGooseEntity goose && goose.isAlive()) {
-                return goose.blockPosition().distSqr(pos) <= 4.0D;
-            }
-        }
-        var females = level.getEntitiesOfClass(FarmGooseEntity.class,
-                this.getRenderBoundingBox().inflate(1.5D),
-                g -> g.isAlive() && g.getGooseGender() == GooseGender.FEMALE);
-        return !females.isEmpty();
-    }
-
-    private void spawnGosling(ServerLevel level, BlockPos pos) {
-        FarmGooseEntity baby = GooseRegistry.FARM_GOOSE.get().create(level);
-        if (baby != null) {
-            GooseColor mc = GooseColor.byId(this.motherColorId);
-            GooseColor fc = GooseColor.byId(this.fatherColorId);
-            baby.setGooseColor(level.random.nextBoolean() ? mc : fc);
-            baby.setGooseGender(GooseGender.getRandom(level.random));
-            baby.setAgeDays(0);
-            baby.setMaxLifespanDays(730 + level.random.nextInt(71));
-            if (this.motherUUID != null) {
-                baby.setMotherUUID(this.motherUUID);
-            }
-            double ox = (level.random.nextDouble() - 0.5) * 0.6;
-            double oz = (level.random.nextDouble() - 0.5) * 0.6;
-            baby.moveTo(pos.getX() + 0.5 + ox, pos.getY() + 0.3, pos.getZ() + 0.5 + oz, level.random.nextFloat() * 360F, 0F);
-            level.addFreshEntity(baby);
-
-            level.playSound(null, pos, SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.0F, 1.35F);
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.04);
-        }
-    }
-
-    private void sync() {
-        this.setChanged();
-        if (this.level != null) {
+    private void syncBlockState() {
+        if (this.level != null && !this.level.isClientSide) {
             BlockState state = this.getBlockState();
             if (state.getBlock() instanceof GooseNestBlock) {
-                int visualEggs = Math.min(4, (this.eggCount + 4) / 5);
-                if (this.eggCount == 0) visualEggs = 0;
-                if (state.getValue(GooseNestBlock.EGGS) != visualEggs) {
-                    this.level.setBlock(this.worldPosition, state.setValue(GooseNestBlock.EGGS, visualEggs), 3);
+                int count = Math.min(MAX_EGGS, eggs.size());
+                if (state.getValue(GooseNestBlock.EGGS) != count) {
+                    this.level.setBlock(this.worldPosition, state.setValue(GooseNestBlock.EGGS, count), 3);
                 }
             }
-            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
     }
 
-    public int getEggCount() { return this.eggCount; }
-    public float getEggWarmth(int idx) { return (idx >= 0 && idx < MAX_EGGS) ? this.eggWarmth[idx] : 0.0f; }
-    public boolean isEggAlive(int idx) { return (idx >= 0 && idx < MAX_EGGS) && this.eggAlive[idx]; }
-    public boolean isEggRotten(int idx) { return (idx >= 0 && idx < MAX_EGGS) && this.eggRotten[idx]; }
-    public int getEggRemainingDays(int idx) {
-        if (idx < 0 || idx >= MAX_EGGS) return 0;
-        int remTicks = Math.max(0, this.eggTargetTicks[idx] - this.eggTicks[idx]);
-return (int) Math.ceil((double) remTicks / (double) ClimateManager.TICKS_PER_DAY);
-}
-@Nullable
-public UUID getMotherUUID() { return this.motherUUID; }
-@Nullable
-public UUID getFatherUUID() { return this.fatherUUID; }
-@Override
-protected void saveAdditional(CompoundTag tag) {
-super.saveAdditional(tag);
-tag.putInt("EggCount", this.eggCount);
-tag.putString("MotherColor", this.motherColorId);
-tag.putString("FatherColor", this.fatherColorId);
-tag.putBoolean("SleepingNest", this.sleepingNest);
-for (int i = 0; i < MAX_EGGS; i++) {
-tag.putInt("ETicks_" + i, this.eggTicks[i]);
-tag.putInt("ETarget_" + i, this.eggTargetTicks[i]);
-tag.putFloat("EWarmth_" + i, this.eggWarmth[i]);
-tag.putBoolean("EAlive_" + i, this.eggAlive[i]);
-tag.putBoolean("ERotten_" + i, this.eggRotten[i]);
-}
-if (this.motherUUID != null) tag.putUUID("MotherUUID", this.motherUUID);
-if (this.fatherUUID != null) tag.putUUID("FatherUUID", this.fatherUUID);
-}
-@Override
-public void load(CompoundTag tag) {
-super.load(tag);
-this.eggCount = Math.max(0, Math.min(MAX_EGGS, tag.getInt("EggCount")));
-if (tag.contains("MotherColor")) this.motherColorId = tag.getString("MotherColor");
-if (tag.contains("FatherColor")) this.fatherColorId = tag.getString("FatherColor");
-this.sleepingNest = tag.getBoolean("SleepingNest");
-for (int i = 0; i < MAX_EGGS; i++) {
-this.eggTicks[i] = tag.getInt("ETicks_" + i);
-this.eggTargetTicks[i] = tag.getInt("ETarget_" + i);
-this.eggWarmth[i] = tag.getFloat("EWarmth_" + i);
-this.eggAlive[i] = tag.getBoolean("EAlive_" + i);
-this.eggRotten[i] = tag.getBoolean("ERotten_" + i);
-}
-if (tag.hasUUID("MotherUUID")) this.motherUUID = tag.getUUID("MotherUUID");
-if (tag.hasUUID("FatherUUID")) this.fatherUUID = tag.getUUID("FatherUUID");
-}
-@Override
-public CompoundTag getUpdateTag() {
-CompoundTag tag = new CompoundTag();
-saveAdditional(tag);
-return tag;
-}
-@Nullable
-@Override
-public Packet getUpdatePacket() {
-return ClientboundBlockEntityDataPacket.create(this);
-}
+    public static void serverTick(Level level, BlockPos pos, BlockState state, GooseNestBlockEntity be) {
+        if (!(level instanceof ServerLevel serverLevel) || be.eggs.isEmpty()) return;
+
+        long ticks = ClimateManager.getCurrentTicks(serverLevel);
+        int currentDay = (int) (ticks / ClimateManager.TICKS_PER_DAY);
+        if (be.lastDayChecked == -1) {
+            be.lastDayChecked = currentDay;
+            return;
+        }
+        if (currentDay <= be.lastDayChecked) return;
+
+        int daysPassed = currentDay - be.lastDayChecked;
+        be.lastDayChecked = currentDay;
+
+        boolean motherSitting = false;
+        FarmGooseEntity motherEntity = null;
+        if (be.motherUUID != null && serverLevel.getEntity(be.motherUUID) instanceof FarmGooseEntity mom && mom.isAlive()) {
+            motherEntity = mom;
+            if (mom.blockPosition().distSqr(pos) <= 4.5D) {
+                motherSitting = true;
+            }
+        }
+
+        boolean changed = false;
+        var hatched = new ArrayList<IncubatingEgg>();
+
+        for (IncubatingEgg egg : be.eggs) {
+            egg.ageDays += daysPassed;
+            if (egg.ageDays >= 20 && !egg.rotten) {
+                egg.rotten = true;
+                changed = true;
+            }
+
+            if (egg.fertilized && !egg.rotten && motherSitting) {
+                egg.incubationDays += daysPassed;
+                changed = true;
+                if (egg.incubationDays >= 14) {
+                    hatched.add(egg);
+                }
+            }
+        }
+
+        for (IncubatingEgg ready : hatched) {
+            be.eggs.remove(ready);
+            FarmGooseEntity gosling = GooseRegistry.FARM_GOOSE.get().create(serverLevel);
+            if (gosling != null) {
+                gosling.moveTo(pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, serverLevel.random.nextFloat() * 360.0F, 0.0F);
+                gosling.setAgeDays(0);
+                gosling.setGooseColor(serverLevel.random.nextBoolean() ? ready.motherColor : ready.fatherColor);
+                gosling.setGooseGender(GooseGender.getRandom(serverLevel.random));
+                gosling.setMaxLifespanDays(730 + serverLevel.random.nextInt(71));
+                if (motherEntity != null) {
+                    gosling.setMotherUUID(motherEntity.getUUID());
+                }
+                serverLevel.addFreshEntity(gosling);
+                serverLevel.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 1.2F);
+            }
+            changed = true;
+        }
+
+        if (changed) {
+            be.syncBlockState();
+            be.setChanged();
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        ListTag list = new ListTag();
+        for (IncubatingEgg e : eggs) {
+            list.add(e.save());
+        }
+        tag.put("Eggs", list);
+        tag.putBoolean("SleepingNest", sleepingNest);
+        tag.putInt("LastDay", lastDayChecked);
+        if (motherUUID != null) tag.putUUID("MotherUUID", motherUUID);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        eggs.clear();
+        if (tag.contains("Eggs", Tag.TAG_LIST)) {
+            ListTag list = tag.getList("Eggs", Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                eggs.add(IncubatingEgg.load(list.getCompound(i)));
+            }
+        }
+        sleepingNest = tag.getBoolean("SleepingNest");
+        lastDayChecked = tag.getInt("LastDay");
+        if (tag.hasUUID("MotherUUID")) motherUUID = tag.getUUID("MotherUUID");
+    }
 }

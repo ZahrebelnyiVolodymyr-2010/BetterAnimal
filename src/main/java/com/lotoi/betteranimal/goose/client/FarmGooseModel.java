@@ -62,20 +62,22 @@ public class FarmGooseModel extends GeoModel<FarmGooseEntity> {
                 && animatable.level().getBlockState(aboveHead).isSolidRender(animatable.level(), aboveHead);
 
         if (neck != null && head != null && entityData != null) {
-            float yawRad = entityData.netHeadYaw() * Mth.DEG_TO_RAD;
-            float pitchRad = entityData.headPitch() * Mth.DEG_TO_RAD;
+            float yawRad = Mth.clamp(entityData.netHeadYaw(), -55.0F, 55.0F) * Mth.DEG_TO_RAD;
+            float pitchRad = Mth.clamp(entityData.headPitch(), -35.0F, 35.0F) * Mth.DEG_TO_RAD;
 
             if (lowCeiling) {
-                neck.setRotX(neck.getRotX() - 0.85F);
-                head.setRotX(head.getRotX() + 0.75F);
+                neck.setRotX(-0.85F);
+                head.setRotX(0.75F);
+                neck.setRotY(0.0F);
+                head.setRotY(0.0F);
             } else {
-                neck.setRotY(neck.getRotY() + yawRad * 0.45F);
-                neck.setRotZ(neck.getRotZ() - yawRad * 0.14F);
-                neck.setRotX(neck.getRotX() + pitchRad * 0.35F);
+                neck.setRotY(yawRad * 0.45F);
+                neck.setRotZ(-yawRad * 0.12F);
+                neck.setRotX(pitchRad * 0.35F);
 
-                head.setRotY(head.getRotY() + yawRad * 0.55F);
-                head.setRotX(head.getRotX() + pitchRad * 0.65F);
-                head.setRotZ(head.getRotZ() + yawRad * 0.12F);
+                head.setRotY(yawRad * 0.55F);
+                head.setRotX(pitchRad * 0.65F);
+                head.setRotZ(yawRad * 0.10F);
             }
         }
     }

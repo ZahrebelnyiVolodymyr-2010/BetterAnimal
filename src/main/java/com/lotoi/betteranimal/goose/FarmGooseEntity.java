@@ -1147,12 +1147,21 @@ return this.leader.isLeader() && this.leader.getRandom().nextInt(35) == 0;
 public void start() {
 long ticks = ClimateManager.getCurrentTicks(this.leader.level());
 int hour = ClimateManager.getHour(ticks);
-// 1) Вечерний пересчёт и заход в бочку-будку (с 19:30 до 05:30)
-if ((hour >= 19 || hour <= 5) && this.leader.homeBarrelPos != null) {
-this.leader.entityData.set(DATA_FLOCK_MOVING, true);
-this.leader.getNavigation().moveTo(this.leader.homeBarrelPos.getX() + 0.5, this.leader.homeBarrelPos.getY() + 0.25, this.leader.homeBarrelPos.getZ() + 0.5, this.speed * 1.15);
-return;
-}
+            // 1) Вечерний пересчёт и заход в бочку-будку (с 19:30 до 05:30)
+            boolean isNight = (hour >= 19) || !(hour > 5);
+            if (isNight && this.leader.homeBarrelPos != null) {
+                this.leader.entityData.set(DATA_FLOCK_MOVING, true);
+                BlockState bState = this.leader.level().getBlockState(this.leader.homeBarrelPos);
+                if (bState.getBlock() instanceof LeaderBarrelBlock) {
+                    BlockPos front = this.leader.homeBarrelPos.relative(bState.getValue(LeaderBarrelBlock.FACING));
+                    if (this.leader.blockPosition().distSqr(front) > 2.0D && this.leader.blockPosition().distSqr(this.leader.homeBarrelPos) > 2.0D) {
+                        this.leader.getNavigation().moveTo(front.getX() + 0.5, front.getY(), front.getZ() + 0.5, this.speed * 1.15);
+                    } else {
+                        this.leader.getNavigation().moveTo(this.leader.homeBarrelPos.getX() + 0.5, this.leader.homeBarrelPos.getY() + 0.2, this.leader.homeBarrelPos.getZ() + 0.5, this.speed);
+                    }
+                }
+                return;
+            }
 // 2) Активный дальний поиск водоёма (до 64 блоков и вниз с горки) и поход толпой к воде
 if (hour >= 10 && hour <= 17 && this.leader.canSwimInCurrentSeason(this.leader.level())) {
 if (this.leader.pondPos == null) {

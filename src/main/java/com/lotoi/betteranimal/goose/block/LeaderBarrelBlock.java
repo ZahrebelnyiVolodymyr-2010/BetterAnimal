@@ -80,4 +80,3 @@ public class LeaderBarrelBlock extends HorizontalDirectionalBlock {
         };
     }
 }
-

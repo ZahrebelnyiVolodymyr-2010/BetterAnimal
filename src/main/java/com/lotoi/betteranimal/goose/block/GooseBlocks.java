@@ -5,6 +5,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -51,7 +52,7 @@ public class GooseBlocks {
                     .noOcclusion()));
 
     public static final RegistryObject<Block> DOWN_BEDDING = BLOCKS.register("down_bedding",
-            () -> new DownBeddingBlock(BlockBehaviour.Properties.of()
+            () -> new CarpetBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOL)
                     .strength(0.2F)
                     .sound(SoundType.WOOL)
@@ -90,4 +91,3 @@ public class GooseBlocks {
         }
     }
 }
-

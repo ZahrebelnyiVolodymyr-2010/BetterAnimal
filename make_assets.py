@@ -1183,20 +1183,20 @@ write_json(f"{BLOCK_MODELS}/leader_barrel.json", {
     "ambientocclusion": False,
     "textures": {"wood": "betteranimal:block/wood_dark", "hoop": "betteranimal:block/barrel_hoop", "hay": "betteranimal:block/hay_0", "particle": "betteranimal:block/wood_dark"},
     "elements": [
-        box_elem(-1.5, 0, -1.5, 17.5, 1.5, 17.5, "#wood"),
-        box_elem(-1.5, 16.5, -1.5, 17.5, 18.0, 17.5, "#wood"),
-        box_elem(-2.0, 1.5, -1.5, -0.5, 16.5, 17.5, "#wood"),
-        box_elem(16.5, 1.5, -1.5, 18.0, 16.5, 17.5, "#wood"),
-        box_elem(-0.5, 1.5, 16.0, 16.5, 16.5, 17.5, "#wood"),
-        box_elem(-0.5, 1.5, -1.5, 16.5, 3.0, 0.0, "#wood"),
-        box_elem(-0.5, 14.5, -1.5, 16.5, 16.5, 0.0, "#wood"),
-        box_elem(-2.3, -0.3, 1.5, 18.3, 18.3, 3.0, "#hoop"),
-        box_elem(-2.3, -0.3, 13.0, 18.3, 18.3, 14.5, "#hoop"),
-        box_elem(0.5, 1.5, 1.5, 15.5, 3.0, 15.5, "#hay"),
-        box_elem(0.5, 3.0, 1.5, 15.5, 4.8, 3.2, "#hay"),
-        box_elem(0.5, 3.0, 13.8, 15.5, 4.8, 15.5, "#hay"),
-        box_elem(0.5, 3.0, 3.2, 2.2, 4.8, 13.8, "#hay"),
-        box_elem(13.8, 3.0, 3.2, 15.5, 4.8, 13.8, "#hay")
+        box_elem(0.5, 0, 0, 15.5, 1.5, 16, "#wood"),
+        box_elem(0.5, 14.5, 0, 15.5, 16, 16, "#wood"),
+        box_elem(0, 1.5, 0, 1.5, 14.5, 16, "#wood"),
+        box_elem(14.5, 1.5, 0, 16, 14.5, 16, "#wood"),
+        box_elem(1.5, 1.5, 14.5, 14.5, 14.5, 16, "#wood"),
+        box_elem(1.5, 1.5, 0, 14.5, 2.5, 1.2, "#wood"),
+        box_elem(1.5, 13.5, 0, 14.5, 14.5, 1.2, "#wood"),
+        box_elem(0, 0, 2.0, 16, 16, 3.2, "#hoop"),
+        box_elem(0, 0, 12.5, 16, 16, 13.7, "#hoop"),
+        box_elem(1.5, 1.5, 1.2, 14.5, 2.8, 14.5, "#hay"),
+        box_elem(1.5, 2.8, 1.2, 14.5, 4.2, 2.8, "#hay"),
+        box_elem(1.5, 2.8, 12.9, 14.5, 4.2, 14.5, "#hay"),
+        box_elem(1.5, 2.8, 2.8, 3.1, 4.2, 12.9, "#hay"),
+        box_elem(12.9, 2.8, 2.8, 14.5, 4.2, 12.9, "#hay")
     ]
 })
 write_json(f"{BLOCKSTATES}/leader_barrel.json", {

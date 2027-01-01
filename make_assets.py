@@ -1132,16 +1132,16 @@ goose_anims = {
             "neck": {"rotation": v(28, 72, 12)},
             "head": {"rotation": v(-18, 35, 10)}
         }},
-        "animation.farm_goose.sit_nest": {"loop": "hold_on_last_frame", "animation_length": 0.7, "bones": {
-            "body": {"position": v(0, -4.2, 0)},
-            "leg_l": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
-            "leg_r": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
+            "animation.farm_goose.sit_nest": {"loop": "hold_on_last_frame", "animation_length": 0.7, "bones": {
+            "body": {"position": v(0, -4.5, 0)},
+            "leg_l": {"position": v(0, -1.5, 0), "rotation": v(0, 0, 0)},
+            "leg_r": {"position": v(0, -1.5, 0), "rotation": v(0, 0, 0)},
             "neck": {"rotation": v(10, 0, 0)}
         }},
         "animation.farm_goose.sleep_tucked": {"loop": "hold_on_last_frame", "animation_length": 0.9, "bones": {
-            "body": {"position": v(0, -4.2, 0)},
-            "leg_l": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
-            "leg_r": {"position": v(0, 4.2, 0), "rotation": v(-65, 0, 0)},
+            "body": {"position": v(0, -4.5, 0)},
+            "leg_l": {"position": v(0, -1.5, 0), "rotation": v(0, 0, 0)},
+            "leg_r": {"position": v(0, -1.5, 0), "rotation": v(0, 0, 0)},
             "neck": {"rotation": v(32, 78, 15)},
             "head": {"rotation": v(-22, 42, 12)}
         }},

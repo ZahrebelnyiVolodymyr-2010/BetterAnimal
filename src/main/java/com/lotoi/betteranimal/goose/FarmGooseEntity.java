@@ -122,9 +122,8 @@ public class FarmGooseEntity extends Animal implements GeoEntity {
     private boolean wasInWater = false;
     private boolean pondValid = true;
     private int alarmCooldown = 0;
-       private int patrolStep = 0;
+    private int patrolStep = 0;
     private int doorCooldown = 0;
-
 
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.farm_goose.idle");
     private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.farm_goose.walk");
@@ -172,7 +171,7 @@ public class FarmGooseEntity extends Animal implements GeoEntity {
         this.entityData.define(DATA_MAX_LIFESPAN_DAYS, 760);
         this.entityData.define(DATA_LIVED_TICKS, 0L);
         this.entityData.define(DATA_STRESS, 0.0f);
-        this.entityData.define(DATA_HUNGER, 100.0f);
+this.entityData.define(DATA_HUNGER, 100.0f);
 this.entityData.define(DATA_THIRST, 100.0f);
 this.entityData.define(DATA_ACTION, 0);
 this.entityData.define(DATA_IS_LEADER, false);
@@ -189,30 +188,28 @@ ItemStack feather = new ItemStack(this.getGooseColor() == GooseColor.WHITE ? Goo
 level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, feather),
 this.getX(), this.getY() + 0.45D, this.getZ(), count, 0.35D, 0.25D, 0.35D, 0.08D);
 }
-// Умный маршрут через открытую дверь/калитку сарая (чтобы гуси не лезли на крышу)
-    public void navigateSmartTo(BlockPos finalTarget, double speed) {
-        if (this.level().isClientSide) return;
-        if (this.doorCooldown > 0) {
-            this.doorCooldown--;
-            this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
-            return;
-        }
-        boolean curInside = !this.level().canSeeSky(this.blockPosition().above());
-        boolean targetInside = !this.level().canSeeSky(finalTarget.above());
-
-        if (curInside != targetInside && this.blockPosition().distSqr(finalTarget) > 9.0D) {
-            BlockPos doorPos = findDoorwayBetween(this.blockPosition(), finalTarget, 12);
-            if (doorPos != null) {
-                if (this.blockPosition().distSqr(doorPos) > 2.5D) {
-                    this.getNavigation().moveTo(doorPos.getX() + 0.5, doorPos.getY(), doorPos.getZ() + 0.5, speed);
-                    return;
-                } else {
-                    this.doorCooldown = 50;
-                }
-            }
-        }
-        this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
-    }
+public void navigateSmartTo(BlockPos finalTarget, double speed) {
+if (this.level().isClientSide) return;
+if (this.doorCooldown > 0) {
+this.doorCooldown--;
+this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
+return;
+}
+boolean curInside = !this.level().canSeeSky(this.blockPosition().above());
+boolean targetInside = !this.level().canSeeSky(finalTarget.above());
+if (curInside != targetInside && this.blockPosition().distSqr(finalTarget) > 9.0D) {
+BlockPos doorPos = findDoorwayBetween(this.blockPosition(), finalTarget, 12);
+if (doorPos != null) {
+if (this.blockPosition().distSqr(doorPos) > 2.5D) {
+this.getNavigation().moveTo(doorPos.getX() + 0.5, doorPos.getY(), doorPos.getZ() + 0.5, speed);
+return;
+} else {
+this.doorCooldown = 50;
+}
+}
+}
+this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
+}
 @Nullable
 private BlockPos findDoorwayBetween(BlockPos a, BlockPos b, int radius) {
 BlockPos mid = new BlockPos((a.getX() + b.getX()) / 2, a.getY(), (a.getZ() + b.getZ()) / 2);
@@ -230,7 +227,6 @@ best = p.immutable();
 }
 }
 if (best != null) return best;
-// Если двери-блока нет, ищем порог-переход между крышей и небом
 for (BlockPos p : BlockPos.betweenClosed(mid.offset(-radius, -1, -radius), mid.offset(radius, 1, radius))) {
 if (this.level().isEmptyBlock(p) && this.level().isEmptyBlock(p.above()) && !this.level().isEmptyBlock(p.below())) {
 boolean pSky = this.level().canSeeSky(p.above());
@@ -262,6 +258,7 @@ this.goalSelector.addGoal(6, new GooseEatAndDrinkGoal(this, 1.15D));
 this.goalSelector.addGoal(7, new SitAndTendNestGoal(this, 1.1D));
 this.goalSelector.addGoal(8, new GoOutsideDaytimeGoal(this, 1.15D));
 this.goalSelector.addGoal(8, new GanderGuardNestGoal(this, 1.15D));
+this.goalSelector.addGoal(9, new FollowMotherGoslingGoal(this, 1.25D));
 this.goalSelector.addGoal(9, new MotherCareGoslingsGoal(this, 1.1D));
 this.goalSelector.addGoal(10, new GatherSticksAndWeaveGoal(this, 1.1D));
 this.goalSelector.addGoal(11, new LeaderFlockAndPatrolGoal(this, 1.12D));
@@ -344,7 +341,6 @@ this.entityData.set(DATA_OWNER_NAME, firstSeen.getName().getString());
 serverLevel.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.5, this.getZ(), 4, 0.2, 0.2, 0.2, 0.02);
 }
 }
-// Утренний подъём в 06:00: выход из сарая через дверь и разминка крыльев на дворе
 int hour = ClimateManager.getHour(worldTicks);
 if (hour == 6 && this.lastMorningStretchDay != currentDay && this.tickCount % 20 == 0) {
 this.lastMorningStretchDay = currentDay;
@@ -380,28 +376,28 @@ this.setThirst(Math.max(0.0f, this.getThirst() - 0.055f));
 }
 updateFlockAndBehavior(serverLevel, worldTicks);
 }
-            boolean inWater = this.isInWater();
-            if (inWater && this.getStage().getId() <= 2 && !this.learnedSwim) {
-                boolean momSwimming = false;
-                if (this.motherUUID != null && serverLevel.getEntity(this.motherUUID) instanceof FarmGooseEntity mom && mom.isInWater() && this.distanceToSqr(mom) <= 36.0D) {
-                    momSwimming = true;
-                }
-                if (momSwimming) {
-                    if (this.tickCount % 60 == 0) {
-                        this.learnedSwim = true;
-                    }
-                } else {
-                    BlockPos shore = findOutdoorYardSpot(serverLevel, 6);
-                    if (shore != null) {
-                        this.getNavigation().moveTo(shore.getX() + 0.5, shore.getY(), shore.getZ() + 0.5, 1.35D);
-                    }
-                }
-            }
-            if (this.wasInWater && !inWater) {
-                this.triggerAction(12, 24);
-                serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.3, this.getZ(), 10, 0.3, 0.2, 0.3, 0.06);
-            }
-            this.wasInWater = inWater;
+boolean inWater = this.isInWater();
+if (inWater && this.getStage().getId() <= 2 && !this.learnedSwim) {
+boolean momSwimming = false;
+if (this.motherUUID != null && serverLevel.getEntity(this.motherUUID) instanceof FarmGooseEntity mom && mom.isInWater() && this.distanceToSqr(mom) <= 36.0D) {
+momSwimming = true;
+}
+if (momSwimming) {
+if (this.tickCount % 60 == 0) {
+this.learnedSwim = true;
+}
+} else {
+BlockPos shore = findOutdoorYardSpot(serverLevel, 6);
+if (shore != null) {
+this.getNavigation().moveTo(shore.getX() + 0.5, shore.getY(), shore.getZ() + 0.5, 1.35D);
+}
+}
+}
+if (this.wasInWater && !inWater) {
+this.triggerAction(12, 24);
+serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.3, this.getZ(), 10, 0.3, 0.2, 0.3, 0.06);
+}
+this.wasInWater = inWater;
 if (this.threatTicks > 0) {
 this.threatTicks--;
 this.triggerAction(10, 8);
@@ -455,17 +451,18 @@ this.triggerAction(15, 80);
 }
 }
 }
-@Nullable
-private BlockPos findOutdoorYardSpot(ServerLevel level, int radius) {
-for (int i = 0; i < 16; i++) {
-BlockPos cand = this.blockPosition().offset(this.random.nextInt(radius * 2) - radius, 0, this.random.nextInt(radius * 2) - radius);
-if (level.canSeeSky(cand.above()) && level.isEmptyBlock(cand) && !level.isEmptyBlock(cand.below())) {
-return cand;
-}
-}
-return null;
-}
-     private void onGameDaysPassed(ServerLevel level, int days, long worldTicks) {
+        @Nullable
+    private BlockPos findOutdoorYardSpot(ServerLevel level, int radius) {
+        for (int i = 0; i < 16; i++) {
+            BlockPos cand = this.blockPosition().offset(this.random.nextInt(radius * 2) - radius, 0, this.random.nextInt(radius * 2) - radius);
+            if (level.canSeeSky(cand.above()) && level.isEmptyBlock(cand) && !level.isEmptyBlock(cand.below())) {
+                return cand;
+            }
+        }
+        return null;
+    }
+
+    private void onGameDaysPassed(ServerLevel level, int days, long worldTicks) {
         int newAge = this.getAgeDays() + days;
         this.setAgeDays(newAge);
 
@@ -533,24 +530,7 @@ return null;
             int month = ClimateManager.getMonthIndex(worldTicks);
             if ((month == 1 || month == 2) && males.size() > femalesCount && males.size() > 1 && this.random.nextInt(25) == 0) {
                 for (FarmGooseEntity rival : males) {
-                    if (rival != this && rival.getAgeDays() < this.getAgeDays()) {
-                        this.setTarget(rival);
-                        this.threatTicks = 25;
-                        break;
-                    }
-                }
-            }
-        } else {
-            this.entityData.set(DATA_IS_LEADER, false);
-        }
-
-        if (this.homeBarrelPos == null || !(level.getBlockState(this.homeBarrelPos).getBlock() instanceof LeaderBarrelBlock)) {
-            this.homeBarrelPos = findNearbyBarrel(level, this.blockPosition(), 28);
-        }
-
-        // Ночной дозор вожака в бочке + реакция на хищников (лисы, волки, зомби/монстры)
-        int hour = ClimateManager.getHour(worldTicks);
-        boolean isNight = (hour >= 19) || !(hour >= 6);
+                    if (rival != this && rival.getAgeDays() = 19) || !(hour >= 6);
         if (this.alarmCooldown == 0) {
             double watchRadius = (this.isLeader() && isNight) ? 10.0D : 12.0D;
             var threats = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(watchRadius),
@@ -623,7 +603,6 @@ return null;
         }
     }
 
-    // Кладочное гнездо (не путается со спальными гнёздами!)
     @Nullable
     private BlockPos findClutchNest(ServerLevel level) {
         BlockPos origin = this.homeBarrelPos != null ? this.homeBarrelPos : this.blockPosition();
@@ -683,11 +662,11 @@ return null;
 
     public boolean canSwimInCurrentSeason(Level level) {
         long ticks = ClimateManager.getCurrentTicks(level);
-        int month = ClimateManager.getMonthIndex(ticks);
-        if (month >= 11 || month <= 1) return false;
-        float temp = ClimateManager.getTemperatureAt(level, this.blockPosition());
-        if (Float.compare(temp, 4.0f) == -1) return false;
-        if (Float.compare(temp, 10.0f) == -1) return this.random.nextInt(3) == 0;
+int month = ClimateManager.getMonthIndex(ticks);
+if (month >= 11 || month <= 1) return false;
+float temp = ClimateManager.getTemperatureAt(level, this.blockPosition());
+if (Float.compare(temp, 4.0f) == -1) return false;
+if (Float.compare(temp, 10.0f) == -1) return this.random.nextInt(3) == 0;
 return true;
 }
 @Override
@@ -698,14 +677,13 @@ this.addStress(22.0f);
 if (this.level() instanceof ServerLevel sl) {
 this.spawnFeatherBurst(sl, 8);
 }
-            if (source.getEntity() instanceof LivingEntity attacker) {
-                if (attacker instanceof Player p && (p.isCreative() || p.isSpectator())) {
-                    return res;
-                }
-                if (attacker instanceof Player p) {
-                    this.grudgeDays.put(p.getUUID(), 5);
-                }
-
+if (source.getEntity() instanceof LivingEntity attacker) {
+if (attacker instanceof Player p && (p.isCreative() || p.isSpectator())) {
+return res;
+}
+if (attacker instanceof Player p) {
+this.grudgeDays.put(p.getUUID(), 5);
+}
 if (Float.compare(this.getHealth(), 5.0f) == -1 && attacker instanceof FarmGooseEntity) {
 this.setTarget(null);
 this.rageTicks = 0;
@@ -894,15 +872,17 @@ return state.setAndContinue(ANIM_IDLE);
 }
 @Override
 public AnimatableInstanceCache getAnimatableInstanceCache() { return this.cache; }
-static class GooseHitAndRunAttackGoal extends Goal {
-private final FarmGooseEntity goose;
-private final double speed;
-private int hitCooldown = 0;
-public GooseHitAndRunAttackGoal(FarmGooseEntity goose, double speed) {
-this.goose = goose;
-this.speed = speed;
-this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-}
+        static class GooseHitAndRunAttackGoal extends Goal {
+        private final FarmGooseEntity goose;
+        private final double speed;
+        private int hitCooldown = 0;
+
+        public GooseHitAndRunAttackGoal(FarmGooseEntity goose, double speed) {
+            this.goose = goose;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
         @Override
         public boolean canUse() {
             if (this.goose.getStage().getId() <= 3 || this.goose.threatTicks > 0) return false;
@@ -914,189 +894,209 @@ this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
             }
             return target != null && target.isAlive();
         }
-@Override
-public void tick() {
-LivingEntity target = this.goose.getTarget();
-if (target == null) return;
-this.goose.getLookControl().setLookAt(target, 30.0F, 30.0F);
-if (this.hitCooldown > 0) {
-this.hitCooldown--;
-return;
-}
-double distSq = this.goose.distanceToSqr(target);
-if (distSq > 2.2D) {
-this.goose.getNavigation().moveTo(target, this.speed);
-} else {
-this.goose.doHurtTarget(target);
-this.goose.playSound(GooseRegistry.GOOSE_HISS.get(), 0.75F, 1.05F);
-this.hitCooldown = 22;
-Vec3 back = this.goose.position().subtract(target.position()).normalize();
-double sideX = -back.z * (this.goose.random.nextBoolean() ? 1.2 : -1.2);
-double sideZ = back.x * (this.goose.random.nextBoolean() ? 1.2 : -1.2);
-this.goose.getNavigation().moveTo(this.goose.getX() + back.x * 1.8 + sideX, this.goose.getY(), this.goose.getZ() + back.z * 1.8 + sideZ, this.speed);
-}
-}
-}
-static class ProtectGoslingsWallGoal extends Goal {
-private final FarmGooseEntity adult;
-private final double speed;
-private LivingEntity threat;
-private FarmGooseEntity baby;
-public ProtectGoslingsWallGoal(FarmGooseEntity adult, double speed) {
-this.adult = adult;
-this.speed = speed;
-this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-}
-@Override
-public boolean canUse() {
-if (this.adult.getStage().getId() <= 3) return false;
-var babies = this.adult.level().getEntitiesOfClass(FarmGooseEntity.class, this.adult.getBoundingBox().inflate(10.0D),
-g -> g.getStage().getId() <= 2);
-if (babies.isEmpty()) return false;
-var threats = this.adult.level().getEntitiesOfClass(LivingEntity.class, this.adult.getBoundingBox().inflate(10.0D),
-e -> e instanceof Fox || e instanceof Wolf || e instanceof Monster);
-if (threats.isEmpty()) return false;
-this.baby = babies.get(0);
-this.threat = threats.get(0);
-return true;
-}
-@Override
-public void tick() {
-if (this.baby == null || this.threat == null) return;
-Vec3 mid = this.baby.position().lerp(this.threat.position(), 0.45D);
-this.adult.getNavigation().moveTo(mid.x, mid.y, mid.z, this.speed);
-this.adult.triggerAction(10, 10);
-if (Double.compare(this.adult.distanceToSqr(this.threat), 9.0D) == -1) {
-this.adult.setTarget(this.threat);
-this.adult.rageTicks = 120;
-}
-}
-}
-// Ночной сон с 19:30 до 06:00: каждый гусь занимает свободное спальное гнездо в радиусе 15 блоков и спит с головой под крылом
-static class NightRoostInNestGoal extends Goal {
-private final FarmGooseEntity goose;
-private final double speed;
-public NightRoostInNestGoal(FarmGooseEntity goose, double speed) {
-this.goose = goose;
-this.speed = speed;
-this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP));
-}
-@Override
-public boolean canUse() {
-if (this.goose.isLeader() || this.goose.rageTicks > 0) return false;
-long ticks = ClimateManager.getCurrentTicks(this.goose.level());
-int hour = ClimateManager.getHour(ticks);
-boolean isNight = (hour >= 19) || !(hour >= 6);
-if (!isNight) return false;
-if (this.goose.sleepNestPos == null || !(this.goose.level().getBlockEntity(this.goose.sleepNestPos) instanceof GooseNestBlockEntity)) {
-this.goose.sleepNestPos = findFreeSleepNest();
-}
-return this.goose.sleepNestPos != null;
-}
-@Override
-public boolean canContinueToUse() {
-if (this.goose.rageTicks > 0 || this.goose.sleepNestPos == null) return false;
-long ticks = ClimateManager.getCurrentTicks(this.goose.level());
-int hour = ClimateManager.getHour(ticks);
-return (hour >= 19) || !(hour >= 6);
-}
-@Nullable
-private BlockPos findFreeSleepNest() {
-BlockPos center = this.goose.homeBarrelPos != null ? this.goose.homeBarrelPos : this.goose.blockPosition();
-var others = this.goose.level().getEntitiesOfClass(FarmGooseEntity.class, this.goose.getBoundingBox().inflate(24.0D), g -> g != this.goose);
-BlockPos best = null;
-double bestDist = Double.MAX_VALUE;
-for (BlockPos p : BlockPos.betweenClosed(center.offset(-15, -3, -15), center.offset(15, 4, 15))) {
-if (this.goose.level().getBlockEntity(p) instanceof GooseNestBlockEntity nest) {
-if (nest.getEggCount() > 0 && !this.goose.getUUID().equals(nest.getMotherUUID())) continue;
-boolean taken = false;
-for (FarmGooseEntity other : others) {
-if (p.equals(other.sleepNestPos) || p.equals(other.clutchNestPos)) {
-taken = true;
-break;
-}
-}
-if (!taken) {
-double d = this.goose.blockPosition().distSqr(p);
-if (Double.compare(d, bestDist) == -1) {
-bestDist = d;
-best = p.immutable();
-}
-}
-}
-}
-return best;
-}
-@Override
-public void tick() {
-if (this.goose.sleepNestPos == null) return;
-if (this.goose.blockPosition().distSqr(this.goose.sleepNestPos) > 1.4D) {
-this.goose.navigateSmartTo(this.goose.sleepNestPos, this.speed);
-} else {
-this.goose.getNavigation().stop();
-this.goose.setDeltaMovement(Vec3.ZERO);
-this.goose.triggerAction(11, 20);
-}
-}
-}
-// Приоритетный поиск кормушек: 1) Корыто (WoodenTroughBlock) -> 2) Трава/зерно -> 3) Кроличьи кормушки (только если корыт нет)
-static class GooseEatAndDrinkGoal extends Goal {
-private final FarmGooseEntity goose;
-private final double speed;
-private BlockPos targetPos;
-private ItemEntity targetGrain;
-private boolean isDrinkMode;
-private int actionTicks;
-public GooseEatAndDrinkGoal(FarmGooseEntity goose, double speed) {
-this.goose = goose;
-this.speed = speed;
-this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-}
-@Override
-public boolean canUse() {
-if (this.goose.getAgeDays() <= 1) return false;
-boolean needFood = Float.compare(this.goose.getHunger(), 78.0f) == -1;
-boolean needWater = Float.compare(this.goose.getThirst(), 78.0f) == -1;
-if (!needFood && !needWater) return false;
-if (this.goose.getStage().getId() <= 2) {
-if (needFood && !this.goose.learnedEat) return checkMotherTeaching(true);
-if (needWater && !this.goose.learnedDrink) return checkMotherTeaching(false);
-}
-this.isDrinkMode = needWater && (!needFood || Float.compare(this.goose.getThirst(), this.goose.getHunger()) == -1);
-this.targetGrain = null;
-this.targetPos = findBestSource(this.isDrinkMode);
-if (this.targetPos == null && !this.isDrinkMode) {
-var grains = this.goose.level().getEntitiesOfClass(ItemEntity.class, this.goose.getBoundingBox().inflate(8.0D),
-e -> this.goose.isFood(e.getItem()));
-if (!grains.isEmpty()) {
-this.targetGrain = grains.get(0);
-return true;
-}
-}
-return this.targetPos != null;
-}
-private boolean checkMotherTeaching(boolean eat) {
-if (this.goose.motherUUID == null || !(this.goose.level() instanceof ServerLevel sl)) return false;
-if (sl.getEntity(this.goose.motherUUID) instanceof FarmGooseEntity mom && mom.entityData.get(DATA_ACTION) == 9) {
-if (eat) this.goose.learnedEat = true;
-else this.goose.learnedDrink = true;
-}
-return false;
-}
-@Nullable
-private BlockPos findBestSource(boolean drink) {
-BlockPos origin = this.goose.blockPosition();
-BlockPos bestTrough = null;
-double bestTroughDist = Double.MAX_VALUE;
-BlockPos bestSecondary = null;
-double bestSecDist = Double.MAX_VALUE;
-BlockPos bestRabbitBowl = null;
-double bestRabbitDist = Double.MAX_VALUE;
-for (BlockPos p : BlockPos.betweenClosed(origin.offset(-16, -3, -16), origin.offset(16, 3, 16))) {
-BlockState s = this.goose.level().getBlockState(p);
-double d = origin.distSqr(p);
-// Приоритет 1: Продолговатое корыто для гусей
-if (s.getBlock() instanceof WoodenTroughBlock) {
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.goose.getTarget();
+            if (target == null) return;
+            this.goose.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            if (this.hitCooldown > 0) {
+                this.hitCooldown--;
+                return;
+            }
+            double distSq = this.goose.distanceToSqr(target);
+            if (distSq > 2.2D) {
+                this.goose.getNavigation().moveTo(target, this.speed);
+            } else {
+                this.goose.doHurtTarget(target);
+                this.goose.playSound(GooseRegistry.GOOSE_HISS.get(), 0.75F, 1.05F);
+                this.hitCooldown = 22;
+                Vec3 back = this.goose.position().subtract(target.position()).normalize();
+                double sideX = -back.z * (this.goose.random.nextBoolean() ? 1.2 : -1.2);
+                double sideZ = back.x * (this.goose.random.nextBoolean() ? 1.2 : -1.2);
+                this.goose.getNavigation().moveTo(this.goose.getX() + back.x * 1.8 + sideX, this.goose.getY(), this.goose.getZ() + back.z * 1.8 + sideZ, this.speed);
+            }
+        }
+    }
+
+    static class ProtectGoslingsWallGoal extends Goal {
+        private final FarmGooseEntity adult;
+        private final double speed;
+        private LivingEntity threat;
+        private FarmGooseEntity baby;
+
+        public ProtectGoslingsWallGoal(FarmGooseEntity adult, double speed) {
+            this.adult = adult;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.adult.getStage().getId() <= 3) return false;
+            var babies = this.adult.level().getEntitiesOfClass(FarmGooseEntity.class, this.adult.getBoundingBox().inflate(10.0D),
+                    g -> g.getStage().getId() <= 2);
+            if (babies.isEmpty()) return false;
+            var threats = this.adult.level().getEntitiesOfClass(LivingEntity.class, this.adult.getBoundingBox().inflate(10.0D),
+                    e -> e instanceof Fox || e instanceof Wolf || e instanceof Monster);
+            if (threats.isEmpty()) return false;
+            this.baby = babies.get(0);
+            this.threat = threats.get(0);
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (this.baby == null || this.threat == null) return;
+            Vec3 mid = this.baby.position().lerp(this.threat.position(), 0.45D);
+            this.adult.getNavigation().moveTo(mid.x, mid.y, mid.z, this.speed);
+            this.adult.triggerAction(10, 10);
+            if (Double.compare(this.adult.distanceToSqr(this.threat), 9.0D) == -1) {
+                this.adult.setTarget(this.threat);
+                this.adult.rageTicks = 120;
+            }
+        }
+    }
+
+    static class NightRoostInNestGoal extends Goal {
+        private final FarmGooseEntity goose;
+        private final double speed;
+
+        public NightRoostInNestGoal(FarmGooseEntity goose, double speed) {
+            this.goose = goose;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.goose.isLeader() || this.goose.rageTicks > 0) return false;
+            long ticks = ClimateManager.getCurrentTicks(this.goose.level());
+            int hour = ClimateManager.getHour(ticks);
+            boolean isNight = (hour >= 19) || !(hour >= 6);
+            if (!isNight) return false;
+
+            if (this.goose.sleepNestPos == null || !(this.goose.level().getBlockEntity(this.goose.sleepNestPos) instanceof GooseNestBlockEntity)) {
+                this.goose.sleepNestPos = findFreeSleepNest();
+            }
+            return this.goose.sleepNestPos != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (this.goose.rageTicks > 0 || this.goose.sleepNestPos == null) return false;
+            long ticks = ClimateManager.getCurrentTicks(this.goose.level());
+            int hour = ClimateManager.getHour(ticks);
+            return (hour >= 19) || !(hour >= 6);
+        }
+
+        @Nullable
+        private BlockPos findFreeSleepNest() {
+            BlockPos center = this.goose.homeBarrelPos != null ? this.goose.homeBarrelPos : this.goose.blockPosition();
+            var others = this.goose.level().getEntitiesOfClass(FarmGooseEntity.class, this.goose.getBoundingBox().inflate(24.0D), g -> g != this.goose);
+            BlockPos best = null;
+            double bestDist = Double.MAX_VALUE;
+
+            for (BlockPos p : BlockPos.betweenClosed(center.offset(-15, -3, -15), center.offset(15, 4, 15))) {
+                if (this.goose.level().getBlockEntity(p) instanceof GooseNestBlockEntity nest) {
+                    if (nest.getEggCount() > 0 && !this.goose.getUUID().equals(nest.getMotherUUID())) continue;
+                    boolean taken = false;
+                    for (FarmGooseEntity other : others) {
+                        if (p.equals(other.sleepNestPos) || p.equals(other.clutchNestPos)) {
+                            taken = true;
+                            break;
+                        }
+                    }
+                    if (!taken) {
+                        double d = this.goose.blockPosition().distSqr(p);
+                        if (Double.compare(d, bestDist) == -1) {
+                            bestDist = d;
+                            best = p.immutable();
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public void tick() {
+            if (this.goose.sleepNestPos == null) return;
+            if (this.goose.blockPosition().distSqr(this.goose.sleepNestPos) > 1.4D) {
+                this.goose.navigateSmartTo(this.goose.sleepNestPos, this.speed);
+            } else {
+                this.goose.getNavigation().stop();
+                this.goose.setDeltaMovement(Vec3.ZERO);
+                this.goose.triggerAction(11, 20);
+            }
+        }
+    }
+
+    static class GooseEatAndDrinkGoal extends Goal {
+        private final FarmGooseEntity goose;
+        private final double speed;
+        private BlockPos targetPos;
+        private ItemEntity targetGrain;
+        private boolean isDrinkMode;
+        private int actionTicks;
+
+        public GooseEatAndDrinkGoal(FarmGooseEntity goose, double speed) {
+            this.goose = goose;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.goose.getAgeDays() <= 1) return false;
+            boolean needFood = Float.compare(this.goose.getHunger(), 78.0f) == -1;
+            boolean needWater = Float.compare(this.goose.getThirst(), 78.0f) == -1;
+            if (!needFood && !needWater) return false;
+
+            if (this.goose.getStage().getId() <= 2) {
+                if (needFood && !this.goose.learnedEat) return checkMotherTeaching(true);
+                if (needWater && !this.goose.learnedDrink) return checkMotherTeaching(false);
+            }
+
+            this.isDrinkMode = needWater && (!needFood || Float.compare(this.goose.getThirst(), this.goose.getHunger()) == -1);
+            this.targetGrain = null;
+            this.targetPos = findBestSource(this.isDrinkMode);
+
+            if (this.targetPos == null && !this.isDrinkMode) {
+                var grains = this.goose.level().getEntitiesOfClass(ItemEntity.class, this.goose.getBoundingBox().inflate(8.0D),
+                        e -> this.goose.isFood(e.getItem()));
+                if (!grains.isEmpty()) {
+                    this.targetGrain = grains.get(0);
+                    return true;
+                }
+            }
+            return this.targetPos != null;
+        }
+
+        private boolean checkMotherTeaching(boolean eat) {
+            if (this.goose.motherUUID == null || !(this.goose.level() instanceof ServerLevel sl)) return false;
+            if (sl.getEntity(this.goose.motherUUID) instanceof FarmGooseEntity mom && mom.entityData.get(DATA_ACTION) == 9) {
+                if (eat) this.goose.learnedEat = true;
+                else this.goose.learnedDrink = true;
+            }
+            return false;
+        }
+
+        @Nullable
+        private BlockPos findBestSource(boolean drink) {
+            BlockPos origin = this.goose.blockPosition();
+            BlockPos bestTrough = null;
+            double bestTroughDist = Double.MAX_VALUE;
+            BlockPos bestSecondary = null;
+            double bestSecDist = Double.MAX_VALUE;
+            BlockPos bestRabbitBowl = null;
+            double bestRabbitDist = Double.MAX_VALUE;
+
+            for (BlockPos p : BlockPos.betweenClosed(origin.offset(-16, -3, -16), origin.offset(16, 3, 16))) {
+                BlockState s = this.goose.level().getBlockState(p);
+                double d = origin.distSqr(p);
+
+                if (s.getBlock() instanceof WoodenTroughBlock) {
 int c = s.getValue(WoodenTroughBlock.CONTENT);
 int lvl = s.getValue(WoodenTroughBlock.LEVEL);
 if (lvl > 0 && ((drink && c == 2) || (!drink && c == 1))) {
@@ -1107,7 +1107,6 @@ bestTrough = p.immutable();
 }
 continue;
 }
-// Приоритет 2: Открытая вода, трава или спелые посевы
 if (drink && s.getFluidState().is(FluidTags.WATER)) {
 if (Double.compare(d, bestSecDist) == -1) {
 bestSecDist = d;
@@ -1119,7 +1118,6 @@ bestSecDist = d;
 bestSecondary = p.immutable();
 }
 }
-// Приоритет 3 (самый последний): Кроличьи кормушки/поилки — только если корыт нет вообще!
 if (drink && s.getBlock() instanceof WatererBlock && s.getValue(WatererBlock.LEVEL) > 0) {
 if (Double.compare(d, bestRabbitDist) == -1) {
 bestRabbitDist = d;
@@ -1226,43 +1224,38 @@ nest.discardRottenEggs();
 }
 }
 }
-    static class GanderGuardNestGoal extends Goal {
-        private final FarmGooseEntity gander;
-        private final double speed;
-        private BlockPos guardPos;
-
-        public GanderGuardNestGoal(FarmGooseEntity gander, double speed) {
-            this.gander = gander;
-            this.speed = speed;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.gander.isLeader() || this.gander.getGooseGender() != GooseGender.MALE || this.gander.getStage().getId() <= 3) return false;
-            long ticks = ClimateManager.getCurrentTicks(this.gander.level());
-            int hour = ClimateManager.getHour(ticks);
-            if (hour >= 7 && hour <= 18) return false;
-
-            var females = this.gander.level().getEntitiesOfClass(FarmGooseEntity.class, this.gander.getBoundingBox().inflate(14.0D),
-                    f -> f.getGooseGender() == GooseGender.FEMALE && f.clutchNestPos != null);
-            if (females.isEmpty()) return false;
-            this.guardPos = females.get(0).clutchNestPos;
-            return this.guardPos != null;
-        }
-
-        @Override
-        public void tick() {
-            if (this.gander.blockPosition().distSqr(this.guardPos) > 9.0D) {
-                this.gander.navigateSmartTo(this.guardPos.offset(1, 0, 1), this.speed);
-            }
-            Player intruder = this.gander.level().getNearestPlayer(this.gander, 3.5D);
-            if (intruder != null && !intruder.isCreative() && !intruder.isSpectator() && !this.gander.isImprintedTo(intruder) && !intruder.isShiftKeyDown()) {
-                this.gander.setTarget(intruder);
-                this.gander.threatTicks = 25;
-            }
-        }
-    }
+static class GanderGuardNestGoal extends Goal {
+private final FarmGooseEntity gander;
+private final double speed;
+private BlockPos guardPos;
+public GanderGuardNestGoal(FarmGooseEntity gander, double speed) {
+this.gander = gander;
+this.speed = speed;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+}
+@Override
+public boolean canUse() {
+if (this.gander.isLeader() || this.gander.getGooseGender() != GooseGender.MALE || this.gander.getStage().getId() <= 3) return false;
+long ticks = ClimateManager.getCurrentTicks(this.gander.level());
+int hour = ClimateManager.getHour(ticks);
+if (hour >= 7 && hour <= 18) return false;
+var females = this.gander.level().getEntitiesOfClass(FarmGooseEntity.class, this.gander.getBoundingBox().inflate(14.0D),
+f -> f.getGooseGender() == GooseGender.FEMALE && f.clutchNestPos != null);
+if (females.isEmpty()) return false;
+this.guardPos = females.get(0).clutchNestPos;
+return this.guardPos != null;
+}
+@Override
+public void tick() {
+if (this.gander.blockPosition().distSqr(this.guardPos) > 9.0D) {
+this.gander.navigateSmartTo(this.guardPos.offset(1, 0, 1), this.speed);
+}
+Player intruder = this.gander.level().getNearestPlayer(this.gander, 3.5D);
+if (intruder != null && !intruder.isCreative() && !intruder.isSpectator() && !this.gander.isImprintedTo(intruder) && !intruder.isShiftKeyDown()) {
+this.gander.setTarget(intruder);
+this.gander.threatTicks = 25;
+}
+}
 }
 static class FollowMotherGoslingGoal extends Goal {
 private final FarmGooseEntity baby;
@@ -1291,7 +1284,6 @@ this.baby.getNavigation().moveTo(this.mom, this.speed);
 }
 }
 }
-// Плетение спальных гнёзд в радиусе 15 блоков от бочки вожака, пока гнёзд меньше чем взрослых гусей в стае
 static class GatherSticksAndWeaveGoal extends Goal {
 private final FarmGooseEntity goose;
 private final double speed;
@@ -1359,17 +1351,17 @@ this.leader = leader;
 this.speed = speed;
 this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 }
-        @Override
-        public boolean canUse() {
-            if (!this.leader.isLeader()) return false;
-            long ticks = ClimateManager.getCurrentTicks(this.leader.level());
-            int hour = ClimateManager.getHour(ticks);
-            boolean isDay = (hour >= 6) && (hour <= 18);
-            if (isDay && !this.leader.level().canSeeSky(this.leader.blockPosition().above())) {
-                return true;
-            }
-            return this.leader.getRandom().nextInt(25) == 0;
-        }
+@Override
+public boolean canUse() {
+if (!this.leader.isLeader()) return false;
+long ticks = ClimateManager.getCurrentTicks(this.leader.level());
+int hour = ClimateManager.getHour(ticks);
+boolean isDay = (hour >= 6) && (hour <= 18);
+if (isDay && !this.leader.level().canSeeSky(this.leader.blockPosition().above())) {
+return true;
+}
+return this.leader.getRandom().nextInt(25) == 0;
+}
 @Override
 public void start() {
 long ticks = ClimateManager.getCurrentTicks(this.leader.level());
@@ -1430,238 +1422,211 @@ this.leader.navigateSmartTo(dest, spd);
 }
 }
 }
-    static class FollowLeaderCrowdGoal extends Goal {
-        private final FarmGooseEntity member;
-        private final double speed;
-        private FarmGooseEntity leader;
-
-        public FollowLeaderCrowdGoal(FarmGooseEntity member, double speed) {
-            this.member = member;
-            this.speed = speed;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.member.isLeader() || this.member.getStage().getId() <= 2) return false;
-            long ticks = ClimateManager.getCurrentTicks(this.member.level());
-            int hour = ClimateManager.getHour(ticks);
-            boolean isNight = (hour >= 19) || !(hour >= 6);
-            if (isNight) return false;
-
-            var leaders = this.member.level().getEntitiesOfClass(FarmGooseEntity.class, this.member.getBoundingBox().inflate(48.0D), FarmGooseEntity::isLeader);
-            if (leaders.isEmpty()) return false;
-            FarmGooseEntity l = leaders.get(0);
-
-            double maxDistSq = l.isFlockMoving() ? 16.0D : 81.0D;
-            if (this.member.distanceToSqr(l) > maxDistSq) {
-                this.leader = l;
-                return true;
-            }
-            return false;
-        }
-
-        @Override
-        public void tick() {
-            if (this.leader != null) {
-                double angle = ((this.member.getId() * 2.1) + (this.member.tickCount * 0.01)) % (Math.PI * 2);
-                double radius = 2.0D + (this.member.getId() % 4) * 1.1D;
-                BlockPos crowdDest = BlockPos.containing(this.leader.getX() + Math.cos(angle) * radius, this.leader.getY(), this.leader.getZ() + Math.sin(angle) * radius);
-                this.member.navigateSmartTo(crowdDest, this.speed);
-            }
-        }
-    }
-
-    static class SeekAndSwimPondGoal extends Goal {
-        private final FarmGooseEntity goose;
-        private final double speed;
-        private BlockPos waterTarget;
-        private boolean wantsToSwimToday;
-
-        public SeekAndSwimPondGoal(FarmGooseEntity goose, double speed) {
-            this.goose = goose;
-            this.speed = speed;
-            this.wantsToSwimToday = (goose.getId() % 100) < 58;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.goose.getStage().getId() <= 2 && !this.goose.learnedSwim) return false;
-            if (this.goose.isInWater()) {
-                return this.goose.getRandom().nextInt(55) == 0;
-            }
-            if (!this.goose.canSwimInCurrentSeason(this.goose.level())) return false;
-
-            if (!this.wantsToSwimToday && !this.goose.level().isRainingAt(this.goose.blockPosition())) {
-                if (this.goose.getRandom().nextInt(220) == 0 && this.goose.actionTimer == 0) {
-                    this.goose.triggerAction(this.goose.random.nextBoolean() ? 6 : 15, 50);
-                }
-                return false;
-            }
-
-            boolean raining = this.goose.level().isRainingAt(this.goose.blockPosition());
-            if (this.goose.getRandom().nextInt(raining ? 60 : 160) != 0) return false;
-
-            this.waterTarget = this.goose.findDistantWater(this.goose.level(), this.goose.blockPosition());
-            return this.waterTarget != null;
-        }
-
-        @Override
-        public void start() {
-            if (this.goose.isInWater()) {
-                if (this.goose.random.nextBoolean()) {
-                    this.goose.triggerAction(13, 28);
-                    this.goose.playSound(GooseRegistry.GOOSE_SWIM.get(), 0.85F, 1.0F);
-                    if (this.goose.level() instanceof ServerLevel sl) {
-                        sl.sendParticles(ParticleTypes.SPLASH, this.goose.getX(), this.goose.getY() + 0.35, this.goose.getZ(), 14, 0.4, 0.2, 0.4, 0.08);
-                    }
-                } else {
-                    this.goose.triggerAction(5, 34);
-                    this.goose.setHunger(Math.min(100.0f, this.goose.getHunger() + 18.0f));
-                }
-            } else if (this.waterTarget != null) {
-                this.goose.triggerAction(16, 22);
-                Vec3 cur = this.goose.position();
-                Vec3 dest = Vec3.atCenterOf(this.waterTarget);
-                Vec3 step = cur.distanceTo(dest) > 14.0D ? cur.add(dest.subtract(cur).normalize().scale(14.0D)) : dest;
-                this.goose.navigateSmartTo(BlockPos.containing(step), this.speed);
-            }
-        }
-    }
-
-    static class CautiousHandPeckGoal extends Goal {
-        private final FarmGooseEntity goose;
-        private final double speed;
-        private Player feeder;
-        private int peckTimer = 0;
-
-        public CautiousHandPeckGoal(FarmGooseEntity goose, double speed) {
-            this.goose = goose;
-            this.speed = speed;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            Player p = this.goose.level().getNearestPlayer(this.goose, 8.0D);
-            if (p == null) return false;
-            if (this.goose.isFood(p.getMainHandItem()) || this.goose.isFood(p.getOffhandItem())) {
-                this.feeder = p;
-                return true;
-            }
-            return false;
-        }
-
-        @Override
-        public void start() {
-            this.peckTimer = 0;
-        }
-
-        @Override
-        public void tick() {
-            if (this.feeder == null) return;
-            this.goose.getLookControl().setLookAt(this.feeder, 30.0F, 30.0F);
-            double distSq = this.goose.distanceToSqr(this.feeder);
-            double desiredDistSq = this.feeder.isShiftKeyDown() ? 2.2D : 4.2D;
-
-            if (distSq > desiredDistSq + 0.8D) {
-                this.goose.getNavigation().moveTo(this.feeder, this.speed);
-            } else {
-                this.goose.getNavigation().stop();
-                this.peckTimer++;
-                if (this.peckTimer == 15) {
-                    this.goose.triggerAction(9, 14);
-                    Vec3 stepBack = this.goose.position().subtract(this.feeder.position()).normalize().scale(0.8D);
-                    this.goose.getNavigation().moveTo(this.goose.getX() + stepBack.x, this.goose.getY(), this.goose.getZ() + stepBack.z, this.speed);
-                }
-            }
-        }
-    }
-
-    static class CuriousInspectGoal extends Goal {
-        private final FarmGooseEntity goose;
-        private final double speed;
-        private ItemEntity shinyItem;
-        private BlockPos chestPos;
-        private int inspectTicks;
-
-        public CuriousInspectGoal(FarmGooseEntity goose, double speed) {
-            this.goose = goose;
-            this.speed = speed;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.goose.getRandom().nextInt(90) != 0) return false;
-            var items = this.goose.level().getEntitiesOfClass(ItemEntity.class, this.goose.getBoundingBox().inflate(7.0D),
-                    e -> e.getItem().is(Items.GOLD_NUGGET) || e.getItem().is(Items.IRON_NUGGET) || e.getItem().is(Items.EMERALD) || e.getItem().is(Items.DIAMOND));
-            if (!items.isEmpty()) {
-                this.shinyItem = items.get(0);
-                this.chestPos = null;
-                return true;
-            }
-            BlockPos origin = this.goose.blockPosition();
-            for (BlockPos p : BlockPos.betweenClosed(origin.offset(-6, -1, -6), origin.offset(6, 2, 6))) {
-                if (this.goose.level().getBlockEntity(p) instanceof ChestBlockEntity chest && chest.getOpenNess(0.5F) > 0.1F) {
-                    this.chestPos = p.immutable();
-                    this.shinyItem = null;
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        @Override
-        public void start() {
-            this.inspectTicks = 0;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return (this.inspectTicks <= 44) && ((this.shinyItem != null && this.shinyItem.isAlive()) || this.chestPos != null);
-        }
-
-        @Override
-        public void tick() {
-            this.inspectTicks++;
-            if (this.shinyItem != null && this.shinyItem.isAlive()) {
-                if (this.goose.distanceToSqr(this.shinyItem) > 2.0D) {
-                    this.goose.getNavigation().moveTo(this.shinyItem, this.speed);
-                } else {
-                    this.goose.getNavigation().stop();
-                    this.goose.triggerAction(14, 30);
-                    if (this.inspectTicks == 30) {
-                        Vec3 push = new Vec3((this.goose.random.nextDouble() - 0.5) * 0.35, 0.18, (this.goose.random.nextDouble() - 0.5) * 0.35);
-                        this.shinyItem.setDeltaMovement(push);
-                    }
-                }
-            } else if (this.chestPos != null) {
-                if (this.goose.blockPosition().distSqr(this.chestPos) > 2.5D) {
-                    this.goose.navigateSmartTo(this.chestPos, this.speed);
-                } else {
-                    this.goose.getNavigation().stop();
-                    this.goose.triggerAction(14, 30);
-                }
-            }
-        }
-    }
-
-    static class SocialGroomingGoal extends Goal {
-        private final FarmGooseEntity goose;
-        private FarmGooseEntity partner;
-        private int groomTicks;
-
-        public SocialGroomingGoal(FarmGooseEntity goose) {
-            this.goose = goose;
-            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.goose.getStage().getId() <= 3 || this.goose.getRandom().nextInt(140) != 0) return false;
-            var mates = this.goose.level().getEntitiesOfClass(FarmGooseEntity.class, this.goose.getBoundingBox().inflate(2.5D),
+static class FollowLeaderCrowdGoal extends Goal {
+private final FarmGooseEntity member;
+private final double speed;
+private FarmGooseEntity leader;
+public FollowLeaderCrowdGoal(FarmGooseEntity member, double speed) {
+this.member = member;
+this.speed = speed;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+}
+@Override
+public boolean canUse() {
+if (this.member.isLeader() || this.member.getStage().getId() <= 2) return false;
+long ticks = ClimateManager.getCurrentTicks(this.member.level());
+int hour = ClimateManager.getHour(ticks);
+boolean isNight = (hour >= 19) || !(hour >= 6);
+if (isNight) return false;
+var leaders = this.member.level().getEntitiesOfClass(FarmGooseEntity.class, this.member.getBoundingBox().inflate(48.0D), FarmGooseEntity::isLeader);
+if (leaders.isEmpty()) return false;
+FarmGooseEntity l = leaders.get(0);
+double maxDistSq = l.isFlockMoving() ? 16.0D : 81.0D;
+if (this.member.distanceToSqr(l) > maxDistSq) {
+this.leader = l;
+return true;
+}
+return false;
+}
+@Override
+public void tick() {
+if (this.leader != null) {
+double angle = ((this.member.getId() * 2.1) + (this.member.tickCount * 0.01)) % (Math.PI * 2);
+double radius = 2.0D + (this.member.getId() % 4) * 1.1D;
+BlockPos crowdDest = BlockPos.containing(this.leader.getX() + Math.cos(angle) * radius, this.leader.getY(), this.leader.getZ() + Math.sin(angle) * radius);
+this.member.navigateSmartTo(crowdDest, this.speed);
+}
+}
+}
+static class SeekAndSwimPondGoal extends Goal {
+private final FarmGooseEntity goose;
+private final double speed;
+private BlockPos waterTarget;
+private boolean wantsToSwimToday;
+public SeekAndSwimPondGoal(FarmGooseEntity goose, double speed) {
+this.goose = goose;
+this.speed = speed;
+this.wantsToSwimToday = (goose.getId() % 100) < 58;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+}
+@Override
+public boolean canUse() {
+if (this.goose.getStage().getId() <= 2 && !this.goose.learnedSwim) return false;
+if (this.goose.isInWater()) {
+return this.goose.getRandom().nextInt(55) == 0;
+}
+if (!this.goose.canSwimInCurrentSeason(this.goose.level())) return false;
+if (!this.wantsToSwimToday && !this.goose.level().isRainingAt(this.goose.blockPosition())) {
+if (this.goose.getRandom().nextInt(220) == 0 && this.goose.actionTimer == 0) {
+this.goose.triggerAction(this.goose.random.nextBoolean() ? 6 : 15, 50);
+}
+return false;
+}
+boolean raining = this.goose.level().isRainingAt(this.goose.blockPosition());
+if (this.goose.getRandom().nextInt(raining ? 60 : 160) != 0) return false;
+this.waterTarget = this.goose.findDistantWater(this.goose.level(), this.goose.blockPosition());
+return this.waterTarget != null;
+}
+@Override
+public void start() {
+if (this.goose.isInWater()) {
+if (this.goose.random.nextBoolean()) {
+this.goose.triggerAction(13, 28);
+this.goose.playSound(GooseRegistry.GOOSE_SWIM.get(), 0.85F, 1.0F);
+if (this.goose.level() instanceof ServerLevel sl) {
+sl.sendParticles(ParticleTypes.SPLASH, this.goose.getX(), this.goose.getY() + 0.35, this.goose.getZ(), 14, 0.4, 0.2, 0.4, 0.08);
+}
+} else {
+this.goose.triggerAction(5, 34);
+this.goose.setHunger(Math.min(100.0f, this.goose.getHunger() + 18.0f));
+}
+} else if (this.waterTarget != null) {
+this.goose.triggerAction(16, 22);
+Vec3 cur = this.goose.position();
+Vec3 dest = Vec3.atCenterOf(this.waterTarget);
+Vec3 step = cur.distanceTo(dest) > 14.0D ? cur.add(dest.subtract(cur).normalize().scale(14.0D)) : dest;
+this.goose.navigateSmartTo(BlockPos.containing(step), this.speed);
+}
+}
+}
+static class CautiousHandPeckGoal extends Goal {
+private final FarmGooseEntity goose;
+private final double speed;
+private Player feeder;
+private int peckTimer = 0;
+public CautiousHandPeckGoal(FarmGooseEntity goose, double speed) {
+this.goose = goose;
+this.speed = speed;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+}
+@Override
+public boolean canUse() {
+Player p = this.goose.level().getNearestPlayer(this.goose, 8.0D);
+if (p == null) return false;
+if (this.goose.isFood(p.getMainHandItem()) || this.goose.isFood(p.getOffhandItem())) {
+this.feeder = p;
+return true;
+}
+return false;
+}
+@Override
+public void start() {
+this.peckTimer = 0;
+}
+@Override
+public void tick() {
+if (this.feeder == null) return;
+this.goose.getLookControl().setLookAt(this.feeder, 30.0F, 30.0F);
+double distSq = this.goose.distanceToSqr(this.feeder);
+double desiredDistSq = this.feeder.isShiftKeyDown() ? 2.2D : 4.2D;
+if (distSq > desiredDistSq + 0.8D) {
+this.goose.getNavigation().moveTo(this.feeder, this.speed);
+} else {
+this.goose.getNavigation().stop();
+this.peckTimer++;
+if (this.peckTimer == 15) {
+this.goose.triggerAction(9, 14);
+Vec3 stepBack = this.goose.position().subtract(this.feeder.position()).normalize().scale(0.8D);
+this.goose.getNavigation().moveTo(this.goose.getX() + stepBack.x, this.goose.getY(), this.goose.getZ() + stepBack.z, this.speed);
+}
+}
+}
+}
+static class CuriousInspectGoal extends Goal {
+private final FarmGooseEntity goose;
+private final double speed;
+private ItemEntity shinyItem;
+private BlockPos chestPos;
+private int inspectTicks;
+public CuriousInspectGoal(FarmGooseEntity goose, double speed) {
+this.goose = goose;
+this.speed = speed;
+this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+}
+@Override
+public boolean canUse() {
+if (this.goose.getRandom().nextInt(90) != 0) return false;
+var items = this.goose.level().getEntitiesOfClass(ItemEntity.class, this.goose.getBoundingBox().inflate(7.0D),
+e -> e.getItem().is(Items.GOLD_NUGGET) || e.getItem().is(Items.IRON_NUGGET) || e.getItem().is(Items.EMERALD) || e.getItem().is(Items.DIAMOND));
+if (!items.isEmpty()) {
+this.shinyItem = items.get(0);
+this.chestPos = null;
+return true;
+}
+BlockPos origin = this.goose.blockPosition();
+for (BlockPos p : BlockPos.betweenClosed(origin.offset(-6, -1, -6), origin.offset(6, 2, 6))) {
+if (this.goose.level().getBlockEntity(p) instanceof ChestBlockEntity chest && chest.getOpenNess(0.5F) > 0.1F) {
+this.chestPos = p.immutable();
+this.shinyItem = null;
+return true;
+}
+}
+return false;
+}
+@Override
+public void start() {
+this.inspectTicks = 0;
+}
+@Override
+public boolean canContinueToUse() {
+return (this.inspectTicks <= 44) && ((this.shinyItem != null && this.shinyItem.isAlive()) || this.chestPos != null);
+}
+@Override
+public void tick() {
+this.inspectTicks++;
+if (this.shinyItem != null && this.shinyItem.isAlive()) {
+if (this.goose.distanceToSqr(this.shinyItem) > 2.0D) {
+this.goose.getNavigation().moveTo(this.shinyItem, this.speed);
+} else {
+this.goose.getNavigation().stop();
+this.goose.triggerAction(14, 30);
+if (this.inspectTicks == 30) {
+Vec3 push = new Vec3((this.goose.random.nextDouble() - 0.5) * 0.35, 0.18, (this.goose.random.nextDouble() - 0.5) * 0.35);
+this.shinyItem.setDeltaMovement(push);
+}
+}
+} else if (this.chestPos != null) {
+if (this.goose.blockPosition().distSqr(this.chestPos) > 2.5D) {
+this.goose.navigateSmartTo(this.chestPos, this.speed);
+} else {
+this.goose.getNavigation().stop();
+this.goose.triggerAction(14, 30);
+}
+}
+}
+}
+static class SocialGroomingGoal extends Goal {
+private final FarmGooseEntity goose;
+private FarmGooseEntity partner;
+private int groomTicks;
+public SocialGroomingGoal(FarmGooseEntity goose) {
+this.goose = goose;
+this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+}
+@Override
+public boolean canUse() {
+if (this.goose.getStage().getId() <= 3 || this.goose.getRandom().nextInt(140) != 0) return false;
+var mates = this.goose.level().getEntitiesOfClass(FarmGooseEntity.class, this.goose.getBoundingBox().inflate(2.5D),
 g -> g != this.goose && g.getStage().getId() >= 4 && g.getGooseGender() != this.goose.getGooseGender());
 if (mates.isEmpty()) return false;
 this.partner = mates.get(0);
@@ -1724,6 +1689,7 @@ this.mother.playSound(GooseRegistry.GOOSE_HONK.get(), 0.85F, 1.12F);
 }
 }
 }
+}
 static class GoOutsideDaytimeGoal extends Goal {
 private final FarmGooseEntity goose;
 private final double speed;
@@ -1757,7 +1723,6 @@ public boolean canContinueToUse() {
 return this.outsideTarget != null
 && !this.goose.level().canSeeSky(this.goose.blockPosition().above())
 && !this.goose.getNavigation().isDone();
-}
 }
 }
 }

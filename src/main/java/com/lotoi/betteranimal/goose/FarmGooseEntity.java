@@ -1730,9 +1730,12 @@ this.goose.getLookControl().setLookAt(this.partner, 30.0F, 30.0F);
         @Override
         public boolean canContinueToUse() {
             return this.outsideTarget != null
-                    && !this.goose.level().canSeeSky(this.goose.blockPosition().above())
+               && !this.goose.level().canSeeSky(this.goose.blockPosition().above())
                     && !this.goose.getNavigation().isDone();
         }
     }
 }
     }
+}
+    
+}

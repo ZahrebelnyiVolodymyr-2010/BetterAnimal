@@ -379,12 +379,28 @@ this.setThirst(Math.max(0.0f, this.getThirst() - 0.055f));
 }
 updateFlockAndBehavior(serverLevel, worldTicks);
 }
-boolean inWater = this.isInWater();
-if (this.wasInWater && !inWater) {
-this.triggerAction(12, 24);
-serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.3, this.getZ(), 10, 0.3, 0.2, 0.3, 0.06);
-}
-this.wasInWater = inWater;
+            boolean inWater = this.isInWater();
+            if (inWater && this.getStage().getId() <= 2 && !this.learnedSwim) {
+                boolean momSwimming = false;
+                if (this.motherUUID != null && serverLevel.getEntity(this.motherUUID) instanceof FarmGooseEntity mom && mom.isInWater() && this.distanceToSqr(mom) <= 36.0D) {
+                    momSwimming = true;
+                }
+                if (momSwimming) {
+                    if (this.tickCount % 60 == 0) {
+                        this.learnedSwim = true;
+                    }
+                } else {
+                    BlockPos shore = findOutdoorYardSpot(serverLevel, 6);
+                    if (shore != null) {
+                        this.getNavigation().moveTo(shore.getX() + 0.5, shore.getY(), shore.getZ() + 0.5, 1.35D);
+                    }
+                }
+            }
+            if (this.wasInWater && !inWater) {
+                this.triggerAction(12, 24);
+                serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.3, this.getZ(), 10, 0.3, 0.2, 0.3, 0.06);
+            }
+            this.wasInWater = inWater;
 if (this.threatTicks > 0) {
 this.threatTicks--;
 this.triggerAction(10, 8);

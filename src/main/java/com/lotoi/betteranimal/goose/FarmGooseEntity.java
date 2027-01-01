@@ -1724,7 +1724,6 @@ this.mother.playSound(GooseRegistry.GOOSE_HONK.get(), 0.85F, 1.12F);
 }
 }
 }
-}
 static class GoOutsideDaytimeGoal extends Goal {
 private final FarmGooseEntity goose;
 private final double speed;

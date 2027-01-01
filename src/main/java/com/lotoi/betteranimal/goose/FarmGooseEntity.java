@@ -1606,10 +1606,12 @@ public void tick() {
 this.groomTicks++;
 if (this.partner != null) {
 this.goose.getLookControl().setLookAt(this.partner, 30.0F, 30.0F);
-this.goose.setStress(Math.max(0.0f, this.goose.getStress() - 0.15f));
-}
-}
-        static class MotherCareGoslingsGoal extends Goal {
+                this.goose.setStress(Math.max(0.0f, this.goose.getStress() - 0.15f));
+            }
+        }
+    }
+
+    static class MotherCareGoslingsGoal extends Goal {
         private final FarmGooseEntity mother;
         private final double speed;
         private FarmGooseEntity lostBaby;
@@ -1649,4 +1651,4 @@ this.goose.setStress(Math.max(0.0f, this.goose.getStress() - 0.15f));
             }
         }
     }
-
+}

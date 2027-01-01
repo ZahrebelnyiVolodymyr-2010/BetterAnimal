@@ -181,6 +181,18 @@ public class GooseNestBlockEntity extends BlockEntity {
             gosling.setGooseColor(serverLevel.random.nextBoolean() ? first.motherColor : first.fatherColor);
             gosling.setGooseGender(GooseGender.getRandom(serverLevel.random));
             gosling.setMaxLifespanDays(730 + serverLevel.random.nextInt(71));
+            UUID momId = first.motherUUID != null ? first.motherUUID : this.motherUUID;
+            if (momId == null) {
+                var nearbyFemales = serverLevel.getEntitiesOfClass(FarmGooseEntity.class,
+                        new net.minecraft.world.phys.AABB(this.worldPosition).inflate(8.0D),
+                        g -> g.getGooseGender() == GooseGender.FEMALE && g.getStage().getId() >= 4);
+                if (!nearbyFemales.isEmpty()) {
+                    momId = nearbyFemales.get(0).getUUID();
+                }
+            }
+            if (momId != null) {
+                gosling.setMotherUUID(momId);
+            }
             serverLevel.addFreshEntity(gosling);
             serverLevel.playSound(null, this.worldPosition, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 1.2F);
         }

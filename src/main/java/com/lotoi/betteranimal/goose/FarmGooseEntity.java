@@ -1226,35 +1226,43 @@ nest.discardRottenEggs();
 }
 }
 }
-static class GanderGuardNestGoal extends Goal {
-private final FarmGooseEntity gander;
-private final double speed;
-private BlockPos guardPos;
-public GanderGuardNestGoal(FarmGooseEntity gander, double speed) {
-this.gander = gander;
-this.speed = speed;
-this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-}
-@Override
-public boolean canUse() {
-if (this.gander.getGooseGender() != GooseGender.MALE || this.gander.getStage().getId() <= 3) return false;
-var females = this.gander.level().getEntitiesOfClass(FarmGooseEntity.class, this.gander.getBoundingBox().inflate(14.0D),
-f -> f.getGooseGender() == GooseGender.FEMALE && f.clutchNestPos != null);
-if (females.isEmpty()) return false;
-this.guardPos = females.get(0).clutchNestPos;
-return this.guardPos != null;
-}
-@Override
-public void tick() {
-if (this.gander.blockPosition().distSqr(this.guardPos) > 9.0D) {
-this.gander.navigateSmartTo(this.guardPos.offset(1, 0, 1), this.speed);
-}
-Player intruder = this.gander.level().getNearestPlayer(this.gander, 3.5D);
-if (intruder != null && !intruder.isCreative() && !intruder.isSpectator() && !this.gander.isImprintedTo(intruder) && !intruder.isShiftKeyDown()) {
-this.gander.setTarget(intruder);
-this.gander.threatTicks = 25;
-}
-}
+    static class GanderGuardNestGoal extends Goal {
+        private final FarmGooseEntity gander;
+        private final double speed;
+        private BlockPos guardPos;
+
+        public GanderGuardNestGoal(FarmGooseEntity gander, double speed) {
+            this.gander = gander;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.gander.isLeader() || this.gander.getGooseGender() != GooseGender.MALE || this.gander.getStage().getId() <= 3) return false;
+            long ticks = ClimateManager.getCurrentTicks(this.gander.level());
+            int hour = ClimateManager.getHour(ticks);
+            if (hour >= 7 && hour <= 18) return false;
+
+            var females = this.gander.level().getEntitiesOfClass(FarmGooseEntity.class, this.gander.getBoundingBox().inflate(14.0D),
+                    f -> f.getGooseGender() == GooseGender.FEMALE && f.clutchNestPos != null);
+            if (females.isEmpty()) return false;
+            this.guardPos = females.get(0).clutchNestPos;
+            return this.guardPos != null;
+        }
+
+        @Override
+        public void tick() {
+            if (this.gander.blockPosition().distSqr(this.guardPos) > 9.0D) {
+                this.gander.navigateSmartTo(this.guardPos.offset(1, 0, 1), this.speed);
+            }
+            Player intruder = this.gander.level().getNearestPlayer(this.gander, 3.5D);
+            if (intruder != null && !intruder.isCreative() && !intruder.isSpectator() && !this.gander.isImprintedTo(intruder) && !intruder.isShiftKeyDown()) {
+                this.gander.setTarget(intruder);
+                this.gander.threatTicks = 25;
+            }
+        }
+    }
 }
 static class FollowMotherGoslingGoal extends Goal {
 private final FarmGooseEntity baby;
@@ -1351,10 +1359,17 @@ this.leader = leader;
 this.speed = speed;
 this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 }
-@Override
-public boolean canUse() {
-return this.leader.isLeader() && this.leader.getRandom().nextInt(30) == 0;
-}
+        @Override
+        public boolean canUse() {
+            if (!this.leader.isLeader()) return false;
+            long ticks = ClimateManager.getCurrentTicks(this.leader.level());
+            int hour = ClimateManager.getHour(ticks);
+            boolean isDay = (hour >= 6) && (hour <= 18);
+            if (isDay && !this.leader.level().canSeeSky(this.leader.blockPosition().above())) {
+                return true;
+            }
+            return this.leader.getRandom().nextInt(25) == 0;
+        }
 @Override
 public void start() {
 long ticks = ClimateManager.getCurrentTicks(this.leader.level());

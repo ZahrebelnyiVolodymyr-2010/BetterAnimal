@@ -530,7 +530,23 @@ this.triggerAction(15, 80);
             int month = ClimateManager.getMonthIndex(worldTicks);
             if ((month == 1 || month == 2) && males.size() > femalesCount && males.size() > 1 && this.random.nextInt(25) == 0) {
                 for (FarmGooseEntity rival : males) {
-                        if (rival != this && rival.getAgeDays() = 19) || !(hour >= 6);
+                                       if (rival != this && Integer.compare(rival.getAgeDays(), this.getAgeDays()) == -1) {
+                        this.setTarget(rival);
+                        this.threatTicks = 25;
+                        break;
+                    }
+                }
+            }
+        } else {
+            this.entityData.set(DATA_IS_LEADER, false);
+        }
+
+        if (this.homeBarrelPos == null || !(level.getBlockState(this.homeBarrelPos).getBlock() instanceof LeaderBarrelBlock)) {
+            this.homeBarrelPos = findNearbyBarrel(level, this.blockPosition(), 28);
+        }
+
+        int hour = ClimateManager.getHour(worldTicks);
+        boolean isNight = (hour >= 19) || !(hour >= 6);
         if (this.alarmCooldown == 0) {
             double watchRadius = (this.isLeader() && isNight) ? 10.0D : 12.0D;
             var threats = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(watchRadius),

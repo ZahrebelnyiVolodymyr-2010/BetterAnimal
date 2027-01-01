@@ -1510,9 +1510,6 @@ this.setFlags(EnumSet.of(Goal.Flag.MOVE));
                 this.goose.navigateSmartTo(BlockPos.containing(step), this.speed);
             }
         }
-    }
-
-}
 static class CautiousHandPeckGoal extends Goal {
 private final FarmGooseEntity goose;
 private final double speed;

@@ -1735,3 +1735,4 @@ this.goose.getLookControl().setLookAt(this.partner, 30.0F, 30.0F);
         }
     }
 }
+    }

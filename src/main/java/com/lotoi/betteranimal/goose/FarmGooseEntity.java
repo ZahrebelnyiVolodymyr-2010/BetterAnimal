@@ -1650,5 +1650,3 @@ this.goose.setStress(Math.max(0.0f, this.goose.getStress() - 0.15f));
         }
     }
 
-}
-}

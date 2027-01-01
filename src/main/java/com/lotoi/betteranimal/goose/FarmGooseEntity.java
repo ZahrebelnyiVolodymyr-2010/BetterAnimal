@@ -122,7 +122,9 @@ public class FarmGooseEntity extends Animal implements GeoEntity {
     private boolean wasInWater = false;
     private boolean pondValid = true;
     private int alarmCooldown = 0;
-    private int patrolStep = 0;
+       private int patrolStep = 0;
+    private int doorCooldown = 0;
+
 
     private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.farm_goose.idle");
     private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.farm_goose.walk");
@@ -188,19 +190,29 @@ level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, feather),
 this.getX(), this.getY() + 0.45D, this.getZ(), count, 0.35D, 0.25D, 0.35D, 0.08D);
 }
 // Умный маршрут через открытую дверь/калитку сарая (чтобы гуси не лезли на крышу)
-public void navigateSmartTo(BlockPos finalTarget, double speed) {
-if (this.level().isClientSide) return;
-boolean curInside = !this.level().canSeeSky(this.blockPosition().above());
-boolean targetInside = !this.level().canSeeSky(finalTarget.above());
-if (curInside != targetInside && this.blockPosition().distSqr(finalTarget) > 9.0D) {
-BlockPos doorPos = findDoorwayBetween(this.blockPosition(), finalTarget, 12);
-if (doorPos != null && this.blockPosition().distSqr(doorPos) > 2.2D) {
-this.getNavigation().moveTo(doorPos.getX() + 0.5, doorPos.getY(), doorPos.getZ() + 0.5, speed);
-return;
-}
-}
-this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
-}
+    public void navigateSmartTo(BlockPos finalTarget, double speed) {
+        if (this.level().isClientSide) return;
+        if (this.doorCooldown > 0) {
+            this.doorCooldown--;
+            this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
+            return;
+        }
+        boolean curInside = !this.level().canSeeSky(this.blockPosition().above());
+        boolean targetInside = !this.level().canSeeSky(finalTarget.above());
+
+        if (curInside != targetInside && this.blockPosition().distSqr(finalTarget) > 9.0D) {
+            BlockPos doorPos = findDoorwayBetween(this.blockPosition(), finalTarget, 12);
+            if (doorPos != null) {
+                if (this.blockPosition().distSqr(doorPos) > 2.5D) {
+                    this.getNavigation().moveTo(doorPos.getX() + 0.5, doorPos.getY(), doorPos.getZ() + 0.5, speed);
+                    return;
+                } else {
+                    this.doorCooldown = 50;
+                }
+            }
+        }
+        this.getNavigation().moveTo(finalTarget.getX() + 0.5, finalTarget.getY(), finalTarget.getZ() + 0.5, speed);
+    }
 @Nullable
 private BlockPos findDoorwayBetween(BlockPos a, BlockPos b, int radius) {
 BlockPos mid = new BlockPos((a.getX() + b.getX()) / 2, a.getY(), (a.getZ() + b.getZ()) / 2);
@@ -249,7 +261,7 @@ this.goalSelector.addGoal(5, new NightRoostInNestGoal(this, 1.15D));
 this.goalSelector.addGoal(6, new GooseEatAndDrinkGoal(this, 1.15D));
 this.goalSelector.addGoal(7, new SitAndTendNestGoal(this, 1.1D));
 this.goalSelector.addGoal(8, new GanderGuardNestGoal(this, 1.15D));
-this.goalSelector.addGoal(9, new FollowMotherGoslingGoal(this, 1.25D));
+this.goalSelector.addGoal(9, new MotherCareGoslingsGoal(this, 1.1D));
 this.goalSelector.addGoal(10, new GatherSticksAndWeaveGoal(this, 1.1D));
 this.goalSelector.addGoal(11, new LeaderFlockAndPatrolGoal(this, 1.12D));
 this.goalSelector.addGoal(12, new FollowLeaderCrowdGoal(this, 1.14D));

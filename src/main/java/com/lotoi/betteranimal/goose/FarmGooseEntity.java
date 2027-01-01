@@ -260,6 +260,7 @@ this.goalSelector.addGoal(4, new ProtectGoslingsWallGoal(this, 1.25D));
 this.goalSelector.addGoal(5, new NightRoostInNestGoal(this, 1.15D));
 this.goalSelector.addGoal(6, new GooseEatAndDrinkGoal(this, 1.15D));
 this.goalSelector.addGoal(7, new SitAndTendNestGoal(this, 1.1D));
+this.goalSelector.addGoal(8, new GoOutsideDaytimeGoal(this, 1.15D));
 this.goalSelector.addGoal(8, new GanderGuardNestGoal(this, 1.15D));
 this.goalSelector.addGoal(9, new MotherCareGoslingsGoal(this, 1.1D));
 this.goalSelector.addGoal(10, new GatherSticksAndWeaveGoal(this, 1.1D));
@@ -1423,42 +1424,49 @@ this.member = member;
 this.speed = speed;
 this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 }
-@Override
-public boolean canUse() {
-if (this.member.isLeader() || this.member.getStage().getId() <= 2) return false;
-long ticks = ClimateManager.getCurrentTicks(this.member.level());
-int hour = ClimateManager.getHour(ticks);
-boolean isNight = (hour >= 19) || !(hour >= 6);
-if (isNight) return false;
-var leaders = this.member.level().getEntitiesOfClass(FarmGooseEntity.class, this.member.getBoundingBox().inflate(36.0D), FarmGooseEntity::isLeader);
-if (leaders.isEmpty()) return false;
-FarmGooseEntity l = leaders.get(0);
-if (!l.isFlockMoving()) return false;
-if (this.member.distanceToSqr(l) > 9.0D) {
-this.leader = l;
-return true;
+        @Override
+        public boolean canUse() {
+            if (this.member.isLeader() || this.member.getStage().getId() <= 2) return false;
+            long ticks = ClimateManager.getCurrentTicks(this.member.level());
+            int hour = ClimateManager.getHour(ticks);
+            boolean isNight = (hour >= 19) || !(hour >= 6);
+            if (isNight) return false;
+
+            var leaders = this.member.level().getEntitiesOfClass(FarmGooseEntity.class, this.member.getBoundingBox().inflate(48.0D), FarmGooseEntity::isLeader);
+            if (leaders.isEmpty()) return false;
+            FarmGooseEntity l = leaders.get(0);
+
+            double maxDistSq = l.isFlockMoving() ? 16.0D : 81.0D;
+            if (this.member.distanceToSqr(l) > maxDistSq) {
+                this.leader = l;
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void tick() {
+            if (this.leader != null) {
+                double angle = ((this.member.getId() * 2.1) + (this.member.tickCount * 0.01)) % (Math.PI * 2);
+                double radius = 2.0D + (this.member.getId() % 4) * 1.1D;
+                BlockPos crowdDest = BlockPos.containing(this.leader.getX() + Math.cos(angle) * radius, this.leader.getY(), this.leader.getZ() + Math.sin(angle) * radius);
+                this.member.navigateSmartTo(crowdDest, this.speed);
+            }
+        }
 }
-return false;
-}
-@Override
-public void tick() {
-if (this.leader != null) {
-double angle = (this.member.getId() * 1.9) % (Math.PI * 2);
-double radius = 1.4D + (this.member.getId() % 3) * 0.7D;
-BlockPos crowdDest = BlockPos.containing(this.leader.getX() + Math.cos(angle) * radius, this.leader.getY(), this.leader.getZ() + Math.sin(angle) * radius);
-this.member.navigateSmartTo(crowdDest, this.speed);
-}
-}
-}
-static class SeekAndSwimPondGoal extends Goal {
-private final FarmGooseEntity goose;
-private final double speed;
-private BlockPos waterTarget;
-public SeekAndSwimPondGoal(FarmGooseEntity goose, double speed) {
-this.goose = goose;
-this.speed = speed;
-this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-}
+    static class SeekAndSwimPondGoal extends Goal {
+        private final FarmGooseEntity goose;
+        private final double speed;
+        private BlockPos waterTarget;
+        private boolean wantsToSwimToday;
+
+        public SeekAndSwimPondGoal(FarmGooseEntity goose, double speed) {
+            this.goose = goose;
+            this.speed = speed;
+            this.wantsToSwimToday = (goose.getId() % 100) < 58;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
         @Override
         public boolean canUse() {
             if (this.goose.getStage().getId() <= 2 && !this.goose.learnedSwim) return false;
@@ -1466,33 +1474,44 @@ this.setFlags(EnumSet.of(Goal.Flag.MOVE));
                 return this.goose.getRandom().nextInt(55) == 0;
             }
             if (!this.goose.canSwimInCurrentSeason(this.goose.level())) return false;
+
+            if (!this.wantsToSwimToday && !this.goose.level().isRainingAt(this.goose.blockPosition())) {
+                if (this.goose.getRandom().nextInt(220) == 0 && this.goose.actionTimer == 0) {
+                    this.goose.triggerAction(this.goose.random.nextBoolean() ? 6 : 15, 50);
+                }
+                return false;
+            }
+
             boolean raining = this.goose.level().isRainingAt(this.goose.blockPosition());
-            if (this.goose.getRandom().nextInt(raining ? 60 : 180) != 0) return false;
+            if (this.goose.getRandom().nextInt(raining ? 60 : 160) != 0) return false;
 
             this.waterTarget = this.goose.findDistantWater(this.goose.level(), this.goose.blockPosition());
             return this.waterTarget != null;
         }
-@Override
-public void start() {
-if (this.goose.isInWater()) {
-if (this.goose.random.nextBoolean()) {
-this.goose.triggerAction(13, 28);
-this.goose.playSound(GooseRegistry.GOOSE_SWIM.get(), 0.85F, 1.0F);
-if (this.goose.level() instanceof ServerLevel sl) {
-sl.sendParticles(ParticleTypes.SPLASH, this.goose.getX(), this.goose.getY() + 0.35, this.goose.getZ(), 14, 0.4, 0.2, 0.4, 0.08);
-}
-} else {
-this.goose.triggerAction(5, 34);
-this.goose.setHunger(Math.min(100.0f, this.goose.getHunger() + 18.0f));
-}
-} else if (this.waterTarget != null) {
-this.goose.triggerAction(16, 22);
-Vec3 cur = this.goose.position();
-Vec3 dest = Vec3.atCenterOf(this.waterTarget);
-Vec3 step = cur.distanceTo(dest) > 14.0D ? cur.add(dest.subtract(cur).normalize().scale(14.0D)) : dest;
-this.goose.navigateSmartTo(BlockPos.containing(step), this.speed);
-}
-}
+
+        @Override
+        public void start() {
+            if (this.goose.isInWater()) {
+                if (this.goose.random.nextBoolean()) {
+                    this.goose.triggerAction(13, 28);
+                    this.goose.playSound(GooseRegistry.GOOSE_SWIM.get(), 0.85F, 1.0F);
+                    if (this.goose.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.SPLASH, this.goose.getX(), this.goose.getY() + 0.35, this.goose.getZ(), 14, 0.4, 0.2, 0.4, 0.08);
+                    }
+                } else {
+                    this.goose.triggerAction(5, 34);
+                    this.goose.setHunger(Math.min(100.0f, this.goose.getHunger() + 18.0f));
+                }
+            } else if (this.waterTarget != null) {
+                this.goose.triggerAction(16, 22);
+                Vec3 cur = this.goose.position();
+                Vec3 dest = Vec3.atCenterOf(this.waterTarget);
+                Vec3 step = cur.distanceTo(dest) > 14.0D ? cur.add(dest.subtract(cur).normalize().scale(14.0D)) : dest;
+                this.goose.navigateSmartTo(BlockPos.containing(step), this.speed);
+            }
+        }
+    }
+
 }
 static class CautiousHandPeckGoal extends Goal {
 private final FarmGooseEntity goose;
@@ -1677,6 +1696,45 @@ this.goose.getLookControl().setLookAt(this.partner, 30.0F, 30.0F);
                     this.mother.playSound(GooseRegistry.GOOSE_HONK.get(), 0.85F, 1.12F);
                 }
             }
+        }
+     static class GoOutsideDaytimeGoal extends Goal {
+        private final FarmGooseEntity goose;
+        private final double speed;
+        private BlockPos outsideTarget;
+
+        public GoOutsideDaytimeGoal(FarmGooseEntity goose, double speed) {
+            this.goose = goose;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            long ticks = ClimateManager.getCurrentTicks(this.goose.level());
+            int hour = ClimateManager.getHour(ticks);
+            boolean isDay = (hour >= 6) && (hour <= 18);
+            if (!isDay) return false;
+            if (this.goose.level().canSeeSky(this.goose.blockPosition().above())) return false;
+            if (this.goose.getRandom().nextInt(25) != 0) return false;
+
+            if (this.goose.level() instanceof ServerLevel sl) {
+                this.outsideTarget = this.goose.findOutdoorYardSpot(sl, 14);
+            }
+            return this.outsideTarget != null;
+        }
+
+        @Override
+        public void start() {
+            if (this.outsideTarget != null) {
+                this.goose.navigateSmartTo(this.outsideTarget, this.speed);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.outsideTarget != null
+                    && !this.goose.level().canSeeSky(this.goose.blockPosition().above())
+                    && !this.goose.getNavigation().isDone();
         }
     }
 }

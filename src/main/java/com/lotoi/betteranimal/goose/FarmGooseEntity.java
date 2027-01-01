@@ -1472,12 +1472,6 @@ this.setFlags(EnumSet.of(Goal.Flag.MOVE));
             this.waterTarget = this.goose.findDistantWater(this.goose.level(), this.goose.blockPosition());
             return this.waterTarget != null;
         }
-if (!this.goose.canSwimInCurrentSeason(this.goose.level())) return false;
-boolean raining = this.goose.level().isRainingAt(this.goose.blockPosition());
-if (this.goose.getRandom().nextInt(raining ? 60 : 180) != 0) return false;
-this.waterTarget = this.goose.findDistantWater(this.goose.level(), this.goose.blockPosition());
-return this.waterTarget != null;
-}
 @Override
 public void start() {
 if (this.goose.isInWater()) {

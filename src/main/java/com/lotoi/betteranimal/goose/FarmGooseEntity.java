@@ -1609,5 +1609,46 @@ this.goose.getLookControl().setLookAt(this.partner, 30.0F, 30.0F);
 this.goose.setStress(Math.max(0.0f, this.goose.getStress() - 0.15f));
 }
 }
+        static class MotherCareGoslingsGoal extends Goal {
+        private final FarmGooseEntity mother;
+        private final double speed;
+        private FarmGooseEntity lostBaby;
+
+        public MotherCareGoslingsGoal(FarmGooseEntity mother, double speed) {
+            this.mother = mother;
+            this.speed = speed;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.mother.getGooseGender() != GooseGender.FEMALE || this.mother.getStage().getId() <= 3) return false;
+            var babies = this.mother.level().getEntitiesOfClass(FarmGooseEntity.class, this.mother.getBoundingBox().inflate(18.0D),
+                    g -> g.getStage().getId() <= 2 && (this.mother.getUUID().equals(g.motherUUID) || g.motherUUID == null));
+            if (babies.isEmpty()) return false;
+            for (FarmGooseEntity b : babies) {
+                if (b.motherUUID == null) {
+                    b.setMotherUUID(this.mother.getUUID());
+                }
+                if (this.mother.distanceToSqr(b) > 16.0D) {
+                    this.lostBaby = b;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void tick() {
+            if (this.lostBaby != null && this.lostBaby.isAlive()) {
+                this.mother.getLookControl().setLookAt(this.lostBaby, 30.0F, 30.0F);
+                this.mother.getNavigation().moveTo(this.lostBaby, this.speed);
+                if (this.mother.tickCount % 40 == 0) {
+                    this.mother.playSound(GooseRegistry.GOOSE_HONK.get(), 0.85F, 1.12F);
+                }
+            }
+        }
+    }
+
 }
 }

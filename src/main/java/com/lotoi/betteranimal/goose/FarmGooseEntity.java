@@ -426,7 +426,7 @@ if (this.daysWithoutWalk >= 3) delta += 3.0f;
 this.hiddenAggression = Math.max(0.0f, Math.min(100.0f, this.hiddenAggression + delta));
 if (Float.compare(this.hiddenAggression, 88.0f) == 1 && this.random.nextInt(14) == 0) {
 Player near = serverLevel.getNearestPlayer(this, 6.0D);
-if (near != null && !isImprintedTo(near) && !near.isShiftKeyDown()) {
+if (near != null && !near.isCreative() && !near.isSpectator() && !isImprintedTo(near) && !near.isShiftKeyDown()) {
 this.hiddenAggression = 25.0f;
 this.setTarget(near);
 this.threatTicks = 32;
@@ -697,10 +697,14 @@ this.addStress(22.0f);
 if (this.level() instanceof ServerLevel sl) {
 this.spawnFeatherBurst(sl, 8);
 }
-if (source.getEntity() instanceof LivingEntity attacker) {
-if (attacker instanceof Player p) {
-this.grudgeDays.put(p.getUUID(), 5);
-}
+            if (source.getEntity() instanceof LivingEntity attacker) {
+                if (attacker instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                    return res;
+                }
+                if (attacker instanceof Player p) {
+                    this.grudgeDays.put(p.getUUID(), 5);
+                }
+
 if (Float.compare(this.getHealth(), 5.0f) == -1 && attacker instanceof FarmGooseEntity) {
 this.setTarget(null);
 this.rageTicks = 0;
@@ -898,11 +902,17 @@ this.goose = goose;
 this.speed = speed;
 this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
 }
-@Override
-public boolean canUse() {
-if (this.goose.getStage().getId() <= 3 || this.goose.threatTicks > 0) return false;
-return this.goose.getTarget() != null && this.goose.getTarget().isAlive();
-}
+        @Override
+        public boolean canUse() {
+            if (this.goose.getStage().getId() <= 3 || this.goose.threatTicks > 0) return false;
+            LivingEntity target = this.goose.getTarget();
+            if (target instanceof Player p && (p.isCreative() || p.isSpectator())) {
+                this.goose.setTarget(null);
+                this.goose.rageTicks = 0;
+                return false;
+            }
+            return target != null && target.isAlive();
+        }
 @Override
 public void tick() {
 LivingEntity target = this.goose.getTarget();
@@ -1239,7 +1249,7 @@ if (this.gander.blockPosition().distSqr(this.guardPos) > 9.0D) {
 this.gander.navigateSmartTo(this.guardPos.offset(1, 0, 1), this.speed);
 }
 Player intruder = this.gander.level().getNearestPlayer(this.gander, 3.5D);
-if (intruder != null && !this.gander.isImprintedTo(intruder) && !intruder.isShiftKeyDown()) {
+if (intruder != null && !intruder.isCreative() && !intruder.isSpectator() && !this.gander.isImprintedTo(intruder) && !intruder.isShiftKeyDown()) {
 this.gander.setTarget(intruder);
 this.gander.threatTicks = 25;
 }
@@ -1451,6 +1461,13 @@ this.setFlags(EnumSet.of(Goal.Flag.MOVE));
 }
 @Override
 public boolean canUse() {
+            @Override
+        public boolean canUse() {
+            if (this.goose.getStage().getId() <= 2 && !this.goose.learnedSwim) return false;
+            if (this.goose.isInWater()) {
+                return this.goose.getRandom().nextInt(55) == 0;
+            }
+                
 if (this.goose.isInWater()) {
 return this.goose.getRandom().nextInt(55) == 0;
 }
